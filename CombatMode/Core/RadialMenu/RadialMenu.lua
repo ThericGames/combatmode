@@ -9,7 +9,8 @@
 --    • Mouse Look handoff: CM.IsRadialMenuOpen feeds CM.ShouldFreeLookBeOff (FreeLookController),
 --      so showing the wheel frees the cursor and hiding it re-locks through CM.ReconcileFreeLook.
 --    • While the wheel is open GameTooltip is suppressed (hidden on show, re-hidden by an OnShow hook).
---    • SPELLS_CHANGED (spec / talent swaps change spell names) re-stores the slices out of combat.
+--    • SPELLS_CHANGED (spec / talent swaps change spell names) re-stores the slices out of combat;
+--      USE_COMBINED_BAGS_CHANGED re-stores them too (the All Bags macro follows the bag layout).
 --    • Party Wheel (PartyWheel.lua): same OnShow / OnHide hooks (view kind "party"), but the view
 --      and Mouse Look only react once CM.PartyWheelStartReveal's hold delay passes; roster
 --      re-store on GROUP_ROSTER_UPDATE / UNIT_CONNECTION (offline flags) and its combat-deferred
@@ -103,6 +104,11 @@ function CM.OnRadialMenuEvent(event)
     if CM.PartyWheelRefresh then
       CM.PartyWheelRefresh(false)
     end
+  end
+  if event == "USE_COMBINED_BAGS_CHANGED" then
+    -- The All Bags macro depends on the bag layout setting (queued while in combat).
+    CM.RadialRefresh()
+    return
   end
   if event == "PLAYER_REGEN_ENABLED" and CM.PartyWheelFlush then
     CM.PartyWheelFlush()

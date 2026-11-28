@@ -1,14 +1,17 @@
 ---------------------------------------------------------------------------------------
 --  Core/RadialMenu/Actions.lua — RADIALMENU — UI actions a slice can run (map, bags, panels)
 ---------------------------------------------------------------------------------------
---  What it does: Registry of curated UI actions (CM.RadialActions) plus one plain Button per
---  action. A slice of kind "action" runs the secure macro "/click CombatModeRadialAct_<id>"; the
---  Button's OnClick calls the matching Blizzard toggle, so panels open from the wheel in combat
---  as far as Blizzard allows.
+--  What it does: Registry of curated UI actions (CM.RadialActions). A slice of kind "action" runs a
+--  secure macro: Blizzard's own button or slash command for windows, "/click
+--  CombatModeRadialAct_<id>" (a plain Button running `run`) for what opens no window.
 --  Architecture / how it works:
 --    • CM.RadialActions.list (ordered, for the editor picker) and .byId[id] = { id, label, icon,
---      button, run, group? }. `run` resolves the Blizzard function at click time (names differ by patch);
---      a missing function simply does nothing.
+--      window?, click?, macro?, run?, group? }. `run` resolves its function at click time (names
+--      differ by patch); a missing function simply does nothing.
+--    • Secure routes: `window` actions are never opened by addon Lua (the window stays tainted and
+--      breaks Blizzard's UI). `secure()` returns their macro text; without one the action is removed
+--      (CM.RadialActions.IsRemoved: not offered, saved slices skip it). `retailOnly` and
+--      `notRetail` actions are removed the same way on the other clients.
 --    • Proxy buttons are created once at load (CM.InitializeRadialActions is not needed): a button
 --      created out of combat is clickable by secure macros forever.
 --  `group = "emote"` (DoEmote tokens), `"command"` and `"marker"` entries are listed under their own
@@ -17,13 +20,14 @@
 --  Icons: Blizzard radial menu icon art (radial_art_*.tga; UI panels draw it alone via the `art` field,
 --  commands show it inside the circle slot),
 --  Assist HUD cursor art (atlas/cursor/crosshair_*_64.tga): drawn alone for the UI panels Pet Journal,
---  Housing, Currency and Great Vault, inside the circle slot for the Duel command, the emote name written inside the circle for emotes,
+--  Housing and Currency, inside the circle slot for the Duel command, the emote name written inside
+--  the circle for emotes,
 --  the addon logo for Action Combat Mode options, and "portrait" (the player's 2D portrait, drawn by
 --  CM.RadialSetIcon) for Character Info.
 --  Client availability: `click = {buttons}` (micro buttons; the first one that exists is clicked, as a
---  secure /click so Blizzard's own handler runs) or `requires = "Global"`; Housing, Achievements and
---  Great Vault also need their Blizzard addon loadable (`loads`) and a global (`needs`), because Forever
---  has their micro buttons without the panels; CM.RadialActions.IsAvailable
+--  secure /click so Blizzard's own handler runs) or `requires = "Global"`; Housing, Achievements and the
+--  journals also need their Blizzard addon loadable (`loads`) and maybe a global (`needs`), because some
+--  clients have the micro button without the panel; CM.RadialActions.IsAvailable
 --  hides what the client lacks from the editor and the default wheels, and a saved slice for a missing
 --  action is skipped by the wheel. CM.RadialActions.IsLocked (an action's `locked()` or a disabled micro
 --  button: level / progression gates) makes the wheel draw the slice greyed and ignore its release.
@@ -38,6 +42,7 @@ local _G = _G
 local CreateFrame = _G.CreateFrame
 
 -- Lua stdlib
+local concat = _G.table.concat
 local format = _G.string.format
 local type = _G.type
 local unpack = _G.unpack
@@ -66,14 +71,17 @@ local DEFINITIONS = {
     click = { "CharacterMicroButton" },
   },
   {
+    -- Retail has one button for both, which reopens whichever tab was used last.
     id = "spellbook",
-    label = L["Spellbook & Talents"],
-    click = { "PlayerSpellsMicroButton", "SpellbookMicroButton" },
+    label = L["Talents & Spellbook"],
+    click = { "PlayerSpellsMicroButton" },
+    retailOnly = true,
   },
   {
     id = "talents",
     label = L["Talents"],
-    click = { "PlayerSpellsMicroButton", "TalentMicroButton" },
+    click = { "TalentMicroButton" },
+    notRetail = true,
     -- Blizzard's micro button knows the level talents unlock at (Forever lowers it with Legacy ranks).
     locked = function()
       local button = _G.PlayerSpellsMicroButton
@@ -84,25 +92,18 @@ local DEFINITIONS = {
     end,
   },
   {
-    -- Opens only the spellbook (Forever and Retail's PlayerSpellsFrame); needs the util global.
     id = "spellbookonly",
     label = L["Spellbook"],
-    noCombat = true,
-    requires = "PlayerSpellsUtil",
-    run = function()
-      local util = _G.PlayerSpellsUtil
-      if util and util.ToggleSpellBookFrame then
-        util.ToggleSpellBookFrame()
-      end
-    end,
+    click = { "SpellbookMicroButton" },
+    notRetail = true,
   },
   {
     -- Forever's Legacy system panel (opens only once the Legacy reward track has renown).
     id = "legacy",
     label = L["Legacy"],
-    noCombat = true,
+    window = true,
     requires = "ToggleLegacySystemUI",
-    -- ToggleLegacySystemUI silently does nothing until the Legacy reward track has renown.
+    -- Blizzard's panel silently stays closed until the Legacy reward track has renown.
     locked = function()
       local factions = _G.C_MajorFactions
       local legacy = _G.Constants and _G.Constants.LegacyConsts
@@ -111,28 +112,20 @@ local DEFINITIONS = {
       end
       return (factions.GetCurrentRenownLevel(legacy.LEGACY_REWARD_TRACK_FACTION_ID) or 0) <= 0
     end,
-    run = function()
-      Call("ToggleLegacySystemUI")
-    end,
   },
   {
     id = "map",
     label = L["World Map"],
     icon = Icon("INV_Misc_Map_01"),
-    noCombat = true, -- Blizzard blocks addon code from opening the map in combat
+    window = true,
     requires = "ToggleWorldMap",
-    run = function()
-      Call("ToggleWorldMap")
-    end,
   },
   {
     id = "bags",
     label = L["All Bags"],
     icon = Icon("INV_Misc_Bag_08"),
+    window = true,
     requires = "ToggleAllBags",
-    run = function()
-      Call("ToggleAllBags")
-    end,
   },
   {
     id = "professions",
@@ -143,6 +136,7 @@ local DEFINITIONS = {
     id = "achievements",
     label = L["Achievements"],
     click = { "AchievementMicroButton" },
+    retailOnly = true, -- Forever's are in the Legacy panel
   },
   {
     id = "questlog",
@@ -161,7 +155,7 @@ local DEFINITIONS = {
   },
   {
     id = "collections",
-    label = L["Warband Collection"],
+    label = L["Collections"],
     click = { "CollectionsMicroButton" },
   },
   {
@@ -173,6 +167,7 @@ local DEFINITIONS = {
     id = "adventureguide",
     label = L["Adventure Guide"],
     click = { "EJMicroButton" },
+    retailOnly = true,
   },
   {
     id = "calendar",
@@ -184,28 +179,8 @@ local DEFINITIONS = {
     id = "social",
     label = L["Friends & Social"],
     icon = Icon("INV_Letter_15"),
-    noCombat = true,
+    window = true,
     requires = "ToggleFriendsFrame",
-    run = function()
-      Call("ToggleFriendsFrame")
-    end,
-  },
-  {
-    id = "gamemenu",
-    label = L["Game Menu"],
-    -- MainMenuMicroButton ignores clicks unless the mouse is over it (the wheel is). ToggleGameMenu
-    -- is the Esc handler: it also calls SpellStopCasting / SpellStopTargeting / ClearTarget, which are
-    -- forbidden to addon code (taint errors), so show the menu frame directly instead.
-    noCombat = true,
-    requires = "GameMenuFrame",
-    run = function()
-      local menu = _G.GameMenuFrame
-      if menu:IsShown() then
-        _G.HideUIPanel(menu)
-      else
-        _G.ShowUIPanel(menu)
-      end
-    end,
   },
   {
     id = "acmoptions",
@@ -345,39 +320,17 @@ local DEFINITIONS = {
   },
 }
 
--- More UI panels (plain Blizzard toggles; names verified like the rest, a missing one does nothing).
-local function Panel(id, label, icon, run, noCombat)
-  DEFINITIONS[#DEFINITIONS + 1] =
-    { id = id, label = label, icon = icon, run = run, noCombat = noCombat }
+-- More UI panels, opened by Blizzard's own buttons (see the secure routes below).
+local function Panel(id, label, icon)
+  DEFINITIONS[#DEFINITIONS + 1] = { id = id, label = label, icon = icon, window = true }
 end
 
-Panel("reputation", L["Reputation"], Icon("Achievement_Reputation_01"), function()
-  Call("ToggleCharacter", "ReputationFrame")
-end)
-Panel("currency", L["Currency"], Icon("INV_Misc_Coin_01"), function()
-  Call("ToggleCharacter", "TokenFrame")
-end)
-Panel("greatvault", L["Great Vault"], Icon("INV_Box_01"), function()
-  local loadAddOn = _G.C_AddOns and _G.C_AddOns.LoadAddOn or _G.LoadAddOn
-  if not _G.WeeklyRewardsFrame and loadAddOn then
-    loadAddOn("Blizzard_WeeklyRewards")
-  end
-  if _G.WeeklyRewardsFrame then
-    Call("ToggleFrame", _G.WeeklyRewardsFrame)
-  end
-end, true)
-Panel("mounts", L["Mount Journal"], Icon("Ability_Mount_RidingHorse"), function()
-  Call("ToggleCollectionsJournal", 1)
-end)
-Panel("petjournal", L["Pet Journal"], Icon("INV_Pet_BattlePetTraining"), function()
-  Call("ToggleCollectionsJournal", 2)
-end)
-Panel("toybox", L["Toy Box"], Icon("INV_Misc_Toy_10"), function()
-  Call("ToggleCollectionsJournal", 3)
-end)
-Panel("macros", L["Macros"], Icon("INV_Scroll_03"), function()
-  Call("ShowMacroFrame")
-end, true)
+Panel("reputation", L["Reputation"], Icon("Achievement_Reputation_01"))
+Panel("currency", L["Currency"], Icon("INV_Misc_Coin_01"))
+Panel("mounts", L["Mount Journal"], Icon("Ability_Mount_RidingHorse"))
+Panel("petjournal", L["Pet Journal"], Icon("INV_Pet_BattlePetTraining"))
+Panel("toybox", L["Toy Box"], Icon("INV_Misc_Toy_10"))
+Panel("macros", L["Macros"], Icon("INV_Scroll_03"))
 
 -- More emotes (DoEmote is not protected).
 for _, emote in ipairs({
@@ -608,40 +561,131 @@ Command(
 
 local build = _G.GetBuildInfo and select(4, _G.GetBuildInfo()) or 0
 local IS_FOREVER = type(build) == "number" and build >= 16000 and build < 20000
+-- Retail and Forever share the modern interface; everything else is a Classic client.
+local IS_MODERN = IS_FOREVER or CM.IsRetailClient
 
--- Classic-family clients (Era, TBC, Wrath, Cata, Mists, and some Forever builds that no longer report as
--- Mainline). Some of their micro buttons work from OnMouseDown/Up behind an IsMouseOver() check
--- (Character, Group Finder), so a "/click" does nothing; the others can be replaced by an addon
--- (GW2 UI hooks the Spellbook), so clicking the Blizzard button opens both windows. These actions call
--- the global toggle instead (so replacements win) through the insecure proxy, not in combat.
-if _G.WOW_PROJECT_ID ~= _G.WOW_PROJECT_MAINLINE then
-  local CLASSIC_TOGGLES = {
-    character = { "ToggleCharacter", "PaperDollFrame" },
-    spellbook = { "ToggleSpellBook", "spell" },
-    talents = { "ToggleTalentFrame" },
-    groupfinder = { "PVEFrame_ToggleFrame" },
-  }
+-- Classic's Character and Group Finder micro buttons work from OnMouseDown / Up behind an
+-- IsMouseOver() check, so "/click" does nothing on them: they need a route like any other window.
+if not IS_MODERN then
   for _, def in ipairs(DEFINITIONS) do
-    local toggle = CLASSIC_TOGGLES[def.id]
-    -- Forever has the Retail-style micro buttons, and the addon-run toggle taints its panels (secret
-    -- health / mana compares error), so it keeps the secure /click when the button exists.
-    local hasButton = false
-    if IS_FOREVER then
-      for _, name in ipairs(def.click or {}) do
-        if _G[name] then
-          hasButton = true
-          break
+    if def.id == "character" or def.id == "groupfinder" then
+      def.click = nil
+      def.window = true
+    end
+  end
+end
+
+-- Secure routes. A window opened by addon Lua stays tainted, and Blizzard's UI errors later in the
+-- session (blocked PetActionBar, secret cooldown compares on the totem bar). A route is Blizzard's
+-- own button or slash command, run by the slice's secure macro. `def.secure()` returns that macro
+-- text, or nil where the client has no route: such a `window` action is removed (registry.IsRemoved).
+do
+  local function IsButton(name)
+    local frame = _G[name]
+    return frame ~= nil and frame.IsObjectType ~= nil and not not frame:IsObjectType("Button")
+  end
+
+  -- "/click" on the first of these buttons the client has.
+  local function ClickRoute(...)
+    local names = { ... }
+    return function()
+      for _, name in ipairs(names) do
+        if IsButton(name) then
+          return "/click " .. name
+        end
+      end
+      return nil
+    end
+  end
+
+  -- The modern minimap's zone name opens the world map, but has no global name for "/click": a
+  -- secure button of ours forwards the click to it. Classic has a micro button for the map.
+  local MAP_CLICK = "CombatModeRadialClick_map"
+  local zoneText = IS_MODERN and _G.MinimapCluster and _G.MinimapCluster.ZoneTextButton
+  if zoneText then
+    local forward = CreateFrame("Button", MAP_CLICK, _G.UIParent, "SecureActionButtonTemplate")
+    forward:RegisterForClicks("AnyUp")
+    forward:SetAttribute("useOnKeyDown", false)
+    forward:SetAttribute("type", "click")
+    forward:SetAttribute("clickbutton", zoneText)
+  end
+
+  -- With separate bags each bag button toggles one bag. The backpack goes last (closing it closes
+  -- every bag). A held modifier makes any bag button toggle them all, so only the backpack runs then.
+  local SEPARATE_BAGS = {
+    "CharacterReagentBag0Slot",
+    "CharacterBag3Slot",
+    "CharacterBag2Slot",
+    "CharacterBag1Slot",
+    "CharacterBag0Slot",
+  }
+  local function BagsRoute()
+    if not IsButton("MainMenuBarBackpackButton") then
+      return nil
+    end
+    local lines = {}
+    local cvars = _G.C_CVar
+    if not (cvars and cvars.GetCVarBool and cvars.GetCVarBool("combinedBags")) then
+      for _, name in ipairs(SEPARATE_BAGS) do
+        if IsButton(name) then
+          lines[#lines + 1] = "/click [nomodifier] " .. name
         end
       end
     end
-    if toggle and not hasButton then
-      def.click = nil
-      def.requires = toggle[1]
-      def.noCombat = true
-      def.run = function()
-        Call(unpack(toggle))
+    lines[#lines + 1] = "/click MainMenuBarBackpackButton"
+    return concat(lines, "\n")
+  end
+
+  -- Character window tabs are numbered per client (on Classic, tab 2 is the Pet tab). Forever's are
+  -- plain frames, which "/click" can't press. Classic Era and TBC have no Currency tab.
+  local reputationTab, currencyTab = 3, nil
+  if IS_MODERN then
+    reputationTab, currencyTab = 2, 3
+  elseif build >= 40000 then
+    currencyTab = 4
+  elseif build >= 30000 then
+    currencyTab = 5
+  end
+
+  -- Blizzard disables a window's selected tab (the 1st is selected from login), and "/click" does
+  -- nothing on a disabled button. Clicking another tab first leaves the wanted one enabled. This
+  -- opens (or switches to) the tab; it doesn't close the window.
+  local function TabRoute(tab)
+    local wanted = "CharacterFrameTab" .. tab
+    local other = "CharacterFrameTab" .. (tab == 1 and reputationTab or 1)
+    return function()
+      if IsButton(wanted) and IsButton(other) then
+        return "/click " .. other .. "\n/click " .. wanted
+      end
+      return nil
+    end
+  end
+
+  local ROUTES = {
+    character = TabRoute(1),
+    map = ClickRoute(IS_MODERN and MAP_CLICK or "WorldMapMicroButton"),
+    bags = BagsRoute,
+    social = ClickRoute("QuickJoinToastButton", "SocialsMicroButton"),
+    legacy = ClickRoute("LegacyMicroButton"),
+    reputation = TabRoute(reputationTab),
+    currency = currencyTab and TabRoute(currencyTab) or nil,
+    macros = function()
+      return "/macro"
+    end,
+  }
+  -- Not Forever, whose journal tabs are plain frames. The tabs exist once the journal loads, which
+  -- the micro button on the first line does.
+  if not IS_FOREVER then
+    for tab, id in ipairs({ "mounts", "petjournal", "toybox" }) do
+      ROUTES[id] = function()
+        return IsButton("CollectionsMicroButton")
+            and ("/click CollectionsMicroButton\n/click CollectionsJournalTab" .. tab)
+          or nil
       end
     end
+  end
+  for _, def in ipairs(DEFINITIONS) do
+    def.secure = ROUTES[def.id]
   end
 end
 
@@ -651,7 +695,6 @@ end
 local PANEL_REQUIRES = {
   reputation = "ToggleCharacter",
   currency = "ToggleCharacter",
-  greatvault = "C_WeeklyRewards",
   mounts = "ToggleCollectionsJournal",
   petjournal = "ToggleCollectionsJournal",
   toybox = "ToggleCollectionsJournal",
@@ -666,14 +709,16 @@ for _, def in ipairs(DEFINITIONS) do
 end
 
 -- Panels whose micro button exists on a client that can't open them (Forever ships the Retail micro
--- buttons, but not the Housing Dashboard, and its Achievements / Great Vault builds can differ): a click
--- would error inside Blizzard's handler. `loads` = the load-on-demand Blizzard addon the panel needs
--- (must be loadable), `needs` = a global it uses that must exist. Both are checked on top of `click` /
--- `requires`.
+-- buttons but not the Housing Dashboard; Classic Era has the Collections button without the
+-- journals), so a click would error inside Blizzard's handler. `loads` = the load-on-demand Blizzard
+-- addon the panel needs (must be loadable), `needs` = a global it uses that must exist. Both are
+-- checked on top of `click` / `requires`.
 local PANEL_CLIENT_CHECKS = {
   housing = { loads = "Blizzard_HousingDashboard", needs = "HousingFramesUtil" },
   achievements = { loads = "Blizzard_AchievementUI", needs = "ToggleAchievementFrame" },
-  greatvault = { loads = "Blizzard_WeeklyRewards" },
+  mounts = { loads = "Blizzard_Collections" },
+  petjournal = { loads = "Blizzard_Collections" },
+  toybox = { loads = "Blizzard_Collections" },
 }
 for _, def in ipairs(DEFINITIONS) do
   local check = PANEL_CLIENT_CHECKS[def.id]
@@ -692,7 +737,8 @@ local function AddOnUsable(name)
   if addons.IsAddOnLoaded and addons.IsAddOnLoaded(name) then
     return true
   end
-  local ok, loadable = pcall(addons.IsAddOnLoadable, name)
+  -- demandLoaded = true: without it a load-on-demand addon that isn't loaded yet reads as unloadable.
+  local ok, loadable = pcall(addons.IsAddOnLoadable, name, nil, true)
   return not ok or loadable == true
 end
 
@@ -709,12 +755,33 @@ local function ClickButton(def)
   return nil
 end
 
+--- Macro text of the action's secure route (Blizzard's own button or command), or nil.
+local function SecureText(def)
+  return def.secure and def.secure() or nil
+end
+
+--- True for an action that is never offered, so saved slices skip it: a window this client has no
+--- secure way to open, a `retailOnly` / `notRetail` action on the wrong client, or an id the addon
+--- no longer has.
+function registry.IsRemoved(def)
+  if type(def) == "string" then
+    def = registry.byId[def]
+  end
+  if not def then
+    return true
+  end
+  if (def.retailOnly and not CM.IsRetailClient) or (def.notRetail and CM.IsRetailClient) then
+    return true
+  end
+  return def.window == true and SecureText(def) == nil
+end
+
 --- True when the running client offers this action.
 function registry.IsAvailable(def)
   if type(def) == "string" then
     def = registry.byId[def]
   end
-  if not def then
+  if registry.IsRemoved(def) then
     return false
   end
   if def.loads and not AddOnUsable(def.loads) then
@@ -755,11 +822,14 @@ end
 
 --- Secure macro text a slice runs for this action, or nil when the client lacks it.
 function registry.MacroText(def)
+  if registry.IsRemoved(def) then
+    return nil
+  end
   if def.click then
     local name = ClickButton(def)
     return name and ("/click " .. name) or nil
   end
-  return def.macro or ("/click " .. def.button)
+  return SecureText(def) or def.macro or ("/click " .. def.button)
 end
 
 -- Blizzard's radial menu icon art (Assets/radial/radial_art_<name>[_disabled].tga): UI panels draw it on
@@ -767,10 +837,10 @@ end
 -- picker lists the same art as the entry icon.
 local ART = {
   character = "character",
-  spellbook = "spellbook",
+  spellbook = "talents",
+  talents = "talents",
   spellbookonly = "spellbook",
   legacy = "legacy",
-  talents = "talents",
   map = "fullmap",
   bags = "bags",
   professions = "professions",
@@ -782,7 +852,6 @@ local ART = {
   adventureguide = "adventureguide",
   calendar = "calendar",
   social = "chat",
-  gamemenu = "gamemenu2",
   reputation = "viewbuffs",
   mounts = "collections",
   toybox = "editradials",
@@ -814,7 +883,6 @@ local CURSOR_ICON = {
   petjournal = "petting",
   housing = "broom",
   currency = "lootall",
-  greatvault = "lock",
 }
 for _, def in ipairs(DEFINITIONS) do
   local cursor = CURSOR_ICON[def.id]
@@ -830,7 +898,6 @@ local PLAIN_ICON = {
   petjournal = true,
   housing = true,
   currency = true,
-  greatvault = true,
 }
 for _, def in ipairs(DEFINITIONS) do
   if PLAIN_ICON[def.id] then
@@ -842,14 +909,13 @@ for _, def in ipairs(DEFINITIONS) do
   if def.icon == TEXT_ICON then
     def.iconText = def.label
   end
-  if not def.macro and not def.click then
+  if not (def.macro or def.click or def.window) then
     def.button = "CombatModeRadialAct_" .. def.id
     local proxy = CreateFrame("Button", def.button, _G.UIParent)
     proxy:RegisterForClicks("AnyUp", "AnyDown")
     proxy:SetScript("OnClick", function(_, _, down)
       -- "/click" sends an up and a down: run once per click.
-      -- noCombat panels would taint protected Blizzard frames, so never run them in combat.
-      if (down == false or down == nil) and not (def.noCombat and _G.InCombatLockdown()) then
+      if down == false or down == nil then
         def.run()
       end
     end)

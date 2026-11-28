@@ -177,19 +177,18 @@ local PRESETS = {
       local build = _G.GetBuildInfo and select(4, _G.GetBuildInfo()) or 0
       local isForever = type(build) == "number" and build >= 16000 and build < 20000
       local modern = _G.WOW_PROJECT_ID == _G.WOW_PROJECT_MAINLINE or isForever
-      -- The spellbook alone beside Talents; clients without it get "Spellbook & Talents".
-      local spellbook = CM.RadialActions.IsAvailable("spellbookonly") and "spellbookonly"
-        or "spellbook"
       return PresetWheel(L["Interface"], {
         { "character", "reputation", "currency" },
-        { "talents", spellbook },
+        -- A slice can list each client's variant: PresetWheel keeps what this one offers.
+        { "talents", "spellbookonly", "spellbook" },
         { "bags", "professions" },
-        "legacy",
-        { "gamemenu", "macros", "acmoptions" },
+        { "legacy", "achievements", "housing" },
+        { "macros", "acmoptions" },
         -- The other clients have no calendar: the World Map takes its place.
         { "questlog", modern and "calendar" or "map" },
         { "groupfinder", "social", "guild" },
-        { "collections", "toybox" },
+        -- Retail has an action per journal here; the others open the Collections window.
+        CM.IsRetailClient and { "mounts", "petjournal", "toybox" } or { "collections", "toybox" },
       })
     end,
   },
@@ -447,7 +446,11 @@ local function ValidEntry(entry)
     return type(entry.id) == "number"
   end
   if entry.kind == "macro" or entry.kind == "action" then
-    return type(entry.id) == "string" and entry.id ~= ""
+    if type(entry.id) ~= "string" or entry.id == "" then
+      return false
+    end
+    -- A saved action that is no longer offered: hidden in the editor and on the wheel.
+    return entry.kind == "macro" or not CM.RadialActions.IsRemoved(entry.id)
   end
   return false
 end

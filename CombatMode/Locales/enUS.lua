@@ -660,9 +660,9 @@ L["Double-click a row to edit. Overrides are account-wide and replace CombatMode
 
 -- Radial Menu: actions and preset wheels
 L["Character Info"] = true
-L["Spellbook & Talents"] = true
 L["Spellbook"] = true
 L["Legacy"] = true
+L["Talents & Spellbook"] = true
 L["Talents"] = true
 L["World Map"] = true
 L["All Bags"] = true
@@ -671,12 +671,11 @@ L["Achievements"] = true
 L["Quest Log"] = true
 L["Guild & Communities"] = true
 L["Group Finder"] = true
-L["Warband Collection"] = true
+L["Collections"] = true
 L["Housing Dashboard"] = true
 L["Adventure Guide"] = true
 L["Calendar"] = true
 L["Friends & Social"] = true
-L["Game Menu"] = true
 L["ACM Options"] = true
 L["Wave"] = true
 L["Dance"] = true
@@ -694,7 +693,6 @@ L["Sit"] = true
 L["Kneel"] = true
 L["Reputation"] = true
 L["Currency"] = true
-L["Great Vault"] = true
 L["Mount Journal"] = true
 L["Pet Journal"] = true
 L["Toy Box"] = true

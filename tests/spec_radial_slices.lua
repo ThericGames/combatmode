@@ -54,9 +54,14 @@ return function(check, CM)
 
   -- Presets: a slice can start with several actions; ones the client lacks drop out.
   local isAvailable = CM.RadialActions.IsAvailable
-  local missing = {}
+  local missing = { spellbook = true, achievements = true, housing = true } -- as on Forever
   CM.RadialActions.IsAvailable = function(id)
     return not missing[id]
+  end
+  -- Same list on every client: which windows a client removes is spec_radial_routes' business.
+  local isRemoved = CM.RadialActions.IsRemoved
+  CM.RadialActions.IsRemoved = function()
+    return false
   end
   local function preset(key)
     for _, entry in ipairs(CM.RadialPresetList()) do
@@ -71,13 +76,24 @@ return function(check, CM)
   check("Interface has 8 slices", wheel.count, 8)
   check("Interface slice 1", ids(1), "character,reputation,currency")
   check("Interface slice 2", ids(2), "talents,spellbookonly")
+  check("Interface slice 4", ids(4), "legacy")
   check("Interface slice 7", ids(7), "groupfinder,social,guild")
+  check(
+    "Interface slice 8",
+    ids(8),
+    CM.IsRetailClient and "mounts,petjournal,toybox" or "collections,toybox"
+  )
 
   missing.legacy, missing.spellbookonly = true, true
   preset("interface")
   check("a slice with nothing available is dropped", wheel.count, 7)
-  check("the later slices close up", ids(4), "gamemenu,macros,acmoptions")
-  check("the spellbook falls back", ids(2), "talents,spellbook")
+  check("the later slices close up", ids(4), "macros,acmoptions")
+  check("a missing spellbook leaves Talents alone", ids(2), "talents")
+
+  missing = { talents = true, spellbookonly = true, legacy = true } -- as on Retail
+  preset("interface")
+  check("Retail: one spell action", ids(2), "spellbook")
+  check("Retail: Achievements and Housing share a slice", ids(4), "achievements,housing")
 
   missing = { readycheck = true }
   preset("misc")
@@ -85,5 +101,6 @@ return function(check, CM)
   check("a missing 1st action promotes the next", ids(1), "rolepoll,countdown")
 
   CM.RadialActions.IsAvailable = isAvailable
+  CM.RadialActions.IsRemoved = isRemoved
   CM.DB, CM.RadialRefresh = oldDB, oldRefresh
 end
