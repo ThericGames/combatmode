@@ -19,6 +19,8 @@ local SPECS = {
   "spec_support_lock",
   "spec_spell_ranks",
   "spec_start_state",
+  "spec_radial_slices",
+  "spec_radial_routes",
 }
 local CLIENTS = {
   { name = "retail", pattern = "## Interface:%s*(%d+)" },

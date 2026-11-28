@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.5.5] - 2026-11-28
+
+### Added
+
+- **Radial Menu** slices can hold up to 5 actions each: aim at one, scroll to pick an action, and release. In the editor, click a slice's **+** or drop something on it to add more.
+
+### Changed
+
+- The **Interface** and **Misc** wheel presets now group related actions on one slice, and **Interface** fits your version of the game. Wheels you already have don't change; add a preset from the editor's **+** to get the new layout.
+- **Warband Collection** is now **Collections**.
+- On Retail, talents and the spellbook are one action, **Talents & Spellbook**. The other versions of the game have separate **Talents** and **Spellbook** actions.
+- **Reputation**, **Currency** and, on Classic, **Character** slices no longer close their window when used again. Press Escape instead.
+
+### Removed
+
+- Some **Radial Menu** actions are gone, including from your existing wheels, because their windows can't be opened from the wheel without causing errors:
+  - All versions: **Game Menu** and **Great Vault**.
+  - Forever: **Reputation**, **Currency** and the mount, pet and toy journals.
+  - Classic: **Group Finder**, plus **Currency** on Classic Era and The Burning Crusade.
+- **Achievements** and **Adventure Guide** are now Retail only. On Forever, your achievements are in **Legacy**.
+
+### Fixed
+
+- Opening a window from the **Radial Menu** no longer causes errors later on, such as a blocked pet bar, and **World Map**, **All Bags**, **Friends & Social** and **Macros** now open in combat.
+- **Housing Dashboard**, **Achievements** and the journals no longer go missing from the **Radial Menu** until you've opened them once.
+- On Forever, the **Talents** slice no longer opens the spellbook if that was the last tab you used.
+- A wheel with a single slice no longer shows a seam below its center in the **Minimal** style.
+- In the options window, a slider now shows its value when you hover its **−** or **+** button.
+
 ## [5.5.4] - 2026-11-26
 
 ### Added
@@ -997,7 +1026,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rapidly toggling OPie rings could leave the cursor stuck and visible while Mouse Look was active.
 - Reloading could leave the cursor visible while still in the Mouse Look state after the loading screen.
 
-[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.5.4...HEAD
+[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.5.5...HEAD
+[5.5.5]: https://github.com/ThericGames/combatmode/compare/5.5.4...5.5.5
 [5.5.4]: https://github.com/ThericGames/combatmode/compare/5.5.3...5.5.4
 [5.5.3]: https://github.com/ThericGames/combatmode/compare/5.5.2...5.5.3
 [5.5.2]: https://github.com/ThericGames/combatmode/compare/5.5.1...5.5.2

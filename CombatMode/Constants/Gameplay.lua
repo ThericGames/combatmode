@@ -246,6 +246,18 @@ CM.Constants.BLIZZARD_EVENTS = {
   },
 }
 
+-- The All Bags wheel action follows the bag layout setting. Older clients don't have the event, and
+-- registering an unknown one errors.
+local eventUtils = _G.C_EventUtils
+if
+  eventUtils
+  and eventUtils.IsEventValid
+  and eventUtils.IsEventValid("USE_COMBINED_BAGS_CHANGED")
+then
+  local events = CM.Constants.BLIZZARD_EVENTS.RADIAL_MENU_EVENTS
+  events[#events + 1] = "USE_COMBINED_BAGS_CHANGED"
+end
+
 -- Action-bar bindings for click-cast dropdown + reticle /click injection.
 -- actionBase = Blizzard action slot for button 1 (Retail MultiBar5–7 = 145/157/169).
 CM.Constants.ClickCastBars = {
