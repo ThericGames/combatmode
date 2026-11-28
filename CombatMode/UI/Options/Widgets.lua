@@ -1546,7 +1546,8 @@ function UI.MakeSlider(parent, opts)
   host:SetHeight(22)
 
   -- Value readout: like the mockup there is no number beside the slider. It appears above
-  -- the knob while hovering or dragging (anchored once the knob exists, below).
+  -- the knob while hovering the slider or − / +, or dragging (anchored once the knob
+  -- exists, below).
   local valueText = UI.CreateFontString(host, "OVERLAY", UI.Fonts.base, "GameFontNormal")
   valueText:SetJustifyH("CENTER")
   valueText:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
@@ -1569,6 +1570,9 @@ function UI.MakeSlider(parent, opts)
     icon:SetVertexColor(C.text[1], C.text[2], C.text[3])
     icon:SetAlpha(STEP_ICON_ALPHA)
     button.icon = icon
+    -- A stepper disables at its limit, often under the cursor: keep OnEnter / OnLeave
+    -- firing so the value readout still shows there and hides on leave.
+    button:SetMotionScriptsWhileDisabled(true)
     button:SetScript("OnEnter", function()
       if button:IsEnabled() then
         icon:SetAlpha(1)
@@ -1622,14 +1626,19 @@ function UI.MakeSlider(parent, opts)
   slider:SetThumbTexture(thumb)
 
   valueText:SetPoint("BOTTOM", thumb, "TOP", 0, 6)
-  slider:HookScript("OnEnter", function()
-    valueText:Show()
-  end)
-  slider:HookScript("OnLeave", function()
-    if not slider.cmDragging then
-      valueText:Hide()
-    end
-  end)
+  local function ShowValueOnHover(frame)
+    frame:HookScript("OnEnter", function()
+      valueText:Show()
+    end)
+    frame:HookScript("OnLeave", function()
+      if not slider.cmDragging then
+        valueText:Hide()
+      end
+    end)
+  end
+  ShowValueOnHover(slider)
+  ShowValueOnHover(minus)
+  ShowValueOnHover(plus)
 
   local control = {
     frame = row,
@@ -1830,7 +1839,7 @@ function UI.MakeSlider(parent, opts)
     rightClicking = false
     userActive = false
     slider.cmDragging = false
-    if not slider:IsMouseOver() then
+    if not (slider:IsMouseOver() or minus:IsMouseOver() or plus:IsMouseOver()) then
       valueText:Hide()
     end
     -- Snap thumb + fill to the committed step when the drag ends.
