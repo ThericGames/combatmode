@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [5.5.5] - 2026-11-27
+## [5.5.5] - 2026-11-28
 
 ### Added
 
@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Housing Dashboard**, **Achievements** and the journals no longer go missing from the **Radial Menu** until you've opened them once.
 - On Forever, the **Talents** slice no longer opens the spellbook if that was the last tab you used.
 - A wheel with a single slice no longer shows a seam below its center in the **Minimal** style.
+- In the options window, a slider now shows its value when you hover its **−** or **+** button.
 
 ## [5.5.4] - 2026-11-26
 
