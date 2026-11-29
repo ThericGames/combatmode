@@ -289,6 +289,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "Mostra il suggerimento del prossimo incantesimo dell'evidenziazione assistita mentre punti un bersaglio."
 L["Always"] = "Sempre"
 L["Only In Combat"] = "Solo in combattimento"
+L["Interactable Name"] = "Nome del bersaglio"
 L["Interactable Indicator"] = "Indicatore di interazione"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "Mostra un indicatore mentre punti un'unità o un oggetto con cui si può interagire."

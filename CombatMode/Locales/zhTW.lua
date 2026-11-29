@@ -279,6 +279,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "瞄準目標時顯示輔助醒目提示的下一個施法建議。"
 L["Always"] = "始終"
 L["Only In Combat"] = "僅戰鬥中"
+L["Interactable Name"] = "可互動目標名稱"
 L["Interactable Indicator"] = "可互動指示"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "瞄準可互動的單位或物件時顯示指示。"

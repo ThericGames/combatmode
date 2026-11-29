@@ -300,6 +300,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "Показывает подсказку следующего заклинания от Помощника по боевым действиям при наведении на цель."
 L["Always"] = "Всегда"
 L["Only In Combat"] = "Только в бою"
+L["Interactable Name"] = "Название объекта"
 L["Interactable Indicator"] = "Индикатор взаимодействия"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "Показывает индикатор при наведении на юнит или объект, с которым можно взаимодействовать."

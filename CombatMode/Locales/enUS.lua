@@ -234,6 +234,7 @@ L["Next-cast Suggestion"] = true
 L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."] = true
 L["Always"] = true
 L["Only In Combat"] = true
+L["Interactable Name"] = true
 L["Interactable Indicator"] = true
 L["Show an indicator while aiming at an interactable unit or object."] = true
 L["Player Interaction Prompt"] = true

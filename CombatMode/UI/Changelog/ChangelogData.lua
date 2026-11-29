@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.5.6] - 2026-11-29
+
+### Fixed
+
+- Outside Retail, the **Crosshair** tab now shows an **Assist HUD** preview with the interaction prompt. On Retail, you also see it when **Next-cast Suggestion** is **Hidden**.
+
 ## [5.5.5] - 2026-11-28
 
 ### Added
@@ -1035,7 +1041,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rapidly toggling OPie rings could leave the cursor stuck and visible while Mouse Look was active.
 - Reloading could leave the cursor visible while still in the Mouse Look state after the loading screen.
 
-[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.5.5...HEAD
+[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.5.6...HEAD
+[5.5.6]: https://github.com/ThericGames/combatmode/compare/5.5.5...5.5.6
 [5.5.5]: https://github.com/ThericGames/combatmode/compare/5.5.4...5.5.5
 [5.5.4]: https://github.com/ThericGames/combatmode/compare/5.5.3...5.5.4
 [5.5.3]: https://github.com/ThericGames/combatmode/compare/5.5.2...5.5.3

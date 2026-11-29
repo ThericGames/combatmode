@@ -290,6 +290,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "대상을 조준하는 동안 보조 강조의 다음 시전 추천을 표시합니다."
 L["Always"] = "항상"
 L["Only In Combat"] = "전투 중에만"
+L["Interactable Name"] = "상호작용 대상 이름"
 L["Interactable Indicator"] = "상호작용 표시기"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "상호작용 가능한 유닛이나 오브젝트를 조준하는 동안 표시기를 보여줍니다."
