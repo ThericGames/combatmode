@@ -191,12 +191,16 @@ L["Reticle Targeting Macros"] = "Macros de mira de alvo"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Botões de ação que são macros não herdam automaticamente a lógica da Mira de Alvo. Para que sigam essas regras, crie-os com a ferramenta Compositor de Macros e depois arraste-os para suas barras."
 L["Reticle Targeting"] = "Mira de Alvo"
+L["Reticle Targeting Behavior"] = "Comportamento da Mira de Alvo"
 L["RETICLE TARGETING"] = "MIRA DE ALVO"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Permite selecionar unidades mirando e posicionar com precisão feitiços de solo e habilidades em área."
-L["Enable Reticle Targeting"] = "Ativar Mira de Alvo"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Mire nas unidades com a mira para escolher alvos em vez de usar o tab."
+L["Standard"] = "Padrão"
+L["Strict Crosshair"] = "Mira estrita"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Seleção com a tecla Tab, como no jogo. Mudar para Desativado, ou sair dele, recarrega a interface."
 L["Click Casting Only"] = "Apenas lançamento por clique"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Aplica a lógica da Mira de Alvo apenas às teclas de lançamento por clique."
@@ -207,15 +211,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "Usar uma habilidade ofensiva por uma tecla de seleção por mira também inicia o ataque automático, mesmo que a habilidade ainda não possa ser usada."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "Ataques automáticos podem quebrar controles como Aturdir ou Polimorfia, e podem quebrar a furtividade."
-L["Strict Crosshair Targeting"] = "Mira de Alvo estrita"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "Remove a alternativa da seleção por mira para inimigos próximos: é preciso mirar com precisão em um inimigo para selecioná-lo."
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "Se não houver nada sob a mira, o alvo suave do jogo pode ser escolhido, mesmo um que esteja ao lado."
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "Ataques não fazem nada sem um alvo hostil, então o jogo não pode escolher um por você, e a seleção suave de inimigos do jogo é desativada. Placas de identificação inimigas não contam como estar sob a mira, e um aliado na frente de um inimigo o bloqueia."
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "Isso não vale para suas próprias macros nem para cliques nas barras de ação. Nas suas macros, adicione [harm,nodead] às linhas de ataque."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Aponte a mira para as unidades para selecioná-las, com certa folga: sem nada sob ela, o jogo pode escolher um inimigo à sua frente (seleção suave)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Você precisa mirar com precisão nos inimigos: não há alternativa, e seus ataques não fazem nada sem um alvo hostil."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "As macros que você mesmo escreve não recebem esta seleção de alvos. Crie-as com o Compositor de macros, que a adiciona para você."
 L["Your custom targeting preline is in use"] =
   "Sua pré-linha de seleção de alvo personalizada está em uso"
 L["Excluded Spells"] = "Feitiços excluídos"
@@ -709,6 +710,8 @@ L["Open Options"] = "Abrir opções"
 L["%d / %d characters"] = "%d / %d caracteres"
 L["%s (over the macro limit)"] = "%s (acima do limite da macro)"
 L["Auto Target Lock: %s"] = "Travar alvo automaticamente: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "A mira estrita adiciona %d caracteres às suas linhas."
 L["Preline: No Auto Lock"] = "Pré-linha: sem trava automática"
 L["Preline: Auto Lock"] = "Pré-linha: trava automática"
 L["Macro Composer"] = "Compositor de macros"

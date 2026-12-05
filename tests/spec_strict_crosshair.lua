@@ -101,6 +101,62 @@ return function(check, CM)
   end
   check("history is capped", #global.composedPrelines, 20)
 
+  -- The Reticle Targeting dropdown is a view over reticleTargeting + strictCrosshair.
+  global.targetingMacroPrelineEnemyOverride = nil
+  for _, mode in ipairs({ "standard", "strict", "off", "standard", "off", "strict" }) do
+    CM.StoreReticleTargetingMode(mode)
+    check("mode round trip", CM.GetReticleTargetingMode(), mode)
+  end
+  CM.StoreReticleTargetingMode("off")
+  check("off keeps the strict choice", char.strictCrosshair, true)
+  check("off turns Reticle Targeting off", char.reticleTargeting, false)
+
+  global.targetingMacroPrelineEnemyOverride = "/tar [@anyenemy]"
+  CM.StoreReticleTargetingMode("standard")
+  check("custom preline reads as standard", CM.GetReticleTargetingMode(), "standard")
+  check("custom preline keeps the strict choice", char.strictCrosshair, true)
+  global.targetingMacroPrelineEnemyOverride = nil
+  check("strict returns without the preline", CM.GetReticleTargetingMode(), "strict")
+
+  -- Composer macros: attacks need a hostile target, everything else still runs.
+  local savedNeeds = CM.SpellNeedsHostileTarget
+  CM.SpellNeedsHostileTarget = function(spell)
+    return spell == "Smite" or spell == "Shot"
+  end
+  local function composed(body)
+    local pre = CM.GetActiveTargetingPreline()
+    return (CM.ComposeMacroText(body):sub(#pre + 2))
+  end
+  char.strictCrosshair = true
+  for _, case in ipairs({
+    { "#showtooltip\n/cast Smite", "#showtooltip\n/stopmacro [noharm]\n/cast Smite" },
+    {
+      "/cast [@player] Heal\n/cast Smite",
+      "/cast [@player] Heal\n/stopmacro [noharm]\n/cast Smite",
+    },
+    { "/startattack\n/cast !Shot", "/stopmacro [noharm]\n/startattack\n/cast !Shot" },
+    { "/cast Smite\n/cast [@player] Heal", "/cast [harm] Smite\n/cast [@player] Heal" },
+    { "/cast [help] Heal; Smite", "/cast [help] Heal; [harm] Smite" },
+    { "/cast [mod] Smite; Heal", "/cast [mod,harm] Smite; Heal" },
+    { "/petattack\n/use 13", "/petattack [harm,nodead]\n/use 13" },
+    {
+      "/castsequence reset=3 Smite, Shot\n/cast Heal",
+      "/castsequence [harm] reset=3 Smite, Shot\n/cast Heal",
+    },
+    { "/cast Heal", "/cast Heal" },
+    { "/cast [@mouseover,harm] Smite", "/cast [@mouseover,harm] Smite" },
+  }) do
+    check("strict composer macro", composed(case[1]), case[2])
+  end
+  check(
+    "budget counts the stop",
+    CM.ComposedMacroBodyBudget("/cast Smite"),
+    CM.ComposedMacroBodyBudget() - #"/stopmacro [noharm]\n"
+  )
+  char.strictCrosshair = false
+  check("standard leaves the body alone", composed("/cast Smite"), "/cast Smite")
+  CM.SpellNeedsHostileTarget = savedNeeds
+
   CM.DB = savedDB
   CM.RebuildUnregisteredMacros = savedUnregistered
 end

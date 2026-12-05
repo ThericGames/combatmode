@@ -191,12 +191,16 @@ L["Reticle Targeting Macros"] = "Fadenkreuz-Zielerfassungs-Makros"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Aktionsschaltflächen, die Makros sind, übernehmen die Fadenkreuz-Zielerfassung nicht automatisch. Damit sie diese Regeln befolgen, erstelle sie mit dem Makro-Editor und ziehe sie dann auf deine Leisten."
 L["Reticle Targeting"] = "Fadenkreuz-Zielerfassung"
+L["Reticle Targeting Behavior"] = "Verhalten der Fadenkreuz-Zielerfassung"
 L["RETICLE TARGETING"] = "FADENKREUZ-ZIELERFASSUNG"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Ermöglicht zielgerichtete Einheitenauswahl per Fadenkreuz und präzises Platzieren von Bodenzaubern und Flächenfähigkeiten."
-L["Enable Reticle Targeting"] = "Fadenkreuz-Zielerfassung aktivieren"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Ziele mit dem Fadenkreuz auf Einheiten, um Ziele statt per Tab-Auswahl zu wählen."
+L["Standard"] = "Standard"
+L["Strict Crosshair"] = "Striktes Fadenkreuz"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Zielauswahl per Tab, wie im Spiel üblich. Der Wechsel zu oder von „Aus“ lädt die Benutzeroberfläche neu."
 L["Click Casting Only"] = "Nur Klick-Zauber"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Wendet die Fadenkreuz-Zielerfassung nur auf Klick-Zauber-Belegungen an."
@@ -207,15 +211,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "Wenn Ihr eine schädliche Fähigkeit über eine Taste der Fadenkreuz-Zielerfassung benutzt, startet auch der automatische Angriff, selbst wenn die Fähigkeit noch nicht benutzt werden kann."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "Automatische Angriffe können Kontrolleffekte wie Kopfnuss oder Verwandlung brechen und die Verstohlenheit beenden."
-L["Strict Crosshair Targeting"] = "Strikte Fadenkreuz-Zielerfassung"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "Entfernt das Ausweichen der Fadenkreuz-Zielerfassung auf nahe Gegner: Ihr müsst genau auf einen Gegner zielen, um ihn anzuvisieren."
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "Ist nichts unter dem Fadenkreuz, kann das weiche Ziel des Spiels gewählt werden, auch eines seitlich davon."
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "Angriffe bewirken ohne feindliches Ziel nichts, sodass das Spiel keines für dich wählen kann, und die weiche Gegnerauswahl des Spiels wird ausgeschaltet. Gegnerische Namensplaketten zählen nicht als unter dem Fadenkreuz, und ein Verbündeter vor einem Gegner verdeckt ihn."
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "Das gilt nicht für deine eigenen Makros oder Klicks auf deine Aktionsleisten. Füge in deinen Makros [harm,nodead] zu Angriffszeilen hinzu."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Ziele mit dem Fadenkreuz auf Einheiten, um sie anzuvisieren, mit etwas Spielraum: Ist nichts darunter, kann das Spiel einen Gegner vor dir wählen (weiche Zielauswahl)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Du musst genau auf Gegner zielen: Es gibt kein Ausweichen, und deine Angriffe bewirken ohne feindliches Ziel nichts."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Selbst geschriebene Makros erhalten diese Zielerfassung nicht. Erstelle sie mit dem Makro-Composer, der sie für dich hinzufügt."
 L["Your custom targeting preline is in use"] = "Deine eigene Zielerfassungs-Vorzeile wird verwendet"
 L["Excluded Spells"] = "Ausgeschlossene Zauber"
 L["Spells to skip the reticle targeting logic."] =
@@ -710,6 +711,8 @@ L["Open Options"] = "Optionen öffnen"
 L["%d / %d characters"] = "%d / %d Zeichen"
 L["%s (over the macro limit)"] = "%s (über dem Makro-Limit)"
 L["Auto Target Lock: %s"] = "Automatische Zielsperre: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "Das strikte Fadenkreuz fügt deinen Zeilen %d Zeichen hinzu."
 L["Preline: No Auto Lock"] = "Vorzeile: keine automatische Sperre"
 L["Preline: Auto Lock"] = "Vorzeile: automatische Sperre"
 L["Macro Composer"] = "Makro-Composer"

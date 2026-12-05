@@ -6,9 +6,10 @@
 --  Reticle Targeting Macros shelf, or picked in a click-cast Run MACRO slot.
 --  Architecture / how it works:
 --    • CM.ComposeMacroText(body) — active preline (CM.GetActiveTargetingPreline) + "\n" + body.
---    • Budget — a plain macro is capped at 255 chars (no /click line, unlike click-cast
---      macrotext). CM.ComposedMacroBodyBudget() = 255 - #preline - newline; the editor counter,
---      maxLetters and the save check all read it.
+--      Under Strict Crosshair the body's attacks need a hostile target: one stop line, or a
+--      condition per attack when other casts follow. The saved body stays as typed.
+--    • Budget — a plain macro is capped at 255 chars. CM.ComposedMacroBodyBudget(body) = 255 -
+--      #preline - newline - strict additions (editor counter and maxLetters).
 --    • CM.SaveComposedMacro — create/edit the macro (character macro unless Account-Wide
 --      Binds) and remember its body in CM.DB.global.composedMacros[name].
 --    • CM.RebuildComposedMacros — re-edits registered macros whose text no longer matches the
@@ -17,8 +18,8 @@
 --      Prelines that were in use are remembered (CM.DB.global.composedPrelines, newest last),
 --      so saved macros are still recognised after a custom preline is edited again or reset.
 --      Hand-written macros are never rewritten on the strength of that history.
---      Macros not saved by the composer but opening with an older ACM preline get just that
---      first part swapped (CM.RebuildUnregisteredMacros).
+--      Other macros opening with an older ACM preline get only that part swapped
+--      (CM.RebuildUnregisteredMacros).
 --    • CM.EnumerateMacros / CM.IsComposedMacroBody feed the Click Casting macro dropdown
 --      (icon + whether a macro opens with an ACM targeting preline); CM.EnumerateComposedMacros
 --      lists only those, for the draggable Reticle Targeting Macros shelf.
@@ -96,19 +97,160 @@ local function RememberPrelines()
   RememberPreline(Preline())
 end
 
-function CM.ComposeMacroText(body)
-  local pre = Preline()
-  if pre == "" then
-    return body or ""
+local CAST_COMMANDS = {
+  ["/cast"] = true,
+  ["/use"] = true,
+  ["/castsequence"] = true,
+  ["/castrandom"] = true,
+}
+local ATTACK_COMMANDS = { ["/startattack"] = true, ["/petattack"] = true }
+
+--- How a [condition] block relates to the target: "harm" (already needs a hostile one),
+--- "aimed" (names another unit, or wants something else) or "open".
+local function BlockKind(block)
+  local kind = "open"
+  for token in block:sub(2, -2):gmatch("[^,]+") do
+    token = strtrim(token):lower()
+    local unit = token:match("^@(.*)") or token:match("^target%s*=(.*)")
+    if (unit and strtrim(unit) ~= "target") or token == "help" then
+      return "aimed"
+    elseif token == "noharm" or token == "noexists" then
+      return "aimed"
+    elseif token == "harm" then
+      kind = "harm"
+    end
   end
-  return pre .. "\n" .. (body or "")
+  return kind
 end
 
---- Characters left for the user's body after the preline and the joining newline.
-function CM.ComposedMacroBodyBudget()
+--- True when every spell listed in a /cast clause needs a hostile target.
+local function SpellsNeedHostileTarget(command, text)
+  if command == "/castsequence" then
+    text = text:gsub("^reset=%S+", "")
+  end
+  local found = false
+  for entry in text:gmatch("[^,]+") do
+    local spell = strtrim((strtrim(entry):gsub("^!", "")))
+    if spell ~= "" then
+      if not CM.SpellNeedsHostileTarget(spell) then
+        return false
+      end
+      found = true
+    end
+  end
+  return found
+end
+
+--- One ";" clause of a command: its text with the hostile condition added where it is missing,
+--- whether anything was added, and whether stopping the macro would change nothing for it.
+local function GateClause(command, clause)
+  local blocks, rest = {}, strtrim(clause)
+  while true do
+    local block, after = rest:match("^(%b[])%s*(.*)$")
+    if not block then
+      break
+    end
+    blocks[#blocks + 1] = block
+    rest = after
+  end
+  local attack = ATTACK_COMMANDS[command]
+  if attack then
+    if rest ~= "" then
+      return clause, false, false -- a named unit
+    end
+  elseif not SpellsNeedHostileTarget(command, rest) then
+    return clause, false, rest == ""
+  end
+  local condition = attack and "harm,nodead" or "harm"
+  if #blocks == 0 then
+    local gated = "[" .. condition .. "]"
+    return rest == "" and gated or (gated .. " " .. rest), true, true
+  end
+  local changed, stopSafe = false, true
+  for i, block in ipairs(blocks) do
+    local kind = BlockKind(block)
+    if kind == "aimed" then
+      stopSafe = false
+    elseif kind == "open" then
+      local inner = strtrim(block:sub(2, -2))
+      blocks[i] = "[" .. (inner == "" and condition or (inner .. "," .. condition)) .. "]"
+      changed = true
+    end
+  end
+  local gated = table.concat(blocks)
+  return rest == "" and gated or (gated .. " " .. rest), changed, stopSafe
+end
+
+--- A body line: the gated version, whether it differs, and whether a stop ahead of it is safe.
+local function GateLine(line)
+  local command, args = line:match("^%s*(/%a+)(.*)$")
+  command = command and command:lower()
+  if not (command and (CAST_COMMANDS[command] or ATTACK_COMMANDS[command])) then
+    return line, false, true
+  end
+  local clauses, changed, stopSafe = {}, false, true
+  for clause in (args .. ";"):gmatch("([^;]*);") do
+    local text, added, safe = GateClause(command, clause)
+    clauses[#clauses + 1] = strtrim(text)
+    changed = changed or added
+    stopSafe = stopSafe and safe
+  end
+  if not changed then
+    return line, false, stopSafe
+  end
+  return strtrim(command .. " " .. table.concat(clauses, "; ")), true, stopSafe
+end
+
+--- `body` as Strict Crosshair Targeting runs it (unchanged while that is off): a stop ahead of the
+--- first attack when everything after it attacks too, else a hostile condition on each attack, so
+--- heals, buffs and casts aimed at another unit still run.
+local function StrictBody(body)
+  if body == "" or not CM.IsStrictCrosshairActive() then
+    return body
+  end
+  local lines, gated = {}, {}
+  local first, canStop = nil, true
+  for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+    local text, changed, stopSafe = GateLine(line)
+    lines[#lines + 1] = line
+    gated[#gated + 1] = text
+    if changed and not first then
+      first = #lines
+    end
+    if first and not stopSafe then
+      canStop = false
+    end
+  end
+  if not first then
+    return body
+  end
+  if not canStop then
+    return table.concat(gated, "\n")
+  end
+  table.insert(lines, first, CM.StrictStopLine)
+  return table.concat(lines, "\n")
+end
+
+function CM.ComposeMacroText(body)
+  body = StrictBody(body or "")
+  local pre = Preline()
+  if pre == "" then
+    return body
+  end
+  return pre .. "\n" .. body
+end
+
+--- Characters Strict Crosshair Targeting adds to `body`.
+function CM.ComposedMacroStrictLength(body)
+  return #StrictBody(body or "") - #(body or "")
+end
+
+--- Characters left for the user's body after the preline, the joining newline and whatever
+--- Strict Crosshair Targeting adds to `body`.
+function CM.ComposedMacroBodyBudget(body)
   local pre = Preline()
   local used = pre ~= "" and (#pre + 1) or 0
-  return MACRO_MAX - used
+  return MACRO_MAX - used - CM.ComposedMacroStrictLength(body)
 end
 
 local function NormalizeBody(body)

@@ -155,11 +155,14 @@ L["Reticle Targeting Macros"] = true
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   true
 L["Reticle Targeting"] = true
+L["Reticle Targeting Behavior"] = true
 L["RETICLE TARGETING"] = true
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   true
-L["Enable Reticle Targeting"] = true
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] = true
+L["Standard"] = true
+L["Strict Crosshair"] = true
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] = true
 L["Click Casting Only"] = true
 L["Apply reticle targeting logic only to Click Casting binds."] = true
 L["Start Auto Attack With Abilities"] = true
@@ -167,14 +170,11 @@ L["Your harmful abilities also start auto attack on your hostile target."] = tru
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
   true
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] = true
-L["Strict Crosshair Targeting"] = true
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
   true
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
   true
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  true
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
   true
 L["Your custom targeting preline is in use"] = true
 L["Excluded Spells"] = true
@@ -610,6 +610,7 @@ L["Open Options"] = true
 L["%d / %d characters"] = true
 L["%s (over the macro limit)"] = true
 L["Auto Target Lock: %s"] = true
+L["Strict Crosshair adds %d characters to your lines."] = true
 L["Preline: No Auto Lock"] = true
 L["Preline: Auto Lock"] = true
 L["Macro Composer"] = true

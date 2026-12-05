@@ -191,12 +191,16 @@ L["Reticle Targeting Macros"] = "Macro di puntamento a mirino"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "I pulsanti azione che sono macro non ereditano automaticamente la logica del Puntamento a mirino. Per farglielo rispettare, creali con lo strumento Compositore di macro, poi trascinali sulle tue barre."
 L["Reticle Targeting"] = "Puntamento a mirino"
+L["Reticle Targeting Behavior"] = "Comportamento del puntamento a mirino"
 L["RETICLE TARGETING"] = "PUNTAMENTO A MIRINO"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Abilita la selezione delle unità mirando e il posizionamento preciso di incantesimi a terra e abilità ad area."
-L["Enable Reticle Targeting"] = "Attiva puntamento a mirino"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Punta il mirino sulle unità per scegliere i bersagli invece di usare il tab."
+L["Standard"] = "Standard"
+L["Strict Crosshair"] = "Mirino rigoroso"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Selezione con il tasto Tab, come nel gioco. Passare a Disattivato, o uscirne, ricarica l’interfaccia."
 L["Click Casting Only"] = "Solo lancio con clic"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Applica la logica del puntamento a mirino solo ai tasti di lancio con clic."
@@ -207,15 +211,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "Usare un'abilità offensiva da un tasto di selezione con mirino avvia anche l'attacco automatico, anche se l'abilità non è ancora utilizzabile."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "Gli attacchi automatici possono interrompere effetti di controllo come Tramortimento o Metamorfosi, e la furtività."
-L["Strict Crosshair Targeting"] = "Puntamento a mirino rigoroso"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "Rimuove il ripiego della selezione con mirino sui nemici vicini: devi mirare con precisione un nemico per selezionarlo."
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "Se non c'è nulla sotto il mirino, può essere scelto il bersaglio contestuale del gioco, anche uno di lato."
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "Gli attacchi non fanno nulla senza un bersaglio ostile, così il gioco non può sceglierne uno al posto tuo, e la sua selezione morbida dei nemici viene disattivata. Le barre dei nomi nemiche non contano come sotto il mirino, e un alleato davanti a un nemico lo blocca."
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "Non vale per le tue macro o per i clic sulle barre delle azioni. Nelle tue macro, aggiungi [harm,nodead] alle righe di attacco."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Punta il mirino sulle unità per selezionarle, con un certo margine: se sotto non c’è nulla, il gioco può scegliere un nemico davanti a te (selezione morbida)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Devi mirare con precisione ai nemici: non c’è ripiego e i tuoi attacchi non fanno nulla senza un bersaglio ostile."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Le macro che scrivi tu non ricevono questo puntamento. Creale con il Compositore di macro, che lo aggiunge per te."
 L["Your custom targeting preline is in use"] =
   "È in uso la tua preriga di puntamento personalizzata"
 L["Excluded Spells"] = "Incantesimi esclusi"
@@ -710,6 +711,8 @@ L["Open Options"] = "Apri opzioni"
 L["%d / %d characters"] = "%d / %d caratteri"
 L["%s (over the macro limit)"] = "%s (oltre il limite della macro)"
 L["Auto Target Lock: %s"] = "Blocco bersaglio automatico: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "Il mirino rigoroso aggiunge %d caratteri alle tue righe."
 L["Preline: No Auto Lock"] = "Preriga: senza blocco automatico"
 L["Preline: Auto Lock"] = "Preriga: blocco automatico"
 L["Macro Composer"] = "Compositore di macro"

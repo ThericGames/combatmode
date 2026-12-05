@@ -7,8 +7,8 @@
 -- reticle targeting wherever it is used (action bar or a Run MACRO slot).
 -- Architecture / how it works:
 --   • Preline: CM.GetActiveTargetingPreline() (edited under Advanced > Prelines Editor).
---   • Limit: CM.ComposedMacroBodyBudget() (255 minus preline) caps the body; a live counter
---     shows usage. Saving goes through CM.SaveComposedMacro (ComposedMacros.lua).
+--   • Limit: CM.ComposedMacroBodyBudget(body) (255 minus preline and Strict Crosshair additions);
+--     a live counter shows usage. Saving goes through CM.SaveComposedMacro (ComposedMacros.lua).
 --   • Window is rebuilt when the preline text changes (its locked block is sized at build).
 -- Does not: Create the macro itself or change prelines.
 -- Related: Core/ClickCasting/ComposedMacros.lua, UI/Options/Tabs/TabReticleTargeting.lua,
@@ -38,12 +38,12 @@ local builtEditing -- whether the current window was built with the Delete butto
 local draftName = ""
 local draftBody = ""
 
-local function BodyBudget()
-  return CM.ComposedMacroBodyBudget()
+local function BodyBudget(body)
+  return CM.ComposedMacroBodyBudget(body)
 end
 
 local function CounterText()
-  local budget = BodyBudget()
+  local budget = BodyBudget(draftBody)
   local used = #draftBody
   local text = format(L["%d / %d characters"], used, budget)
   if used > budget then
@@ -58,7 +58,12 @@ end
 
 local function StateLines()
   local autoLockOn = CM.DB.char.autoTargetLockOnAttack == true
-  return format(L["Auto Target Lock: %s"], UI.OnOffWrap(autoLockOn))
+  local lines = format(L["Auto Target Lock: %s"], UI.OnOffWrap(autoLockOn))
+  if CM.IsStrictCrosshairActive() then
+    local added = CM.ComposedMacroStrictLength(draftBody)
+    lines = lines .. "\n" .. format(L["Strict Crosshair adds %d characters to your lines."], added)
+  end
+  return lines
 end
 
 -- Same names as the Prelines Editor fields.

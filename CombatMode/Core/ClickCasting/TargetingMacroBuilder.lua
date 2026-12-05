@@ -981,6 +981,43 @@ function CM.IsStrictCrosshairActive(support)
   return CM.DB ~= nil and StrictCrosshairOn() and not CM.HasCustomTargetingPreline(support)
 end
 
+CM.StrictStopLine = STRICT_STOP_LINE
+
+--- True when `spell` (a name or "spell:<id>" as written on a /cast line) is one Strict Crosshair
+--- Targeting only casts at a hostile target. Unknown spells and items are not, and neither are
+--- spells on the Excluded or Cast at Crosshair lists.
+function CM.SpellNeedsHostileTarget(spell)
+  local ref = tonumber(spell:match("^spell:(%d+)$")) or spell
+  if tonumber(spell) or not (C_Spell and C_Spell.GetSpellInfo) then
+    return false -- a bare number is an equipment slot
+  end
+  local ok, info = pcall(C_Spell.GetSpellInfo, ref)
+  local spellId = ok and info and info.spellID
+  if not spellId or GetAllyCycleSpellRoute(spellId) ~= "harm" then
+    return false
+  end
+  return not (CM.IsCastAtCursorSpell(spellId) or CM.IsExcludedFromTargetingSpell(spellId))
+end
+
+--- The Reticle Targeting dropdown's value: "off" | "standard" | "strict". A saved strict choice
+--- reads as "standard" while a custom preline replaces it.
+function CM.GetReticleTargetingMode()
+  if not CM.DbBool(CM.DB.char.reticleTargeting, false) then
+    return "off"
+  end
+  return CM.IsStrictCrosshairActive() and "strict" or "standard"
+end
+
+--- Saves a dropdown choice without applying it. "off" keeps the strict choice for later, and so
+--- does "standard" under a custom preline, where strict can't be offered.
+function CM.StoreReticleTargetingMode(mode)
+  local char = CM.DB.char
+  char.reticleTargeting = mode ~= "off"
+  if mode == "strict" or (mode == "standard" and not CM.HasCustomTargetingPreline()) then
+    char.strictCrosshair = mode == "strict"
+  end
+end
+
 -- Support Mode (Core/ClickCasting/SupportMode.lua): a helpful spell on a click-cast button only
 -- goes to your living friendly hard target (an Ally Cycle pick: top priority, the user's call),
 -- else to the aimed-at ally (SUPPORT_ALLY_UNITS below). SupportCastLine below does that without

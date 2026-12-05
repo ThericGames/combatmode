@@ -190,12 +190,16 @@ L["Reticle Targeting Macros"] = "Macros de ciblage par réticule"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Les boutons d'action qui sont des macros n'héritent pas automatiquement de la logique du Ciblage par réticule. Pour qu'ils la respectent, créez-les avec l'outil Compositeur de macros, puis faites-les glisser sur vos barres."
 L["Reticle Targeting"] = "Ciblage par réticule"
+L["Reticle Targeting Behavior"] = "Comportement du ciblage par réticule"
 L["RETICLE TARGETING"] = "CIBLAGE PAR RÉTICULE"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Permet de cibler des unités en visant et de placer précisément les sorts au sol et les capacités de zone."
-L["Enable Reticle Targeting"] = "Activer le ciblage par réticule"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Visez des unités avec le réticule pour choisir vos cibles au lieu du ciblage par tabulation."
+L["Standard"] = "Standard"
+L["Strict Crosshair"] = "Réticule strict"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Ciblage avec la touche Tab, comme dans le jeu. Passer à Désactivé, ou en sortir, recharge l’interface."
 L["Click Casting Only"] = "Lancement par clic uniquement"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "N'applique la logique de ciblage par réticule qu'aux raccourcis de lancement par clic."
@@ -206,15 +210,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "Utiliser une technique offensive avec une touche de ciblage au réticule lance aussi l'attaque automatique, même si la technique n'est pas encore utilisable."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "Les attaques automatiques peuvent rompre un contrôle comme Assommer ou Métamorphose, et rompre le camouflage."
-L["Strict Crosshair Targeting"] = "Ciblage strict par réticule"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "Supprime le repli du ciblage au réticule sur les ennemis proches : vous devez viser précisément un ennemi pour le cibler."
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "S'il n'y a rien sous le réticule, la cible contextuelle du jeu peut être choisie, même sur le côté."
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "Les attaques n'ont aucun effet sans cible hostile : le jeu ne peut donc pas en choisir une à votre place, et son ciblage contextuel des ennemis est désactivé. Les barres d'info ennemies ne comptent pas comme étant sous le réticule, et un allié placé devant un ennemi le masque."
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "Cela ne concerne ni vos propres macros ni les clics sur vos barres d'action. Dans vos macros, ajoutez [harm,nodead] aux lignes d'attaque."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Visez les unités avec le réticule pour les cibler, avec une certaine marge : s’il n’y a rien dessous, le jeu peut choisir un ennemi devant vous (ciblage automatique)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Vous devez viser précisément les ennemis : aucun repli, et vos attaques ne font rien sans cible hostile."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Les macros que vous écrivez vous-même ne reçoivent pas ce ciblage. Créez-les avec le Compositeur de macros, qui l’ajoute pour vous."
 L["Your custom targeting preline is in use"] =
   "Votre préligne de ciblage personnalisée est utilisée"
 L["Excluded Spells"] = "Sorts exclus"
@@ -710,6 +711,8 @@ L["Open Options"] = "Ouvrir les options"
 L["%d / %d characters"] = "%d / %d caractères"
 L["%s (over the macro limit)"] = "%s (au-dessus de la limite de la macro)"
 L["Auto Target Lock: %s"] = "Verrouillage de cible automatique : %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "Le réticule strict ajoute %d caractères à vos lignes."
 L["Preline: No Auto Lock"] = "Préligne : sans verrouillage auto"
 L["Preline: Auto Lock"] = "Préligne : verrouillage auto"
 L["Macro Composer"] = "Compositeur de macros"

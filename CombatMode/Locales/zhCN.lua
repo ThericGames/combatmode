@@ -185,12 +185,16 @@ L["Reticle Targeting Macros"] = "准星瞄准宏"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "作为宏的动作按钮不会自动继承准星瞄准逻辑。若要让它们遵循这些规则，请使用宏编写器创建，然后拖到动作条上。"
 L["Reticle Targeting"] = "准星瞄准"
+L["Reticle Targeting Behavior"] = "准星瞄准行为"
 L["RETICLE TARGETING"] = "准星瞄准"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "启用基于瞄准的单位选取，并可精确放置地面法术和范围技能。"
-L["Enable Reticle Targeting"] = "启用准星瞄准"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "将准星对准单位来选取目标，取代Tab选取。"
+L["Standard"] = "标准"
+L["Strict Crosshair"] = "严格准星"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "使用游戏默认的 Tab 切换目标方式。切换到“关闭”或从“关闭”切换时会重载界面。"
 L["Click Casting Only"] = "仅点击施法"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "仅对点击施法绑定应用准星瞄准逻辑。"
@@ -201,15 +205,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "通过准星选取目标的按键使用伤害性技能时，即使该技能暂时无法使用，也会开始自动攻击。"
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "自动攻击可能打破闷棍或变形术等控制效果，也可能破除潜行。"
-L["Strict Crosshair Targeting"] = "严格准星瞄准"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "移除准星选取目标对附近敌人的备用选取：必须精确瞄准敌人才能将其选为目标。"
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "准星下没有目标时，可能会选中游戏的软目标，即使它偏在一侧。"
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "没有敌对目标时攻击不会执行，因此游戏无法替你选择目标，游戏的敌方软目标功能也会关闭。敌方姓名板不算在准星下，站在敌人前面的友方单位会挡住敌人。"
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "这不适用于你自己的宏或点击动作条。请在你的宏的攻击行中加入[harm,nodead]。"
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "用准星瞄准单位即可选中目标，并有一定余地：准星下没有目标时，游戏可以选取你面前的敌人（软目标选取）。"
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "必须精确瞄准敌人：没有备选目标，且在没有敌对目标时你的攻击不会生效。"
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "你自己编写的宏不会获得此目标选取方式。请使用宏编辑器创建，它会自动为你添加。"
 L["Your custom targeting preline is in use"] = "正在使用你的自定义瞄准前置行"
 L["Excluded Spells"] = "排除的法术"
 L["Spells to skip the reticle targeting logic."] = "跳过准星瞄准逻辑的法术。"
@@ -691,6 +692,8 @@ L["Open Options"] = "打开选项"
 L["%d / %d characters"] = "%d / %d 个字符"
 L["%s (over the macro limit)"] = "%s（超出宏长度限制）"
 L["Auto Target Lock: %s"] = "自动目标锁定：%s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "严格准星会为你的内容添加 %d 个字符。"
 L["Preline: No Auto Lock"] = "前置行：无自动锁定"
 L["Preline: Auto Lock"] = "前置行：自动锁定"
 L["Macro Composer"] = "宏编辑器"

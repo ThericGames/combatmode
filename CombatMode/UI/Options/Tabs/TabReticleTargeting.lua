@@ -1,14 +1,15 @@
 ---------------------------------------------------------------------------------------
 --  UI/Options/Tabs/TabReticleTargeting.lua — OPTIONS TAB — reticle targeting
 ---------------------------------------------------------------------------------------
---  What it does: Wires Reticle Targeting enable (reload + ConfigReticleTargeting),
---  enemy-only preline mode, macroInjectionClickCastOnly, exclude / cast-at-crosshair
---  spell multi-selects, and Target Lock (keybinds, Auto Target Lock, marker, autofocus).
---  Also hosts the Reticle Targeting Macros shelf (option below the spell lists).
+--  What it does: Wires the Reticle Targeting dropdown (Off / Standard / Strict Crosshair;
+--  to or from Off = reload + ConfigReticleTargeting), macroInjectionClickCastOnly,
+--  exclude / cast-at-crosshair spell multi-selects, and Target Lock (keybinds, Auto Target
+--  Lock, marker, autofocus). Also hosts the Reticle Targeting Macros shelf (below the lists).
 --  The CVar and macro-preline editors live on Advanced.
 --  Architecture / how it works:
---    • DB.char: reticleTargeting, strictCrosshair (Strict Crosshair Targeting; greyed while a
---      custom preline is in use), autoTargetLockOnAttack,
+--    • DB.char: reticleTargeting + strictCrosshair (one dropdown, mapped by
+--      CM.Get/StoreReticleTargetingMode; no strict entry under a custom preline),
+--      autoTargetLockOnAttack,
 --      targetLockBehavior (Target Lock Behavior dropdown: toggle / switch),
 --      macroInjectionClickCastOnly, stickyCrosshair, excludeFromTargetingSpells,
 --      castAtCursorSpells.
@@ -64,6 +65,67 @@ local TARGET_LOCK_BEHAVIOR_VALUES = {
 local TARGET_LOCK_BEHAVIOR_ORDER = { "toggle", "switch" }
 
 local RELOAD_CONFIRM = L["A UI Reload is required when making this change. Proceed?"]
+
+local RETICLE_MODE_VALUES = {
+  off = L["Off"],
+  standard = L["Standard"],
+  strict = L["Strict Crosshair"],
+}
+
+local function ReticleModeOrder()
+  if CM.HasCustomTargetingPreline() then
+    return { "off", "standard" }
+  end
+  return { "off", "standard", "strict" }
+end
+
+local function ReticleModeTooltip()
+  local strictWarning =
+    L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."]
+  if CM.HasCustomTargetingPreline() then
+    strictWarning = L["Your custom targeting preline is in use"]
+  end
+  return {
+    title = L["Reticle Targeting Behavior"],
+    stacked = true,
+    lines = {
+      {
+        label = L["Off"],
+        value = L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."],
+      },
+      {
+        label = L["Standard"],
+        value = L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."],
+      },
+      {
+        label = L["Strict Crosshair"],
+        value = L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."],
+        warning = strictWarning,
+      },
+    },
+  }
+end
+
+--- Standard and Strict Crosshair swap live; turning Reticle Targeting on or off needs a reload.
+local function SetReticleTargetingMode(mode)
+  local current = CM.GetReticleTargetingMode()
+  if mode == current then
+    return
+  end
+  if mode ~= "off" and current ~= "off" then
+    CM.StoreReticleTargetingMode(mode)
+    CM.ApplyStrictCrosshairCVar()
+    CM.RefreshClickCastMacros()
+    -- The cycle keys' texts are not click-cast macros.
+    CM.ApplyCycleFocusBindings()
+    return
+  end
+  UI.Confirm(RELOAD_CONFIRM, function()
+    CM.StoreReticleTargetingMode(mode)
+    CM.ConfigReticleTargeting(mode == "off" and "blizzard" or "combatmode")
+    CM.ReloadUI()
+  end, true)
+end
 
 -- Reticle Targeting Macros shelf: icons of the player's ACM-built macros. Dragging (or
 -- clicking) one picks the real WoW macro up so it can be dropped on an action bar slot.
@@ -264,25 +326,16 @@ UI.Options.AddTab({
     ctx:Description(
       L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."]
     )
-    ctx:Toggle({
-      label = L["Enable Reticle Targeting"],
+    ctx:Dropdown({
+      label = L["Reticle Targeting Behavior"],
       desc = L["Aim the crosshair at units to pick targets instead of tab-targeting."],
+      helpTooltip = ReticleModeTooltip,
+      values = RETICLE_MODE_VALUES,
+      order = ReticleModeOrder,
       charSpecific = true,
-      confirm = true,
-      confirmText = RELOAD_CONFIRM,
-      reload = true,
-      get = function()
-        return CM.DB.char.reticleTargeting
-      end,
-      set = function(value)
-        CM.DB.char.reticleTargeting = value
-        if value then
-          CM.ConfigReticleTargeting("combatmode")
-        else
-          CM.ConfigReticleTargeting("blizzard")
-        end
-        CM.ReloadUI()
-      end,
+      newFeatureFlag = true,
+      get = CM.GetReticleTargetingMode,
+      set = SetReticleTargetingMode,
     })
     ctx:Toggle({
       label = L["Click Casting Only"],
@@ -300,46 +353,6 @@ UI.Options.AddTab({
       end,
       disabled = function()
         return not CM.DB.char.reticleTargeting or CM.ThirdPartyActionBarsActive == true
-      end,
-    })
-    ctx:Toggle({
-      label = L["Strict Crosshair Targeting"],
-      desc = L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."],
-      helpTooltip = {
-        title = L["Strict Crosshair Targeting"],
-        stacked = true,
-        lines = {
-          {
-            label = L["Off"],
-            value = L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."],
-          },
-          {
-            label = L["On"],
-            value = L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."],
-            warning = L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."],
-          },
-        },
-      },
-      charSpecific = true,
-      newFeatureFlag = true,
-      get = function()
-        return CM.DbBool(CM.DB.char.strictCrosshair, false)
-      end,
-      set = function(value)
-        CM.DB.char.strictCrosshair = value
-        CM.ApplyStrictCrosshairCVar()
-        CM.RefreshClickCastMacros()
-        -- The cycle keys' texts are not click-cast macros.
-        CM.ApplyCycleFocusBindings()
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting or CM.HasCustomTargetingPreline()
-      end,
-      watermarkWhenDisabled = function()
-        if CM.DB.char.reticleTargeting and CM.HasCustomTargetingPreline() then
-          return L["Your custom targeting preline is in use"]
-        end
-        return nil
       end,
     })
     ctx:Toggle({

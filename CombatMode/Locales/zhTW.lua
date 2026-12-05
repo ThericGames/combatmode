@@ -185,12 +185,16 @@ L["Reticle Targeting Macros"] = "準星瞄準巨集"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "作為巨集的動作按鈕不會自動繼承準星瞄準邏輯。若要讓它們遵循這些規則，請使用巨集編寫器建立，然後拖曳到快捷列上。"
 L["Reticle Targeting"] = "準星瞄準"
+L["Reticle Targeting Behavior"] = "準星瞄準行為"
 L["RETICLE TARGETING"] = "準星瞄準"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "啟用基於瞄準的單位選取，並可精確放置地面法術與範圍技能。"
-L["Enable Reticle Targeting"] = "啟用準星瞄準"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "將準星對準單位來選取目標，取代Tab選取。"
+L["Standard"] = "標準"
+L["Strict Crosshair"] = "嚴格準星"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "使用遊戲預設的 Tab 切換目標方式。切換到「關閉」或從「關閉」切換時會重新載入介面。"
 L["Click Casting Only"] = "僅點擊施法"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "僅對點擊施法綁定套用準星瞄準邏輯。"
@@ -201,15 +205,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "透過準星選取目標的按鍵使用傷害性技能時，即使該技能暫時無法使用，也會開始自動攻擊。"
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "自動攻擊可能打破悶棍或變形術等控制效果，也可能解除潛行。"
-L["Strict Crosshair Targeting"] = "嚴格準星瞄準"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "移除準星選取目標對附近敵人的備用選取：必須精確瞄準敵人才能將其選為目標。"
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "準星下沒有目標時，可能會選中遊戲的軟目標，即使它偏在一側。"
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "沒有敵對目標時攻擊不會執行，因此遊戲無法替你選擇目標，遊戲的敵方軟目標功能也會關閉。敵方名條不算在準星下，站在敵人前方的友方單位會擋住敵人。"
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "這不適用於你自己的巨集或點擊快捷列。請在你的巨集的攻擊行中加入[harm,nodead]。"
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "用準星瞄準單位即可選取目標，並有一些餘裕：準星下沒有目標時，遊戲可以選取你面前的敵人（軟目標選取）。"
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "必須精準瞄準敵人：沒有備用目標，且在沒有敵對目標時你的攻擊不會生效。"
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "你自行撰寫的巨集不會獲得此目標選取方式。請使用巨集編輯器建立，它會自動為你加入。"
 L["Your custom targeting preline is in use"] = "正在使用你的自訂瞄準前置行"
 L["Excluded Spells"] = "排除的法術"
 L["Spells to skip the reticle targeting logic."] = "跳過準星瞄準邏輯的法術。"
@@ -691,6 +692,8 @@ L["Open Options"] = "開啟選項"
 L["%d / %d characters"] = "%d / %d 個字元"
 L["%s (over the macro limit)"] = "%s（超出巨集長度限制）"
 L["Auto Target Lock: %s"] = "自動目標鎖定：%s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "嚴格準星會為你的內容加入 %d 個字元。"
 L["Preline: No Auto Lock"] = "前置行：無自動鎖定"
 L["Preline: Auto Lock"] = "前置行：自動鎖定"
 L["Macro Composer"] = "巨集編輯器"

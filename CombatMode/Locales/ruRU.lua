@@ -200,12 +200,16 @@ L["Reticle Targeting Macros"] = "Макросы наведения по приц
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Кнопки действий, являющиеся макросами, не наследуют логику наведения по прицелу автоматически. Чтобы они её соблюдали, создайте их в редакторе макросов и перетащите на панели."
 L["Reticle Targeting"] = "Наведение по прицелу"
+L["Reticle Targeting Behavior"] = "Поведение наведения по прицелу"
 L["RETICLE TARGETING"] = "НАВЕДЕНИЕ ПО ПРИЦЕЛУ"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Включает выбор целей наведением и точное размещение заклинаний по земле и массовых умений."
-L["Enable Reticle Targeting"] = "Включить наведение по прицелу"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Наводите прицел на цели, чтобы выбирать их вместо перебора клавишей Tab."
+L["Standard"] = "Обычное"
+L["Strict Crosshair"] = "Строгий прицел"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Выбор целей клавишей Tab, как в игре. При переключении на «Выкл.» и обратно интерфейс перезагружается."
 L["Click Casting Only"] = "Только Click Casting"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Применять логику наведения по прицелу только к привязкам Click Casting."
@@ -217,15 +221,12 @@ L["Using a harmful ability from a Reticle Targeting key also starts auto attack,
   "Применение вредоносной способности клавишей выбора цели прицелом также начинает автоатаку, даже если саму способность пока нельзя применить."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
   "Автоатаки могут прервать эффекты контроля, например «Ошеломление» или «Превращение», и раскрыть незаметность."
-L["Strict Crosshair Targeting"] = "Строгое наведение по прицелу"
-L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
-  "Убирает запасной выбор ближайших врагов при выборе цели прицелом: чтобы выбрать врага, нужно точно навестись на него."
-L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
-  "Если под прицелом никого нет, может быть выбрана мягкая цель игры, даже находящаяся сбоку."
-L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
-  "Без враждебной цели атаки ничего не делают, поэтому игра не может выбрать цель за вас, а мягкий выбор врагов в игре отключается. Индикаторы здоровья врагов не считаются находящимися под прицелом, а союзник перед врагом заслоняет его."
-L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
-  "Это не касается ваших макросов и щелчков по панелям команд. Добавьте [harm,nodead] в строки атаки своих макросов."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Наводите прицел на существ, чтобы выбирать их целью, с некоторой свободой: если под прицелом никого нет, игра может выбрать врага перед вами (мягкий выбор цели)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Нужно точно наводиться на врагов: запасного выбора нет, и без враждебной цели ваши атаки не срабатывают."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Макросы, написанные вручную, не получают это наведение. Создавайте их в «Конструкторе макросов» — он добавит его за вас."
 L["Your custom targeting preline is in use"] =
   "Используется ваша собственная строка наведения"
 L["Excluded Spells"] = "Исключённые заклинания"
@@ -747,6 +748,8 @@ L["Open Options"] = "Открыть настройки"
 L["%d / %d characters"] = "%d / %d символов"
 L["%s (over the macro limit)"] = "%s (превышен лимит макроса)"
 L["Auto Target Lock: %s"] = "Автозахват цели: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "Строгий прицел добавляет к вашим строкам символов: %d."
 L["Preline: No Auto Lock"] = "Предстрока: без автозахвата"
 L["Preline: Auto Lock"] = "Предстрока: автозахват"
 L["Macro Composer"] = "Конструктор макросов"
