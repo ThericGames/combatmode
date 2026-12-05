@@ -155,13 +155,28 @@ L["Reticle Targeting Macros"] = true
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   true
 L["Reticle Targeting"] = true
+L["Reticle Targeting Behavior"] = true
 L["RETICLE TARGETING"] = true
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   true
-L["Enable Reticle Targeting"] = true
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] = true
+L["Standard"] = true
+L["Strict Crosshair"] = true
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] = true
 L["Click Casting Only"] = true
 L["Apply reticle targeting logic only to Click Casting binds."] = true
+L["Start Auto Attack With Abilities"] = true
+L["Your harmful abilities also start auto attack on your hostile target."] = true
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  true
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] = true
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  true
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  true
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  true
+L["Your custom targeting preline is in use"] = true
 L["Excluded Spells"] = true
 L["Spells to skip the reticle targeting logic."] = true
 L["Cast at Crosshair"] = true
@@ -234,6 +249,7 @@ L["Next-cast Suggestion"] = true
 L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."] = true
 L["Always"] = true
 L["Only In Combat"] = true
+L["Interactable Name"] = true
 L["Interactable Indicator"] = true
 L["Show an indicator while aiming at an interactable unit or object."] = true
 L["Player Interaction Prompt"] = true
@@ -420,6 +436,7 @@ L["Hide All"] = true
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = true
+L["Enable Auto Unlock"] = true
 L["AUTO UNLOCK"] = true
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] = true
 L["Release the cursor when UI panels open."] = true
@@ -593,6 +610,7 @@ L["Open Options"] = true
 L["%d / %d characters"] = true
 L["%s (over the macro limit)"] = true
 L["Auto Target Lock: %s"] = true
+L["Strict Crosshair adds %d characters to your lines."] = true
 L["Preline: No Auto Lock"] = true
 L["Preline: Auto Lock"] = true
 L["Macro Composer"] = true

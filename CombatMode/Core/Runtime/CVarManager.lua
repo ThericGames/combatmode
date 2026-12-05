@@ -15,6 +15,7 @@
 --      N.B. a populated priorCVarSnapshot in the DB is never overwritten (prevents
 --      contaminating the snapshot with CM's own CVar values on subsequent logins).
 --    • Reticle presets, Selection Circle, Dynamic Pitch, minimum zoom, shoulder and the speed dip: see .claude/rules/domain-runtime.md (CVarManager.lua notes).
+--    • Strict Crosshair Targeting forces SoftTargetEnemy 0 (beats the CVar editor override).
 --    • ApplyMouseLookCamera / ClearMouseLookCamera — lock vs unlock (shoulder; MS via gate).
 --    • SetShoulderOffset — tweens test_cameraOverShoulder with Vignette duration.
 --    • SyncTargetFocusFromFocusUnit — Autofocus Locked Target (kept with DynamicCam;
@@ -258,6 +259,12 @@ function CM.GetEffectiveReticleTargetingCVarValues()
     resolved[SUPPORT_SOFT_FRIEND] = SUPPORT_SOFT_FRIEND_ON
   end
 
+  -- Strict Crosshair Targeting: the game hands an attack with no hard target to the soft enemy
+  -- (an arc in front of the character, not the crosshair), whatever the preline says.
+  if CM.IsStrictCrosshairActive and CM.IsStrictCrosshairActive() then
+    resolved["SoftTargetEnemy"] = 0
+  end
+
   -- Friend / Interact / GameObject soft-target icons: hidden only while the Interactable
   -- Indicator is on (the Interaction HUD shows them). Otherwise leave the player's own values
   -- alone, unless they set an explicit override in the CVar editor.
@@ -323,6 +330,16 @@ function CM.ApplyReticleOutlineCVars()
     subset[cvar] = effective[cvar]
   end
   CM.SetCVars(subset)
+end
+
+--- Writes enemy soft targeting after the Strict Crosshair Targeting option changes (queued until
+--- combat ends). Only while Reticle Targeting is on.
+function CM.ApplyStrictCrosshairCVar()
+  CM.TryApplyBindingChange("StrictCrosshairCVar", function()
+    if CM.DB and CM.DB.char and CM.DB.char.reticleTargeting then
+      CM.SetCVar("SoftTargetEnemy", CM.GetEffectiveReticleTargetingCVarValues()["SoftTargetEnemy"])
+    end
+  end)
 end
 
 -- The circle waits until the soft target is on the hard target: when a target is set the soft

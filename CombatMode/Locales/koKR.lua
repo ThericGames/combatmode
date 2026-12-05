@@ -191,15 +191,34 @@ L["Reticle Targeting Macros"] = "조준선 대상 지정 매크로"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "매크로인 행동 버튼은 조준선 대상 지정 로직을 자동으로 상속하지 않습니다. 이 규칙을 따르게 하려면 매크로 작성기로 만든 뒤 단축바로 끌어다 놓으세요."
 L["Reticle Targeting"] = "조준선 대상 지정"
+L["Reticle Targeting Behavior"] = "조준선 대상 지정 방식"
 L["RETICLE TARGETING"] = "조준선 대상 지정"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "조준 기반 대상 지정과 지면 지정 주문 및 광역 능력의 정밀한 배치를 가능하게 합니다."
-L["Enable Reticle Targeting"] = "조준선 대상 지정 사용"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "탭 대상 지정 대신 조준점을 유닛에 맞춰 대상을 선택합니다."
+L["Standard"] = "표준"
+L["Strict Crosshair"] = "엄격한 조준선"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "게임 기본 방식의 탭 대상 지정입니다. 끔으로 바꾸거나 끔에서 바꾸면 UI를 다시 불러옵니다."
 L["Click Casting Only"] = "클릭 시전만"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "조준선 대상 지정 로직을 클릭 시전 단축키에만 적용합니다."
+L["Start Auto Attack With Abilities"] = "기술 사용 시 자동 공격 시작"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "공격 기술을 사용하면 적대적 대상에게 자동 공격도 시작합니다."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "조준점 대상 지정 키로 공격 기술을 사용하면, 기술을 아직 사용할 수 없더라도 자동 공격이 시작됩니다."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "자동 공격은 혼절시키기나 변이 같은 군중 제어 효과와 은신을 해제할 수 있습니다."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "조준선으로 유닛을 겨냥해 대상으로 지정하며, 약간의 여유가 있습니다. 조준선 아래에 아무것도 없으면 게임이 앞에 있는 적을 선택할 수 있습니다(소프트 대상 지정)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "적을 정확히 조준해야 합니다. 대체 선택이 없으며, 적대적 대상이 없으면 공격이 실행되지 않습니다."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "직접 작성한 매크로에는 이 대상 지정이 적용되지 않습니다. 대상 지정을 자동으로 추가해 주는 매크로 작성기로 만드세요."
+L["Your custom targeting preline is in use"] =
+  "직접 설정한 대상 지정 선행 구문을 사용 중입니다"
 L["Excluded Spells"] = "제외할 주문"
 L["Spells to skip the reticle targeting logic."] =
   "조준선 대상 지정 로직을 건너뛸 주문입니다."
@@ -290,6 +309,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "대상을 조준하는 동안 보조 강조의 다음 시전 추천을 표시합니다."
 L["Always"] = "항상"
 L["Only In Combat"] = "전투 중에만"
+L["Interactable Name"] = "상호작용 대상 이름"
 L["Interactable Indicator"] = "상호작용 표시기"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "상호작용 가능한 유닛이나 오브젝트를 조준하는 동안 표시기를 보여줍니다."
@@ -499,6 +519,7 @@ L["Hide All"] = "모두 숨기기"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "자동 해제"
+L["Enable Auto Unlock"] = "자동 해제 사용"
 L["AUTO UNLOCK"] = "자동 해제"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "창이 열리면 마우스 룩을 자동으로 일시 중지하고, 닫히면 다시 시작합니다."
@@ -691,6 +712,8 @@ L["Open Options"] = "옵션 열기"
 L["%d / %d characters"] = "%d / %d자"
 L["%s (over the macro limit)"] = "%s (매크로 제한 초과)"
 L["Auto Target Lock: %s"] = "자동 대상 고정: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "엄격한 조준선이 입력한 줄에 %d자를 추가합니다."
 L["Preline: No Auto Lock"] = "사전 줄: 자동 고정 없음"
 L["Preline: Auto Lock"] = "사전 줄: 자동 고정"
 L["Macro Composer"] = "매크로 작성기"

@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.6.0] - 2026-12-05
+
+### Added
+
+- **Strict Crosshair** targeting, on by default on Forever and Classic: aim precisely at an enemy, or your attacks do nothing, including those in **Macro Composer** macros. The new **Reticle Targeting Behavior** dropdown (**Off**, **Standard**, **Strict Crosshair**) replaces the old checkbox; pick **Standard** to let the game fall back to nearby enemies as before.
+  - **Strict Crosshair** isn't available while you use a custom targeting preline.
+- **Start Auto Attack With Abilities** (**Reticle Targeting** tab, off by default): your harmful abilities also start auto attack. Be aware that this can break crowd control and stealth.
+
+### Changed
+
+- With nothing locked, **Cycle Lock - Next** and **Previous** now lock the enemy under your crosshair, or else your current enemy target, instead of doing nothing. Outside **Strict Crosshair**, they can also lock an enemy in front of you.
+
+### Fixed
+
+- The **Crosshair** tab's **Assist HUD** preview now shows the interaction prompt outside Retail, and on Retail when **Next-cast Suggestion** is **Hidden**.
+- **Reticle Targeting Macros** no longer stop updating after you edit a custom targeting preline more than once or reset it.
+- Clicking into a preline in the **Targeting Macro Prelines Editor** without changing it no longer saves it as a custom one.
+
 ## [5.5.5] - 2026-11-28
 
 ### Added
@@ -1026,7 +1044,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rapidly toggling OPie rings could leave the cursor stuck and visible while Mouse Look was active.
 - Reloading could leave the cursor visible while still in the Mouse Look state after the loading screen.
 
-[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.5.5...HEAD
+[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.6.0...HEAD
+[5.6.0]: https://github.com/ThericGames/combatmode/compare/5.5.5...5.6.0
 [5.5.5]: https://github.com/ThericGames/combatmode/compare/5.5.4...5.5.5
 [5.5.4]: https://github.com/ThericGames/combatmode/compare/5.5.3...5.5.4
 [5.5.3]: https://github.com/ThericGames/combatmode/compare/5.5.2...5.5.3

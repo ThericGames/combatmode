@@ -191,15 +191,34 @@ L["Reticle Targeting Macros"] = "Macros de mira de alvo"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Botões de ação que são macros não herdam automaticamente a lógica da Mira de Alvo. Para que sigam essas regras, crie-os com a ferramenta Compositor de Macros e depois arraste-os para suas barras."
 L["Reticle Targeting"] = "Mira de Alvo"
+L["Reticle Targeting Behavior"] = "Comportamento da Mira de Alvo"
 L["RETICLE TARGETING"] = "MIRA DE ALVO"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Permite selecionar unidades mirando e posicionar com precisão feitiços de solo e habilidades em área."
-L["Enable Reticle Targeting"] = "Ativar Mira de Alvo"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Mire nas unidades com a mira para escolher alvos em vez de usar o tab."
+L["Standard"] = "Padrão"
+L["Strict Crosshair"] = "Mira estrita"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Seleção com a tecla Tab, como no jogo. Mudar para Desativado, ou sair dele, recarrega a interface."
 L["Click Casting Only"] = "Apenas lançamento por clique"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Aplica a lógica da Mira de Alvo apenas às teclas de lançamento por clique."
+L["Start Auto Attack With Abilities"] = "Iniciar ataque automático com as habilidades"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Suas habilidades ofensivas também iniciam o ataque automático no seu alvo hostil."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Usar uma habilidade ofensiva por uma tecla de seleção por mira também inicia o ataque automático, mesmo que a habilidade ainda não possa ser usada."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Ataques automáticos podem quebrar controles como Aturdir ou Polimorfia, e podem quebrar a furtividade."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Aponte a mira para as unidades para selecioná-las, com certa folga: sem nada sob ela, o jogo pode escolher um inimigo à sua frente (seleção suave)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Você precisa mirar com precisão nos inimigos: não há alternativa, e seus ataques não fazem nada sem um alvo hostil."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "As macros que você mesmo escreve não recebem esta seleção de alvos. Crie-as com o Compositor de macros, que a adiciona para você."
+L["Your custom targeting preline is in use"] =
+  "Sua pré-linha de seleção de alvo personalizada está em uso"
 L["Excluded Spells"] = "Feitiços excluídos"
 L["Spells to skip the reticle targeting logic."] =
   "Feitiços que ignoram a lógica da Mira de Alvo."
@@ -289,6 +308,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "Mostra a sugestão do próximo feitiço do Destaque Assistido enquanto você mira em um alvo."
 L["Always"] = "Sempre"
 L["Only In Combat"] = "Apenas em combate"
+L["Interactable Name"] = "Nome do alvo"
 L["Interactable Indicator"] = "Indicador de interação"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "Mostra um indicador ao mirar em uma unidade ou objeto interagível."
@@ -496,6 +516,7 @@ L["Hide All"] = "Ocultar todas"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Desbloqueio automático"
+L["Enable Auto Unlock"] = "Ativar desbloqueio automático"
 L["AUTO UNLOCK"] = "DESBLOQUEIO AUTOMÁTICO"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Pausa automaticamente a visão pelo mouse quando janelas são abertas e a retoma quando são fechadas."
@@ -689,6 +710,8 @@ L["Open Options"] = "Abrir opções"
 L["%d / %d characters"] = "%d / %d caracteres"
 L["%s (over the macro limit)"] = "%s (acima do limite da macro)"
 L["Auto Target Lock: %s"] = "Travar alvo automaticamente: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "A mira estrita adiciona %d caracteres às suas linhas."
 L["Preline: No Auto Lock"] = "Pré-linha: sem trava automática"
 L["Preline: Auto Lock"] = "Pré-linha: trava automática"
 L["Macro Composer"] = "Compositor de macros"

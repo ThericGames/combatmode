@@ -75,7 +75,6 @@ end
 UI.Options.AddTab({
   id = "supportmode",
   label = L["Support Mode"],
-  newFeatureFlag = true,
   build = function(ctx)
     ctx:Header(L["SUPPORT MODE"])
     ctx:Description({
@@ -169,7 +168,6 @@ UI.Options.AddTab({
     ctx:Toggle({
       label = L["Auto Lock Allies"],
       desc = L["Let Auto Target Lock lock the allies you heal. Manual Target Lock works either way."],
-      newFeatureFlag = true,
       charSpecific = true,
       get = function()
         return CM.DbBool(CM.DB.char.supportModeAutoTargetLock, true)

@@ -187,7 +187,6 @@ end
 UI.Options.AddTab({
   id = "general",
   label = L["Mouse Look"],
-  newFeatureFlag = true,
   build = function(ctx)
     ctx:Header(L["MOUSE LOOK"])
     ctx:Description(
@@ -225,7 +224,6 @@ UI.Options.AddTab({
     ctx:Dropdown({
       label = L["Initial Mouse Look State"],
       desc = L["The initial state Mouse Look starts in after a loading screen."],
-      newFeatureFlag = true,
       values = START_STATE_VALUES,
       order = START_STATE_ORDER,
       get = function()

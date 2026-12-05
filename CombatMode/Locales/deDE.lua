@@ -191,15 +191,33 @@ L["Reticle Targeting Macros"] = "Fadenkreuz-Zielerfassungs-Makros"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Aktionsschaltflächen, die Makros sind, übernehmen die Fadenkreuz-Zielerfassung nicht automatisch. Damit sie diese Regeln befolgen, erstelle sie mit dem Makro-Editor und ziehe sie dann auf deine Leisten."
 L["Reticle Targeting"] = "Fadenkreuz-Zielerfassung"
+L["Reticle Targeting Behavior"] = "Verhalten der Fadenkreuz-Zielerfassung"
 L["RETICLE TARGETING"] = "FADENKREUZ-ZIELERFASSUNG"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Ermöglicht zielgerichtete Einheitenauswahl per Fadenkreuz und präzises Platzieren von Bodenzaubern und Flächenfähigkeiten."
-L["Enable Reticle Targeting"] = "Fadenkreuz-Zielerfassung aktivieren"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Ziele mit dem Fadenkreuz auf Einheiten, um Ziele statt per Tab-Auswahl zu wählen."
+L["Standard"] = "Standard"
+L["Strict Crosshair"] = "Striktes Fadenkreuz"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Zielauswahl per Tab, wie im Spiel üblich. Der Wechsel zu oder von „Aus“ lädt die Benutzeroberfläche neu."
 L["Click Casting Only"] = "Nur Klick-Zauber"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Wendet die Fadenkreuz-Zielerfassung nur auf Klick-Zauber-Belegungen an."
+L["Start Auto Attack With Abilities"] = "Automatischen Angriff mit Fähigkeiten starten"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Eure schädlichen Fähigkeiten starten auch den automatischen Angriff auf euer feindliches Ziel."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Wenn Ihr eine schädliche Fähigkeit über eine Taste der Fadenkreuz-Zielerfassung benutzt, startet auch der automatische Angriff, selbst wenn die Fähigkeit noch nicht benutzt werden kann."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Automatische Angriffe können Kontrolleffekte wie Kopfnuss oder Verwandlung brechen und die Verstohlenheit beenden."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Ziele mit dem Fadenkreuz auf Einheiten, um sie anzuvisieren, mit etwas Spielraum: Ist nichts darunter, kann das Spiel einen Gegner vor dir wählen (weiche Zielauswahl)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Du musst genau auf Gegner zielen: Es gibt kein Ausweichen, und deine Angriffe bewirken ohne feindliches Ziel nichts."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Selbst geschriebene Makros erhalten diese Zielerfassung nicht. Erstelle sie mit dem Makro-Composer, der sie für dich hinzufügt."
+L["Your custom targeting preline is in use"] = "Deine eigene Zielerfassungs-Vorzeile wird verwendet"
 L["Excluded Spells"] = "Ausgeschlossene Zauber"
 L["Spells to skip the reticle targeting logic."] =
   "Zauber, die die Fadenkreuz-Zielerfassung überspringen."
@@ -289,6 +307,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "Zeigt den Vorschlag der Hervorhebungshilfe für den nächsten Zauber, während du ein Ziel anvisierst."
 L["Always"] = "Immer"
 L["Only In Combat"] = "Nur im Kampf"
+L["Interactable Name"] = "Name des Objekts"
 L["Interactable Indicator"] = "Interaktionsanzeige"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "Zeigt eine Anzeige, während du eine interagierbare Einheit oder ein Objekt anvisierst."
@@ -498,6 +517,7 @@ L["Hide All"] = "Alle ausblenden"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Auto-Entsperren"
+L["Enable Auto Unlock"] = "Auto-Entsperren aktivieren"
 L["AUTO UNLOCK"] = "AUTO-ENTSPERREN"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Pausiert den Mausblick automatisch, wenn Fenster geöffnet werden, und setzt ihn fort, wenn sie geschlossen werden."
@@ -691,6 +711,8 @@ L["Open Options"] = "Optionen öffnen"
 L["%d / %d characters"] = "%d / %d Zeichen"
 L["%s (over the macro limit)"] = "%s (über dem Makro-Limit)"
 L["Auto Target Lock: %s"] = "Automatische Zielsperre: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "Das strikte Fadenkreuz fügt deinen Zeilen %d Zeichen hinzu."
 L["Preline: No Auto Lock"] = "Vorzeile: keine automatische Sperre"
 L["Preline: Auto Lock"] = "Vorzeile: automatische Sperre"
 L["Macro Composer"] = "Makro-Composer"

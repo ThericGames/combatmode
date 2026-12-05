@@ -13,7 +13,7 @@ paths:
 - **Cast feedback:** Animations outer `OnUpdate` (one motion); terminals via `CM.NotifyCrosshairCastTerminal`; gated by `crosshairCastFeedback`.
 - **Assisted Combat matching:** short recent-suggestion cache — `GetNextCastSpell` often advances before `UNIT_SPELLCAST_SUCCEEDED`.
 - **FlipBook / atlas VFX:** ship rows/cols/frames/duration next to the atlas constant in the owning Lua file (see `AssistedHighlight/Motion.lua` for `UF-RogueCP-Slash-Blue`). `C_Texture.GetAtlasInfo` does **not** return FlipBook grid layout. To discover: Blizzard UI source FlipBook XML, other retail addons calling `SetFlipBookRows/Columns/Frames` on the same atlas, then confirm in game. Do not vendor wow-ui-source trees or atlas catalogs into this repo.
-- **Options preview:** Crosshair tab → `CM.SetCrosshairOptionsPreview` via tab `onSelect`/`onDeselect`; do not reuse mouselook-gated Show/Hide.
+- **Options preview:** Crosshair tab → `CM.SetCrosshairOptionsPreview` via tab `onSelect`/`onDeselect`; do not reuse mouselook-gated Show/Hide. The HUD previews the next-cast layout, or the interaction prompt (placeholder cursor art and name) when the suggestion is hidden, which is always the case outside Retail (`UpdatePreview` in Assist).
 
 - **FocusFrameVisibility**: `global.hideFocusFrame` (account-wide), default false, reparents Blizzard FocusFrame under a hidden holder out of combat. Keeps native unit watches and focus state intact. Toggle-off restores the prior parent only while still owned; combat-end reconciliation reads the latest preference. Third-party focus replacements are untouched. Edit Mode temporarily restores the native parent.
 

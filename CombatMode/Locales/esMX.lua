@@ -191,15 +191,34 @@ L["Reticle Targeting Macros"] = "Macros de selección por retícula"
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Los botones de acción que son macros no heredan automáticamente la lógica de Selección por retícula. Para que la sigan, créalos con la herramienta Compositor de macros y luego arrástralos a tus barras."
 L["Reticle Targeting"] = "Selección por retícula"
+L["Reticle Targeting Behavior"] = "Comportamiento de la selección por retícula"
 L["RETICLE TARGETING"] = "SELECCIÓN POR RETÍCULA"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Permite seleccionar unidades apuntando y colocar con precisión hechizos de suelo y habilidades de área."
-L["Enable Reticle Targeting"] = "Activar selección por retícula"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Apunta la mira a las unidades para elegir objetivos en lugar de usar el tabulador."
+L["Standard"] = "Estándar"
+L["Strict Crosshair"] = "Retícula estricta"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Selección con el tabulador, como en el juego. Al cambiar a Desactivado o desde él se recarga la interfaz."
 L["Click Casting Only"] = "Solo lanzamiento por clic"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Aplica la lógica de selección por retícula solo a las asignaciones de lanzamiento por clic."
+L["Start Auto Attack With Abilities"] = "Iniciar ataque automático con las habilidades"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Tus habilidades dañinas también inician el ataque automático contra tu objetivo hostil."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Al usar una habilidad dañina desde una tecla de selección por retícula también empieza el ataque automático, aunque la habilidad aún no se pueda usar."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Los ataques automáticos pueden romper efectos de control como Porrazo o Polimorfia, y pueden romper el sigilo."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Apunta con la retícula a las unidades para seleccionarlas, con cierto margen: si no hay nada debajo, el juego puede elegir un enemigo delante de ti (selección suave)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Tienes que apuntar con precisión a los enemigos: no hay alternativa y tus ataques no hacen nada sin un objetivo hostil."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Las macros que escribes tú no reciben esta selección de objetivos. Créalas con el Compositor de macros, que la añade por ti."
+L["Your custom targeting preline is in use"] =
+  "Se está usando tu línea previa de selección personalizada"
 L["Excluded Spells"] = "Hechizos excluidos"
 L["Spells to skip the reticle targeting logic."] =
   "Hechizos que omiten la lógica de selección por retícula."
@@ -289,6 +308,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "Muestra la sugerencia del próximo hechizo del resaltado asistido mientras apuntas a un objetivo."
 L["Always"] = "Siempre"
 L["Only In Combat"] = "Solo en combate"
+L["Interactable Name"] = "Nombre del objetivo"
 L["Interactable Indicator"] = "Indicador de interacción"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "Muestra un indicador mientras apuntas a una unidad u objeto con el que se puede interactuar."
@@ -496,6 +516,7 @@ L["Hide All"] = "Ocultar todas"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Desbloqueo automático"
+L["Enable Auto Unlock"] = "Activar desbloqueo automático"
 L["AUTO UNLOCK"] = "DESBLOQUEO AUTOMÁTICO"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Pausa automáticamente la vista con mouse cuando se abren ventanas y la reanuda al cerrarlas."
@@ -689,6 +710,8 @@ L["Open Options"] = "Abrir opciones"
 L["%d / %d characters"] = "%d / %d caracteres"
 L["%s (over the macro limit)"] = "%s (por encima del límite de la macro)"
 L["Auto Target Lock: %s"] = "Fijar objetivo automáticamente: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "La retícula estricta añade %d caracteres a tus líneas."
 L["Preline: No Auto Lock"] = "Prelínea: sin fijado automático"
 L["Preline: Auto Lock"] = "Prelínea: fijado automático"
 L["Macro Composer"] = "Compositor de macros"

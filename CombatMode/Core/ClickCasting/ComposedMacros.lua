@@ -6,16 +6,20 @@
 --  Reticle Targeting Macros shelf, or picked in a click-cast Run MACRO slot.
 --  Architecture / how it works:
 --    • CM.ComposeMacroText(body) — active preline (CM.GetActiveTargetingPreline) + "\n" + body.
---    • Budget — a plain macro is capped at 255 chars (no /click line, unlike click-cast
---      macrotext). CM.ComposedMacroBodyBudget() = 255 - #preline - newline; the editor counter,
---      maxLetters and the save check all read it.
+--      Under Strict Crosshair the body's attacks need a hostile target: one stop line, or a
+--      condition per attack when other casts follow. The saved body stays as typed.
+--    • Budget — a plain macro is capped at 255 chars. CM.ComposedMacroBodyBudget(body) = 255 -
+--      #preline - newline - strict additions (editor counter and maxLetters).
 --    • CM.SaveComposedMacro — create/edit the macro (character macro unless Account-Wide
 --      Binds) and remember its body in CM.DB.global.composedMacros[name].
 --    • CM.RebuildComposedMacros — re-edits registered macros whose text no longer matches the
---      active preline (Auto Target Lock / preline override changes).
+--      active preline (Auto Target Lock / Strict Crosshair / preline override changes).
 --      Runs from RefreshClickCastMacros and at login; skipped in combat.
---      Macros not saved by the composer but opening with an older ACM preline get just that
---      first part swapped (CM.RebuildUnregisteredMacros).
+--      Prelines that were in use are remembered (CM.DB.global.composedPrelines, newest last),
+--      so saved macros are still recognised after a custom preline is edited again or reset.
+--      Hand-written macros are never rewritten on the strength of that history.
+--      Other macros opening with an older ACM preline get only that part swapped
+--      (CM.RebuildUnregisteredMacros).
 --    • CM.EnumerateMacros / CM.IsComposedMacroBody feed the Click Casting macro dropdown
 --      (icon + whether a macro opens with an ACM targeting preline); CM.EnumerateComposedMacros
 --      lists only those, for the draggable Reticle Targeting Macros shelf.
@@ -41,12 +45,19 @@ local format = _G.string.format
 local ipairs = _G.ipairs
 local pairs = _G.pairs
 local strtrim = _G.strtrim
+local tremove = _G.table.remove
+local type = _G.type
 
 local MACRO_MAX = 255
 local MACRO_NAME_MAX = 16
 local QUESTION_MARK_ICON = 134400 -- lets #showtooltip drive the icon
 local DEFAULT_MAX_ACCOUNT_MACROS = 120
 local DEFAULT_MAX_CHARACTER_MACROS = 18
+local PRELINE_HISTORY_MAX = 20
+local PRELINE_OVERRIDE_KEYS = {
+  "targetingMacroPrelineEnemyOverride",
+  "targetingMacroPrelineAutoLockEnemyOverride",
+}
 
 CM.ComposedMacroNameMax = MACRO_NAME_MAX
 
@@ -58,19 +69,188 @@ local function Preline()
   return CM.GetActiveTargetingPreline and CM.GetActiveTargetingPreline() or ""
 end
 
-function CM.ComposeMacroText(body)
-  local pre = Preline()
-  if pre == "" then
-    return body or ""
+--- Keeps `pre` among the prelines macros may still open with.
+local function RememberPreline(pre)
+  if type(pre) ~= "string" or strtrim(pre) == "" then
+    return
   end
-  return pre .. "\n" .. (body or "")
+  pre = strtrim(pre)
+  local global = CM.DB.global
+  global.composedPrelines = global.composedPrelines or {}
+  local history = global.composedPrelines
+  for i = #history, 1, -1 do
+    if history[i] == pre then
+      tremove(history, i)
+    end
+  end
+  history[#history + 1] = pre
+  while #history > PRELINE_HISTORY_MAX do
+    tremove(history, 1)
+  end
 end
 
---- Characters left for the user's body after the preline and the joining newline.
-function CM.ComposedMacroBodyBudget()
+--- Remembers the saved overrides and the active preline (last, so it is dropped last).
+local function RememberPrelines()
+  for _, key in ipairs(PRELINE_OVERRIDE_KEYS) do
+    RememberPreline(CM.DB.global[key])
+  end
+  RememberPreline(Preline())
+end
+
+local CAST_COMMANDS = {
+  ["/cast"] = true,
+  ["/use"] = true,
+  ["/castsequence"] = true,
+  ["/castrandom"] = true,
+}
+local ATTACK_COMMANDS = { ["/startattack"] = true, ["/petattack"] = true }
+
+--- How a [condition] block relates to the target: "harm" (already needs a hostile one),
+--- "aimed" (names another unit, or wants something else) or "open".
+local function BlockKind(block)
+  local kind = "open"
+  for token in block:sub(2, -2):gmatch("[^,]+") do
+    token = strtrim(token):lower()
+    local unit = token:match("^@(.*)") or token:match("^target%s*=(.*)")
+    if (unit and strtrim(unit) ~= "target") or token == "help" then
+      return "aimed"
+    elseif token == "noharm" or token == "noexists" then
+      return "aimed"
+    elseif token == "harm" then
+      kind = "harm"
+    end
+  end
+  return kind
+end
+
+--- True when every spell listed in a /cast clause needs a hostile target.
+local function SpellsNeedHostileTarget(command, text)
+  if command == "/castsequence" then
+    text = text:gsub("^reset=%S+", "")
+  end
+  local found = false
+  for entry in text:gmatch("[^,]+") do
+    local spell = strtrim((strtrim(entry):gsub("^!", "")))
+    if spell ~= "" then
+      if not CM.SpellNeedsHostileTarget(spell) then
+        return false
+      end
+      found = true
+    end
+  end
+  return found
+end
+
+--- One ";" clause of a command: its text with the hostile condition added where it is missing,
+--- whether anything was added, and whether stopping the macro would change nothing for it.
+local function GateClause(command, clause)
+  local blocks, rest = {}, strtrim(clause)
+  while true do
+    local block, after = rest:match("^(%b[])%s*(.*)$")
+    if not block then
+      break
+    end
+    blocks[#blocks + 1] = block
+    rest = after
+  end
+  local attack = ATTACK_COMMANDS[command]
+  if attack then
+    if rest ~= "" then
+      return clause, false, false -- a named unit
+    end
+  elseif not SpellsNeedHostileTarget(command, rest) then
+    return clause, false, rest == ""
+  end
+  local condition = attack and "harm,nodead" or "harm"
+  if #blocks == 0 then
+    local gated = "[" .. condition .. "]"
+    return rest == "" and gated or (gated .. " " .. rest), true, true
+  end
+  local changed, stopSafe = false, true
+  for i, block in ipairs(blocks) do
+    local kind = BlockKind(block)
+    if kind == "aimed" then
+      stopSafe = false
+    elseif kind == "open" then
+      local inner = strtrim(block:sub(2, -2))
+      blocks[i] = "[" .. (inner == "" and condition or (inner .. "," .. condition)) .. "]"
+      changed = true
+    end
+  end
+  local gated = table.concat(blocks)
+  return rest == "" and gated or (gated .. " " .. rest), changed, stopSafe
+end
+
+--- A body line: the gated version, whether it differs, and whether a stop ahead of it is safe.
+local function GateLine(line)
+  local command, args = line:match("^%s*(/%a+)(.*)$")
+  command = command and command:lower()
+  if not (command and (CAST_COMMANDS[command] or ATTACK_COMMANDS[command])) then
+    return line, false, true
+  end
+  local clauses, changed, stopSafe = {}, false, true
+  for clause in (args .. ";"):gmatch("([^;]*);") do
+    local text, added, safe = GateClause(command, clause)
+    clauses[#clauses + 1] = strtrim(text)
+    changed = changed or added
+    stopSafe = stopSafe and safe
+  end
+  if not changed then
+    return line, false, stopSafe
+  end
+  return strtrim(command .. " " .. table.concat(clauses, "; ")), true, stopSafe
+end
+
+--- `body` as Strict Crosshair Targeting runs it (unchanged while that is off): a stop ahead of the
+--- first attack when everything after it attacks too, else a hostile condition on each attack, so
+--- heals, buffs and casts aimed at another unit still run.
+local function StrictBody(body)
+  if body == "" or not CM.IsStrictCrosshairActive() then
+    return body
+  end
+  local lines, gated = {}, {}
+  local first, canStop = nil, true
+  for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+    local text, changed, stopSafe = GateLine(line)
+    lines[#lines + 1] = line
+    gated[#gated + 1] = text
+    if changed and not first then
+      first = #lines
+    end
+    if first and not stopSafe then
+      canStop = false
+    end
+  end
+  if not first then
+    return body
+  end
+  if not canStop then
+    return table.concat(gated, "\n")
+  end
+  table.insert(lines, first, CM.StrictStopLine)
+  return table.concat(lines, "\n")
+end
+
+function CM.ComposeMacroText(body)
+  body = StrictBody(body or "")
+  local pre = Preline()
+  if pre == "" then
+    return body
+  end
+  return pre .. "\n" .. body
+end
+
+--- Characters Strict Crosshair Targeting adds to `body`.
+function CM.ComposedMacroStrictLength(body)
+  return #StrictBody(body or "") - #(body or "")
+end
+
+--- Characters left for the user's body after the preline, the joining newline and whatever
+--- Strict Crosshair Targeting adds to `body`.
+function CM.ComposedMacroBodyBudget(body)
   local pre = Preline()
   local used = pre ~= "" and (#pre + 1) or 0
-  return MACRO_MAX - used
+  return MACRO_MAX - used - CM.ComposedMacroStrictLength(body)
 end
 
 local function NormalizeBody(body)
@@ -137,6 +317,7 @@ local function WriteMacro(name, body, text, editing, onDone)
     CreateMacro(name, QUESTION_MARK_ICON, text, perCharacter)
   end
   Registry()[name] = body
+  RememberPrelines()
   if onDone then
     onDone()
   end
@@ -205,7 +386,11 @@ local overflowWarned = {} -- session-only; avoids spamming the same warning
 
 --- Re-edits composed macros whose body no longer matches the active preline.
 function CM.RebuildComposedMacros()
-  if InCombatLockdown() or not CM.DB then
+  if not CM.DB then
+    return
+  end
+  RememberPrelines()
+  if InCombatLockdown() then
     return
   end
   for name, body in pairs(Registry()) do
@@ -261,9 +446,19 @@ function CM.EnumerateMacros()
   return list
 end
 
---- True when `body` opens with one of Action Combat Mode's targeting prelines (defaults,
---- saved overrides, or the active one), i.e. the macro carries reticle targeting.
-local function MatchingPreline(body)
+--- True when `body` is `pre`, or opens with it followed by a line break. The line break keeps a
+--- shorter preline (Strict Crosshair) from matching the first part of a longer line.
+local function OpensWith(body, pre)
+  if pre == "" or body:sub(1, #pre) ~= pre then
+    return false
+  end
+  local after = body:sub(#pre + 1, #pre + 1)
+  return after == "" or after == "\n" or after == "\r"
+end
+
+--- The preline `body` opens with, among Action Combat Mode's targeting prelines (the active one,
+--- defaults, saved overrides and, unless `skipHistory`, previously used ones), or nil.
+local function MatchingPreline(body, skipHistory)
   if type(body) ~= "string" or body == "" then
     return nil
   end
@@ -273,19 +468,19 @@ local function MatchingPreline(body)
   end
   local global = CM.DB and CM.DB.global
   if global then
-    for _, key in pairs({
-      "targetingMacroPrelineEnemyOverride",
-      "targetingMacroPrelineAutoLockEnemyOverride",
-    }) do
+    for _, key in ipairs(PRELINE_OVERRIDE_KEYS) do
       if type(global[key]) == "string" then
         candidates[#candidates + 1] = strtrim(global[key])
       end
     end
+    for _, pre in ipairs(not skipHistory and global.composedPrelines or {}) do
+      candidates[#candidates + 1] = pre
+    end
   end
-  -- Longest match wins: one preline can be a prefix of another.
+  -- Longest match wins: one preline can be the first lines of another.
   local best
-  for _, pre in pairs(candidates) do
-    if pre ~= "" and body:sub(1, #pre) == pre and (not best or #pre > #best) then
+  for _, pre in ipairs(candidates) do
+    if OpensWith(body, pre) and (not best or #pre > #best) then
       best = pre
     end
   end
@@ -301,7 +496,8 @@ function CM.RebuildUnregisteredMacros()
   end
   local registry = Registry()
   for _, macro in ipairs(CM.EnumerateMacros()) do
-    local pre = MatchingPreline(macro.body)
+    -- Not the history: an old custom preline can be an everyday line the player typed here.
+    local pre = MatchingPreline(macro.body, true)
     if pre and pre ~= active and registry[macro.name] == nil then
       local text = active .. macro.body:sub(#pre + 1)
       if #text <= MACRO_MAX then

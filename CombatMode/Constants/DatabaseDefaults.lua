@@ -131,6 +131,7 @@ CM.Constants.DatabaseDefaults = {
     targetingMacroPrelineEnemyOverride = nil,
     targetingMacroPrelineAutoLockEnemyOverride = nil,
     composedMacros = {},
+    composedPrelines = {}, -- targeting prelines composed macros may still open with
     crosshairReactionColors = {},
     crosshairSituationalCondition = [[
 local deadOrGhost = UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")
@@ -215,6 +216,11 @@ return false
     -- reticle targeting
     reticleTargeting = true,
     autoTargetLockOnAttack = false,
+    -- Strict Crosshair Targeting: default prelines without the @anyenemy (soft target) fallback.
+    -- On by default outside Retail (Forever and the Classic clients).
+    strictCrosshair = not CM.IsRetailClient,
+    -- Harmful abilities on Reticle Targeting keys also run /startattack on a hostile target.
+    startAttackWithAbilities = false,
     -- Target Lock key: "toggle" = lock / tap again to unlock; "switch" = lock the unit under the
     -- crosshair (replacing any lock), tap with nothing under the crosshair to unlock.
     targetLockBehavior = "toggle",

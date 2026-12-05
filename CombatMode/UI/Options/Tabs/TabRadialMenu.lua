@@ -1322,7 +1322,6 @@ end
 UI.Options.AddTab({
   id = "radialmenu",
   label = L["Radial Menu"],
-  newFeatureFlag = true,
   build = function(ctx)
     if #CM.RadialGetWheels() == 0 then
       CM.RadialCreateWheel()
@@ -1366,7 +1365,6 @@ UI.Options.AddTab({
     ctx:Slider({
       label = L["Radial Menu Scale"],
       desc = L["Scales the size of the Radial Menu and Party Wheel."],
-      newFeatureFlag = true,
       min = 0.5,
       max = 1.5,
       step = 0.05,

@@ -13,8 +13,9 @@
 --    • AnimDriver OnUpdate: Feedback.Tick then Motion.Tick.
 --    • APIs: InitAssistedHighlight, ApplyCrosshairAssistedHighlightOptions,
 --      UpdateCrosshairAssistedHighlight. Keybind cache / cast events live in siblings.
---    • Preview: IsCrosshairPreviewActive forces placeholder icon + keybind layout,
---      except under the Ally Cycle tab preview (reticle + Ally HUD only).
+--    • Preview: IsCrosshairPreviewActive forces the next-cast placeholder, or the
+--      interaction placeholder when the suggestion is hidden (always outside Retail);
+--      neither under the Ally Cycle tab preview (reticle + Ally HUD only).
 --    • Gap past reticle edge: assistedHighlightPadding (default CrosshairCompanionOffsetX).
 --  Does not: Own keybind resolution (Keybinds), ProcLoop/glow/fade (Motion), swipe/
 --  break (CastProgress), or press/pulse/cache (Feedback). Not Animations / SoftTarget.
@@ -23,6 +24,7 @@
 --  Constants/Gameplay.lua, UI/Options/Tabs/TabCrosshair.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
+local L = CM.L
 local _G = _G
 
 -- WoW API
@@ -65,6 +67,8 @@ local INTERACT_ICON_SIZE = 32
 -- Proc FlipBook key for interaction mode (any value that is not a spell id).
 local INTERACT_PROC_KEY = "interact"
 local PLAYER_PROC_KEY = "interactplayer"
+-- Cursor art shown by the options preview of interaction mode.
+local INTERACT_PREVIEW_CURSOR = "crosshair_speak_64"
 local INTERACT_ICON_ALPHA_IN_RANGE = 0.9
 local INTERACT_ICON_ALPHA_OUT_OF_RANGE = 0.5
 -- Assist mode: whole-HUD opacity while the suggested spell is out of range.
@@ -505,8 +509,7 @@ local function ShouldShowAssistedHighlightIcon()
     return false
   end
   if CM.IsCrosshairPreviewActive and CM.IsCrosshairPreviewActive() then
-    -- The Ally Cycle tab previews the reticle + Ally HUD only.
-    return not (CM.IsAllyCycleOptionsPreviewActive and CM.IsAllyCycleOptionsPreviewActive())
+    return true
   end
   if not PassesCrosshairGate() then
     return false
@@ -788,7 +791,8 @@ end
 --- Interaction mode: same chrome, the softinteract cursor art as the icon, the interactable's
 --- name beside it and the interact key in the corner badge. Gold glow + proc FlipBook (plays
 --- once when the HUD appears, not on every refresh); no spell or swipe.
-local function ShowInteractContent()
+--- `preview` (options window) draws placeholder art and a placeholder name: nothing is aimed at.
+local function ShowInteractContent(preview)
   local frame = AssistedHighlightFrame
   if hudMode ~= "interact" then
     hudMode = "interact"
@@ -803,7 +807,15 @@ local function ShowInteractContent()
       Motion.SetEffectTint(Motion.GLOW_COLOR_R, Motion.GLOW_COLOR_G, Motion.GLOW_COLOR_B, true)
     end
   end
-  local inRange = Interact.ApplyCursorTexture(frame.interactIcon)
+  local inRange, name = true, nil
+  if preview then
+    frame.interactIcon:SetTexture(CM.GetCursorIconFile(INTERACT_PREVIEW_CURSOR))
+    frame.interactIcon:SetTexCoord(0, 1, 0, 1)
+    name = L["Interactable Name"]
+  else
+    inRange = Interact.ApplyCursorTexture(frame.interactIcon)
+    name = Interact.GetUnitName()
+  end
   -- Out of range reads as the game's greyed "unable" art: the shipped icon is the in-range art.
   frame.interactIcon:SetDesaturated(not inRange)
   SetAlphaTargets(1, inRange and INTERACT_ICON_ALPHA_IN_RANGE or INTERACT_ICON_ALPHA_OUT_OF_RANGE)
@@ -815,7 +827,7 @@ local function ShowInteractContent()
   if Motion and Motion.PlayProcEffectForSpell then
     Motion.PlayProcEffectForSpell(INTERACT_PROC_KEY)
   end
-  SetHudLabels(nil, Interact.GetInteractKeyText(), Interact.GetUnitName())
+  SetHudLabels(nil, Interact.GetInteractKeyText(), name)
   if Motion and Motion.RequestShow then
     Motion.RequestShow()
   end
@@ -872,6 +884,35 @@ local function ShowPlayerContent(unit)
   end
 end
 
+--- Options preview: the next-cast layout, or the interaction prompt when the suggestion is hidden
+--- (always so outside Retail). The Ally Cycle tab previews the reticle + Ally HUD only.
+local function UpdatePreview()
+  local allyPreview = CM.IsAllyCycleOptionsPreviewActive and CM.IsAllyCycleOptionsPreviewActive()
+  if not allyPreview then
+    if ShouldShowAssistedHighlightIcon() then
+      CM.ApplyCrosshairAssistedHighlightOptions()
+      local modShift = (Keybinds and Keybinds.MOD_ICON_SHIFT) or "Shift+"
+      local clickLeft = (Keybinds and Keybinds.CLICK_ICON_LEFT) or ""
+      local previewID = (Motion and Motion.PROC_PREVIEW_SPELL_ID) or -1
+      ShowAssistedHighlightContent(
+        134400,
+        modShift .. clickLeft,
+        Keybinds and Keybinds.STYLE_CLICKCAST or "clickcast",
+        previewID
+      )
+      return
+    end
+    if CM.IsInteractionHUDEnabled() then
+      CM.ApplyCrosshairAssistedHighlightOptions()
+      ShowInteractContent(true)
+      return
+    end
+  end
+  if Motion and Motion.RequestHide then
+    Motion.RequestHide()
+  end
+end
+
 function CM.UpdateCrosshairAssistedHighlight()
   EnsureAssistedHighlight()
   if not AssistedHighlightFrame then
@@ -890,22 +931,7 @@ function CM.UpdateCrosshairAssistedHighlight()
   end
 
   if CM.IsCrosshairPreviewActive and CM.IsCrosshairPreviewActive() then
-    if not ShouldShowAssistedHighlightIcon() then
-      if Motion and Motion.RequestHide then
-        Motion.RequestHide()
-      end
-      return
-    end
-    CM.ApplyCrosshairAssistedHighlightOptions()
-    local modShift = (Keybinds and Keybinds.MOD_ICON_SHIFT) or "Shift+"
-    local clickLeft = (Keybinds and Keybinds.CLICK_ICON_LEFT) or ""
-    local previewID = (Motion and Motion.PROC_PREVIEW_SPELL_ID) or -1
-    ShowAssistedHighlightContent(
-      134400,
-      modShift .. clickLeft,
-      Keybinds and Keybinds.STYLE_CLICKCAST or "clickcast",
-      previewID
-    )
+    UpdatePreview()
     return
   end
 

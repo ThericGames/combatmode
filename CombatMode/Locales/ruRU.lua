@@ -200,15 +200,35 @@ L["Reticle Targeting Macros"] = "Макросы наведения по приц
 L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
   "Кнопки действий, являющиеся макросами, не наследуют логику наведения по прицелу автоматически. Чтобы они её соблюдали, создайте их в редакторе макросов и перетащите на панели."
 L["Reticle Targeting"] = "Наведение по прицелу"
+L["Reticle Targeting Behavior"] = "Поведение наведения по прицелу"
 L["RETICLE TARGETING"] = "НАВЕДЕНИЕ ПО ПРИЦЕЛУ"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Включает выбор целей наведением и точное размещение заклинаний по земле и массовых умений."
-L["Enable Reticle Targeting"] = "Включить наведение по прицелу"
 L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
   "Наводите прицел на цели, чтобы выбирать их вместо перебора клавишей Tab."
+L["Standard"] = "Обычное"
+L["Strict Crosshair"] = "Строгий прицел"
+L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
+  "Выбор целей клавишей Tab, как в игре. При переключении на «Выкл.» и обратно интерфейс перезагружается."
 L["Click Casting Only"] = "Только Click Casting"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Применять логику наведения по прицелу только к привязкам Click Casting."
+L["Start Auto Attack With Abilities"] =
+  "Начинать автоатаку вместе со способностями"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Ваши вредоносные способности также начинают автоатаку по враждебной цели."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Применение вредоносной способности клавишей выбора цели прицелом также начинает автоатаку, даже если саму способность пока нельзя применить."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Автоатаки могут прервать эффекты контроля, например «Ошеломление» или «Превращение», и раскрыть незаметность."
+L["Aim the crosshair at units to target them, with some leeway: with nothing under it, the game can pick an enemy in front of you (soft targeting)."] =
+  "Наводите прицел на существ, чтобы выбирать их целью, с некоторой свободой: если под прицелом никого нет, игра может выбрать врага перед вами (мягкий выбор цели)."
+L["You have to aim precisely at hostiles: there's no fallback, and your attacks do nothing without a hostile target."] =
+  "Нужно точно наводиться на врагов: запасного выбора нет, и без враждебной цели ваши атаки не срабатывают."
+L["Macros you write yourself don't get this targeting. Create them with the Macro Composer, which adds it for you."] =
+  "Макросы, написанные вручную, не получают это наведение. Создавайте их в «Конструкторе макросов» — он добавит его за вас."
+L["Your custom targeting preline is in use"] =
+  "Используется ваша собственная строка наведения"
 L["Excluded Spells"] = "Исключённые заклинания"
 L["Spells to skip the reticle targeting logic."] =
   "Заклинания, для которых логика наведения по прицелу не применяется."
@@ -300,6 +320,7 @@ L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."
   "Показывает подсказку следующего заклинания от Помощника по боевым действиям при наведении на цель."
 L["Always"] = "Всегда"
 L["Only In Combat"] = "Только в бою"
+L["Interactable Name"] = "Название объекта"
 L["Interactable Indicator"] = "Индикатор взаимодействия"
 L["Show an indicator while aiming at an interactable unit or object."] =
   "Показывает индикатор при наведении на юнит или объект, с которым можно взаимодействовать."
@@ -524,6 +545,7 @@ L["Hide All"] = "Скрыть все"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Авторазблокировка"
+L["Enable Auto Unlock"] = "Включить авторазблокировку"
 L["AUTO UNLOCK"] = "АВТОРАЗБЛОКИРОВКА"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Автоматически приостанавливает обзор мышью при открытии окон и возобновляет его при закрытии."
@@ -726,6 +748,8 @@ L["Open Options"] = "Открыть настройки"
 L["%d / %d characters"] = "%d / %d символов"
 L["%s (over the macro limit)"] = "%s (превышен лимит макроса)"
 L["Auto Target Lock: %s"] = "Автозахват цели: %s"
+L["Strict Crosshair adds %d characters to your lines."] =
+  "Строгий прицел добавляет к вашим строкам символов: %d."
 L["Preline: No Auto Lock"] = "Предстрока: без автозахвата"
 L["Preline: Auto Lock"] = "Предстрока: автозахват"
 L["Macro Composer"] = "Конструктор макросов"
