@@ -21,9 +21,9 @@
 --      ApplyToggleFocusTargetBinding set a pending flag; EventRouter flushes on
 --      PLAYER_REGEN_ENABLED via FlushPendingClickCastRefresh (silent; BindingQueue
 --      remains for options UI deferred applies).
---    • ApplyCycleFocusBindings — dedicated Bindings.xml cycle keys via
---      SetOverrideBindingClick (user assigns keys in options or Key Bindings UI).
---    • UpdateFocusCycleWheelBindings — alias for ApplyCycleFocusBindings.
+--    • ApplyCycleFocusBindings (alias UpdateFocusCycleWheelBindings) — Bindings.xml cycle keys
+--      via SetOverrideBindingClick (assigned in options or Key Bindings). Also stores their
+--      texts, so options that change them (Strict Crosshair too) call it.
 --    • AssignNamedKeybind / ClearInteractOrphansOnKey — shared options keybind helpers.
 --    • Combat-safe via BindingQueue when options change mid-combat.
 --    • RefreshClickCastMacros also runs CM.RebuildComposedMacros so composer-built
@@ -148,7 +148,7 @@ CM.SupportModeRegisterProxy(ToggleFocusTargetButton)
 -- Configurable Target Lock cycle (nearest / previous enemy → focus).
 -- Dedicated Bindings.xml keys + SetOverrideBindingClick (same model as Target Lock).
 -- Duplicate keys are resolved by the engine when the user assigns binds in options.
--- Secure PreClick: UnitExists("focus") → cycle macro; else no-op (CYCLE_FOCUS_PRECLICK).
+-- Secure PreClick (CYCLE_FOCUS_PRECLICK) picks what a press runs from whether there is a lock.
 local CycleFocusOverrideOwner = CreateFrame("Frame", nil, UIParent)
 
 local CycleFocusEnemyNextButton = CreateFrame(
@@ -173,17 +173,27 @@ CycleFocusEnemyPrevButton:RegisterForClicks("AnyUp", "AnyDown")
 CM.SupportModeRegisterProxy(CycleFocusEnemyNextButton, true)
 CM.SupportModeRegisterProxy(CycleFocusEnemyPrevButton, true)
 
--- The keys need a lock to move. One exception: in Support Mode (the handler's `sm` attribute), in
--- a party or raid, with a roster cycle text (`smnolock`: Cycle in Group Order on), a press
--- with nobody locked starts the cycle (the macro then clicks Ally Cycle's button with "first" /
--- "last").
+-- With a lock the keys cycle it. With nobody locked, outside Support Mode, a press runs the acquire
+-- text instead (`lockacquire`) and locks an enemy without cycling. In Support Mode (the handler's
+-- `sm` attribute) it does nothing, except in a party or raid with a roster cycle text (`smnolock`:
+-- Cycle in Group Order on), where it starts the cycle (the macro then clicks Ally Cycle's button
+-- with "first" / "last"). The text is written on every press, so the cycle text is back as soon as
+-- there is a lock.
 local CYCLE_FOCUS_PRECLICK = [[
+  local handler = self:GetFrameRef("smhandler")
+  local support = handler and handler:GetAttribute("sm") == 1
+  local text = self:GetAttribute(support and "sm-on" or "sm-off")
   local run = UnitExists("focus")
-  if not run and self:GetAttribute("smnolock") then
-    local handler = self:GetFrameRef("smhandler")
-    if handler and handler:GetAttribute("sm") == 1 then
-      run = SecureCmdOptionParse("[group] 1") == "1"
+  if not run then
+    if support then
+      run = self:GetAttribute("smnolock") and SecureCmdOptionParse("[group] 1") == "1"
+    elseif self:GetAttribute("lockacquire") then
+      text = self:GetAttribute("lockacquire")
+      run = true
     end
+  end
+  if text then
+    self:SetAttribute("macrotext", text)
   end
   if run then
     self:SetAttribute("type", "macro")
@@ -230,6 +240,10 @@ local function EnsureFocusCycleMacroText()
   -- Only the roster texts can start a cycle with nobody locked (see CYCLE_FOCUS_PRECLICK).
   CycleFocusEnemyNextButton:SetAttribute("smnolock", groupOrder)
   CycleFocusEnemyPrevButton:SetAttribute("smnolock", groupOrder)
+  local acquire = CM.IsStrictCrosshairActive() and m.CM_CycleFocusAcquireStrict
+    or m.CM_CycleFocusAcquire
+  CycleFocusEnemyNextButton:SetAttribute("lockacquire", acquire)
+  CycleFocusEnemyPrevButton:SetAttribute("lockacquire", acquire)
   CM.SetModeMacroText(CycleFocusEnemyNextButton, m.CM_CycleFocusEnemyNext, nextText)
   CM.SetModeMacroText(CycleFocusEnemyPrevButton, m.CM_CycleFocusEnemyPrev, prevText)
 end

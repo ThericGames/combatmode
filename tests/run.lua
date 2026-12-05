@@ -23,6 +23,7 @@ local SPECS = {
   "spec_radial_routes",
   "spec_strict_crosshair",
   "spec_start_attack",
+  "spec_cycle_acquire",
 }
 local CLIENTS = {
   { name = "retail", pattern = "## Interface:%s*(%d+)" },

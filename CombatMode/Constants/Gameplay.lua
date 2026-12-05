@@ -9,7 +9,8 @@
 --      macro list): CM_ClearTarget/Focus, CM_ToggleFocus{Any,Enemy} + CM_SwitchFocus{Any,Enemy} (Target Lock key)
 --      (Toggle: target-first-then-mouseover on lock, clear focus + target on unlock; Switch: the unit
 --      under the crosshair becomes the lock, an empty crosshair unlocks),
---      CM_CycleFocusEnemy{Next,Prev}, their Support Mode twins that only take friendly units
+--      CM_CycleFocusEnemy{Next,Prev}, CM_CycleFocusAcquire[Strict] (a cycle key with nothing
+--      locked), their Support Mode twins that only take friendly units
 --      (CM_ToggleFocusSupport / CM_SwitchFocusSupport / CM_CycleFocus{Friend,Roster}[All]{Next,Prev}),
 --      CM_StartAttack / CM_PetAttack (hostile /tar
 --      then /startattack or /petattack; hides raw Blizzard STARTATTACK / PETATTACK)
@@ -53,6 +54,12 @@ CM.Constants.Macros = {
   -- Mouse-wheel Target Lock cycle (nearest / previous enemy, then focus).
   CM_CycleFocusEnemyNext = "/targetenemy [@focus,exists]\n/focus [@target,exists]",
   CM_CycleFocusEnemyPrev = "/targetenemy [@focus,exists] 1\n/focus [@target,exists]",
+  -- What either cycle key runs with nothing locked (outside Support Mode). It locks without
+  -- cycling: the enemy under the crosshair, else your enemy target or the game's pick in front.
+  -- The last branch asks for a living enemy so an empty one doesn't touch a friendly target.
+  CM_CycleFocusAcquire = "/cleartarget [dead,harm]\n/tar [@mouseover,harm,nodead][@anyenemy,harm,nodead]\n/focus [@target,harm,nodead]",
+  -- Same under Strict Crosshair Targeting: a new enemy has to be under the crosshair.
+  CM_CycleFocusAcquireStrict = "/cleartarget [dead,harm]\n/tar [@mouseover,harm,nodead]\n/focus [@target,harm,nodead]",
   -- Support Mode Target Lock (swapped in by the Support Mode key, SupportMode.lua): the same keys,
   -- friendly units only. `help` is true for a dead ally, so one can be locked for a resurrection.
   -- No trailing []: with no ally to lock, the key does nothing.

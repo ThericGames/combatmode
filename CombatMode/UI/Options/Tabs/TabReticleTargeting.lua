@@ -329,6 +329,8 @@ UI.Options.AddTab({
         CM.DB.char.strictCrosshair = value
         CM.ApplyStrictCrosshairCVar()
         CM.RefreshClickCastMacros()
+        -- The cycle keys' texts are not click-cast macros.
+        CM.ApplyCycleFocusBindings()
       end,
       disabled = function()
         return not CM.DB.char.reticleTargeting or CM.HasCustomTargetingPreline()

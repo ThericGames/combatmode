@@ -9,8 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Strict Crosshair Targeting** (**Reticle Targeting** tab, off by default): no more falling back to nearby enemies, so you have to aim precisely, and your attacks do nothing without a hostile target. It's unavailable while you use a custom targeting preline.
+- **Strict Crosshair Targeting** (**Reticle Targeting** tab, on by default on Forever and Classic, off on Retail): no more falling back to nearby enemies, so you have to aim precisely, and your attacks do nothing without a hostile target. It's unavailable while you use a custom targeting preline.
 - **Start Auto Attack With Abilities** (**Reticle Targeting** tab, off by default): your harmful abilities also start auto attack on your hostile target, which can break crowd control and stealth.
+
+### Changed
+
+- **Cycle Lock - Next** and **Cycle Lock - Previous** now lock an enemy when nothing is locked, instead of doing nothing: the one under your crosshair, or else your enemy target or one the game picks in front of you (no picking with **Strict Crosshair Targeting** on). Press again to cycle. Support Mode works as before.
 
 ### Fixed
 

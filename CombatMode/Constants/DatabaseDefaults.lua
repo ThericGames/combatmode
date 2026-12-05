@@ -217,7 +217,8 @@ return false
     reticleTargeting = true,
     autoTargetLockOnAttack = false,
     -- Strict Crosshair Targeting: default prelines without the @anyenemy (soft target) fallback.
-    strictCrosshair = false,
+    -- On by default outside Retail (Forever and the Classic clients).
+    strictCrosshair = not CM.IsRetailClient,
     -- Harmful abilities on Reticle Targeting keys also run /startattack on a hostile target.
     startAttackWithAbilities = false,
     -- Target Lock key: "toggle" = lock / tap again to unlock; "switch" = lock the unit under the

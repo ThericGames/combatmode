@@ -12,6 +12,12 @@ return function(check, CM)
     return text:find(needle, 1, true) ~= nil
   end
 
+  check(
+    "on by default outside Retail",
+    CM.Constants.DatabaseDefaults.char.strictCrosshair,
+    not CM.IsRetailClient
+  )
+
   for _, autoLock in ipairs({ false, true }) do
     char.autoTargetLockOnAttack = autoLock
     char.strictCrosshair = false
