@@ -209,6 +209,25 @@ L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
 L["Click Casting Only"] = "Только Click Casting"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Применять логику наведения по прицелу только к привязкам Click Casting."
+L["Start Auto Attack With Abilities"] =
+  "Начинать автоатаку вместе со способностями"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Ваши вредоносные способности также начинают автоатаку по враждебной цели."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Применение вредоносной способности клавишей выбора цели прицелом также начинает автоатаку, даже если саму способность пока нельзя применить."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Автоатаки могут прервать эффекты контроля, например «Ошеломление» или «Превращение», и раскрыть незаметность."
+L["Strict Crosshair Targeting"] = "Строгое наведение по прицелу"
+L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
+  "Убирает запасной выбор ближайших врагов при выборе цели прицелом: чтобы выбрать врага, нужно точно навестись на него."
+L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
+  "Если под прицелом никого нет, может быть выбрана мягкая цель игры, даже находящаяся сбоку."
+L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
+  "Без враждебной цели атаки ничего не делают, поэтому игра не может выбрать цель за вас, а мягкий выбор врагов в игре отключается. Индикаторы здоровья врагов не считаются находящимися под прицелом, а союзник перед врагом заслоняет его."
+L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
+  "Это не касается ваших макросов и щелчков по панелям команд. Добавьте [harm,nodead] в строки атаки своих макросов."
+L["Your custom targeting preline is in use"] =
+  "Используется ваша собственная строка наведения"
 L["Excluded Spells"] = "Исключённые заклинания"
 L["Spells to skip the reticle targeting logic."] =
   "Заклинания, для которых логика наведения по прицелу не применяется."

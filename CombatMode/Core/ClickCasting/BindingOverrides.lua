@@ -579,7 +579,12 @@ local function ActionMacroText(value)
     local behavior = CM.DB.char.targetLockBehavior == "switch" and "switch" or "toggle"
     return CM.Constants.Macros[focus[behavior]], SupportFocusMacroText()
   end
-  return ACTION_MACRO_TEXTS[value]
+  -- Start Attack / Pet Attack target like a preline does, so Strict Crosshair covers them too.
+  local text = ACTION_MACRO_TEXTS[value]
+  if CM.IsStrictCrosshairActive() then
+    return CM.ApplyStrictCrosshair(text)
+  end
+  return text
 end
 for value, text in pairs(CM.Constants.BlizzardActionMacros) do
   ACTION_MACRO_TEXTS[value] = text

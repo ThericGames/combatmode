@@ -7,7 +7,8 @@
 --  Also hosts the Reticle Targeting Macros shelf (option below the spell lists).
 --  The CVar and macro-preline editors live on Advanced.
 --  Architecture / how it works:
---    • DB.char: reticleTargeting, autoTargetLockOnAttack,
+--    • DB.char: reticleTargeting, strictCrosshair (Strict Crosshair Targeting; greyed while a
+--      custom preline is in use), autoTargetLockOnAttack,
 --      targetLockBehavior (Target Lock Behavior dropdown: toggle / switch),
 --      macroInjectionClickCastOnly, stickyCrosshair, excludeFromTargetingSpells,
 --      castAtCursorSpells.
@@ -301,6 +302,71 @@ UI.Options.AddTab({
         return not CM.DB.char.reticleTargeting or CM.ThirdPartyActionBarsActive == true
       end,
     })
+    ctx:Toggle({
+      label = L["Strict Crosshair Targeting"],
+      desc = L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."],
+      helpTooltip = {
+        title = L["Strict Crosshair Targeting"],
+        stacked = true,
+        lines = {
+          {
+            label = L["Off"],
+            value = L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."],
+          },
+          {
+            label = L["On"],
+            value = L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."],
+            warning = L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."],
+          },
+        },
+      },
+      charSpecific = true,
+      newFeatureFlag = true,
+      get = function()
+        return CM.DbBool(CM.DB.char.strictCrosshair, false)
+      end,
+      set = function(value)
+        CM.DB.char.strictCrosshair = value
+        CM.ApplyStrictCrosshairCVar()
+        CM.RefreshClickCastMacros()
+      end,
+      disabled = function()
+        return not CM.DB.char.reticleTargeting or CM.HasCustomTargetingPreline()
+      end,
+      watermarkWhenDisabled = function()
+        if CM.DB.char.reticleTargeting and CM.HasCustomTargetingPreline() then
+          return L["Your custom targeting preline is in use"]
+        end
+        return nil
+      end,
+    })
+    ctx:Toggle({
+      label = L["Start Auto Attack With Abilities"],
+      desc = L["Your harmful abilities also start auto attack on your hostile target."],
+      helpTooltip = {
+        title = L["Start Auto Attack With Abilities"],
+        stacked = true,
+        lines = {
+          {
+            label = L["On"],
+            value = L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."],
+            warning = L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."],
+          },
+        },
+      },
+      charSpecific = true,
+      newFeatureFlag = true,
+      get = function()
+        return CM.DbBool(CM.DB.char.startAttackWithAbilities, false)
+      end,
+      set = function(value)
+        CM.DB.char.startAttackWithAbilities = value
+        CM.RefreshClickCastMacros()
+      end,
+      disabled = function()
+        return not CM.DB.char.reticleTargeting
+      end,
+    })
     ctx:Gap()
     ctx:SpellMultiSelect({
       label = L["Excluded Spells"],
@@ -483,7 +549,6 @@ UI.Options.AddTab({
     ctx:Toggle({
       label = L["Hide Focus Frame"],
       desc = L["Hide Blizzard's focus frame. Your focus and Target Lock are kept."],
-      newFeatureFlag = true,
       get = function()
         return CM.DbBool(CM.DB.global.hideFocusFrame, false)
       end,

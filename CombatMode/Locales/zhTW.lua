@@ -194,6 +194,23 @@ L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
 L["Click Casting Only"] = "僅點擊施法"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "僅對點擊施法綁定套用準星瞄準邏輯。"
+L["Start Auto Attack With Abilities"] = "使用技能時開始自動攻擊"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "你的傷害性技能還會對敵對目標開始自動攻擊。"
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "透過準星選取目標的按鍵使用傷害性技能時，即使該技能暫時無法使用，也會開始自動攻擊。"
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "自動攻擊可能打破悶棍或變形術等控制效果，也可能解除潛行。"
+L["Strict Crosshair Targeting"] = "嚴格準星瞄準"
+L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
+  "移除準星選取目標對附近敵人的備用選取：必須精確瞄準敵人才能將其選為目標。"
+L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
+  "準星下沒有目標時，可能會選中遊戲的軟目標，即使它偏在一側。"
+L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
+  "沒有敵對目標時攻擊不會執行，因此遊戲無法替你選擇目標，遊戲的敵方軟目標功能也會關閉。敵方名條不算在準星下，站在敵人前方的友方單位會擋住敵人。"
+L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
+  "這不適用於你自己的巨集或點擊快捷列。請在你的巨集的攻擊行中加入[harm,nodead]。"
+L["Your custom targeting preline is in use"] = "正在使用你的自訂瞄準前置行"
 L["Excluded Spells"] = "排除的法術"
 L["Spells to skip the reticle targeting logic."] = "跳過準星瞄準邏輯的法術。"
 L["Cast at Crosshair"] = "在準星處施放"

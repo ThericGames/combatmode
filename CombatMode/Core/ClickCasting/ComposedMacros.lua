@@ -12,8 +12,11 @@
 --    • CM.SaveComposedMacro — create/edit the macro (character macro unless Account-Wide
 --      Binds) and remember its body in CM.DB.global.composedMacros[name].
 --    • CM.RebuildComposedMacros — re-edits registered macros whose text no longer matches the
---      active preline (Auto Target Lock / preline override changes).
+--      active preline (Auto Target Lock / Strict Crosshair / preline override changes).
 --      Runs from RefreshClickCastMacros and at login; skipped in combat.
+--      Prelines that were in use are remembered (CM.DB.global.composedPrelines, newest last),
+--      so saved macros are still recognised after a custom preline is edited again or reset.
+--      Hand-written macros are never rewritten on the strength of that history.
 --      Macros not saved by the composer but opening with an older ACM preline get just that
 --      first part swapped (CM.RebuildUnregisteredMacros).
 --    • CM.EnumerateMacros / CM.IsComposedMacroBody feed the Click Casting macro dropdown
@@ -41,12 +44,19 @@ local format = _G.string.format
 local ipairs = _G.ipairs
 local pairs = _G.pairs
 local strtrim = _G.strtrim
+local tremove = _G.table.remove
+local type = _G.type
 
 local MACRO_MAX = 255
 local MACRO_NAME_MAX = 16
 local QUESTION_MARK_ICON = 134400 -- lets #showtooltip drive the icon
 local DEFAULT_MAX_ACCOUNT_MACROS = 120
 local DEFAULT_MAX_CHARACTER_MACROS = 18
+local PRELINE_HISTORY_MAX = 20
+local PRELINE_OVERRIDE_KEYS = {
+  "targetingMacroPrelineEnemyOverride",
+  "targetingMacroPrelineAutoLockEnemyOverride",
+}
 
 CM.ComposedMacroNameMax = MACRO_NAME_MAX
 
@@ -56,6 +66,34 @@ end
 
 local function Preline()
   return CM.GetActiveTargetingPreline and CM.GetActiveTargetingPreline() or ""
+end
+
+--- Keeps `pre` among the prelines macros may still open with.
+local function RememberPreline(pre)
+  if type(pre) ~= "string" or strtrim(pre) == "" then
+    return
+  end
+  pre = strtrim(pre)
+  local global = CM.DB.global
+  global.composedPrelines = global.composedPrelines or {}
+  local history = global.composedPrelines
+  for i = #history, 1, -1 do
+    if history[i] == pre then
+      tremove(history, i)
+    end
+  end
+  history[#history + 1] = pre
+  while #history > PRELINE_HISTORY_MAX do
+    tremove(history, 1)
+  end
+end
+
+--- Remembers the saved overrides and the active preline (last, so it is dropped last).
+local function RememberPrelines()
+  for _, key in ipairs(PRELINE_OVERRIDE_KEYS) do
+    RememberPreline(CM.DB.global[key])
+  end
+  RememberPreline(Preline())
 end
 
 function CM.ComposeMacroText(body)
@@ -137,6 +175,7 @@ local function WriteMacro(name, body, text, editing, onDone)
     CreateMacro(name, QUESTION_MARK_ICON, text, perCharacter)
   end
   Registry()[name] = body
+  RememberPrelines()
   if onDone then
     onDone()
   end
@@ -205,7 +244,11 @@ local overflowWarned = {} -- session-only; avoids spamming the same warning
 
 --- Re-edits composed macros whose body no longer matches the active preline.
 function CM.RebuildComposedMacros()
-  if InCombatLockdown() or not CM.DB then
+  if not CM.DB then
+    return
+  end
+  RememberPrelines()
+  if InCombatLockdown() then
     return
   end
   for name, body in pairs(Registry()) do
@@ -261,9 +304,19 @@ function CM.EnumerateMacros()
   return list
 end
 
---- True when `body` opens with one of Action Combat Mode's targeting prelines (defaults,
---- saved overrides, or the active one), i.e. the macro carries reticle targeting.
-local function MatchingPreline(body)
+--- True when `body` is `pre`, or opens with it followed by a line break. The line break keeps a
+--- shorter preline (Strict Crosshair) from matching the first part of a longer line.
+local function OpensWith(body, pre)
+  if pre == "" or body:sub(1, #pre) ~= pre then
+    return false
+  end
+  local after = body:sub(#pre + 1, #pre + 1)
+  return after == "" or after == "\n" or after == "\r"
+end
+
+--- The preline `body` opens with, among Action Combat Mode's targeting prelines (the active one,
+--- defaults, saved overrides and, unless `skipHistory`, previously used ones), or nil.
+local function MatchingPreline(body, skipHistory)
   if type(body) ~= "string" or body == "" then
     return nil
   end
@@ -273,19 +326,19 @@ local function MatchingPreline(body)
   end
   local global = CM.DB and CM.DB.global
   if global then
-    for _, key in pairs({
-      "targetingMacroPrelineEnemyOverride",
-      "targetingMacroPrelineAutoLockEnemyOverride",
-    }) do
+    for _, key in ipairs(PRELINE_OVERRIDE_KEYS) do
       if type(global[key]) == "string" then
         candidates[#candidates + 1] = strtrim(global[key])
       end
     end
+    for _, pre in ipairs(not skipHistory and global.composedPrelines or {}) do
+      candidates[#candidates + 1] = pre
+    end
   end
-  -- Longest match wins: one preline can be a prefix of another.
+  -- Longest match wins: one preline can be the first lines of another.
   local best
-  for _, pre in pairs(candidates) do
-    if pre ~= "" and body:sub(1, #pre) == pre and (not best or #pre > #best) then
+  for _, pre in ipairs(candidates) do
+    if OpensWith(body, pre) and (not best or #pre > #best) then
       best = pre
     end
   end
@@ -301,7 +354,8 @@ function CM.RebuildUnregisteredMacros()
   end
   local registry = Registry()
   for _, macro in ipairs(CM.EnumerateMacros()) do
-    local pre = MatchingPreline(macro.body)
+    -- Not the history: an old custom preline can be an everyday line the player typed here.
+    local pre = MatchingPreline(macro.body, true)
     if pre and pre ~= active and registry[macro.name] == nil then
       local text = active .. macro.body:sub(#pre + 1)
       if #text <= MACRO_MAX then

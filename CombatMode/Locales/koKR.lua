@@ -200,6 +200,24 @@ L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
 L["Click Casting Only"] = "클릭 시전만"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "조준선 대상 지정 로직을 클릭 시전 단축키에만 적용합니다."
+L["Start Auto Attack With Abilities"] = "기술 사용 시 자동 공격 시작"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "공격 기술을 사용하면 적대적 대상에게 자동 공격도 시작합니다."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "조준점 대상 지정 키로 공격 기술을 사용하면, 기술을 아직 사용할 수 없더라도 자동 공격이 시작됩니다."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "자동 공격은 혼절시키기나 변이 같은 군중 제어 효과와 은신을 해제할 수 있습니다."
+L["Strict Crosshair Targeting"] = "엄격한 조준선 대상 지정"
+L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
+  "조준점 대상 지정이 주변의 적을 대신 선택하는 기능을 없앱니다. 적을 대상으로 지정하려면 정확히 조준해야 합니다."
+L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
+  "조준선 아래에 아무것도 없으면 옆에 있는 적이라도 게임의 자동 대상이 선택될 수 있습니다."
+L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
+  "적대적 대상이 없으면 공격이 아무 동작도 하지 않아 게임이 대신 대상을 선택할 수 없으며, 게임의 적 대상 자동 선택(소프트 타겟)도 꺼집니다. 적 이름표는 조준점 아래에 있는 것으로 간주되지 않으며, 적 앞에 선 아군은 적을 가립니다."
+L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
+  "직접 만든 매크로나 행동 단축바 클릭에는 적용되지 않습니다. 매크로의 공격 줄에 [harm,nodead]를 추가하세요."
+L["Your custom targeting preline is in use"] =
+  "직접 설정한 대상 지정 선행 구문을 사용 중입니다"
 L["Excluded Spells"] = "제외할 주문"
 L["Spells to skip the reticle targeting logic."] =
   "조준선 대상 지정 로직을 건너뛸 주문입니다."

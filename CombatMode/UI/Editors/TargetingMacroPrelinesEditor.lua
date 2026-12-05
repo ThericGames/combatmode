@@ -6,7 +6,8 @@
 --  (normal + Auto Target Lock); the inactive one uses the disabled watermark overlay
 --  based on Auto Target Lock.
 --  Architecture / how it works:
---    • Defaults from TargetingMacroBuilder.TargetingMacroPrelinesDefaults.
+--    • Defaults from CM.GetDefaultTargetingPreline (follows Strict Crosshair Targeting); a field
+--      saved unchanged stores no override.
 --    • Override keys: targetingMacroPrelineEnemyOverride / AutoLockEnemyOverride.
 --    • Active field = Auto Target Lock mode; the other stays visible but stamped Inactive.
 --    • Max length = CM.TargetingMacroPrelineMaxLen (255 − worst /click − newline);
@@ -61,6 +62,18 @@ local function ValidatePreline(value)
   return true
 end
 
+-- nil (no override) for an empty field or one that holds a default (the one in use now, or the
+-- plain one, which stays in the box if Strict Crosshair Targeting changed while it had focus).
+local function ToOverride(value, autoLock)
+  value = NormalizeInput(value)
+  local defaults = CM.TargetingMacroPrelinesDefaults
+  local plain = autoLock and defaults.autoLockEnemy or defaults.enemy
+  if value == plain or value == CM.GetDefaultTargetingPreline(autoLock) then
+    return nil
+  end
+  return value
+end
+
 local function AutoTargetLock()
   return CM.DB and CM.DB.char and CM.DB.char.autoTargetLockOnAttack == true
 end
@@ -86,7 +99,6 @@ local function FieldWatermark(forAutoLock)
 end
 
 local function Build()
-  local defaults = CM.TargetingMacroPrelinesDefaults or {}
   local maxLen = PrelineMaxLen()
   local ctx
   window, ctx = UI.CreateWindow(
@@ -150,10 +162,10 @@ local function Build()
     label = L["Preline: No Auto Lock"],
     state = StateLines(false),
     get = function()
-      return CM.DB.global.targetingMacroPrelineEnemyOverride or defaults.enemy or ""
+      return CM.DB.global.targetingMacroPrelineEnemyOverride or CM.GetDefaultTargetingPreline(false)
     end,
     set = function(value)
-      CM.DB.global.targetingMacroPrelineEnemyOverride = NormalizeInput(value)
+      CM.DB.global.targetingMacroPrelineEnemyOverride = ToOverride(value, false)
     end,
     disabled = FieldDisabled(false),
     watermarkWhenDisabled = FieldWatermark(false),
@@ -162,10 +174,11 @@ local function Build()
     label = L["Preline: Auto Lock"],
     state = StateLines(true),
     get = function()
-      return CM.DB.global.targetingMacroPrelineAutoLockEnemyOverride or defaults.autoLockEnemy or ""
+      return CM.DB.global.targetingMacroPrelineAutoLockEnemyOverride
+        or CM.GetDefaultTargetingPreline(true)
     end,
     set = function(value)
-      CM.DB.global.targetingMacroPrelineAutoLockEnemyOverride = NormalizeInput(value)
+      CM.DB.global.targetingMacroPrelineAutoLockEnemyOverride = ToOverride(value, true)
     end,
     disabled = FieldDisabled(true),
     watermarkWhenDisabled = FieldWatermark(true),

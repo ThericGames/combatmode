@@ -21,6 +21,8 @@ local SPECS = {
   "spec_start_state",
   "spec_radial_slices",
   "spec_radial_routes",
+  "spec_strict_crosshair",
+  "spec_start_attack",
 }
 local CLIENTS = {
   { name = "retail", pattern = "## Interface:%s*(%d+)" },

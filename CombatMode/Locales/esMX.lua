@@ -200,6 +200,24 @@ L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
 L["Click Casting Only"] = "Solo lanzamiento por clic"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Aplica la lógica de selección por retícula solo a las asignaciones de lanzamiento por clic."
+L["Start Auto Attack With Abilities"] = "Iniciar ataque automático con las habilidades"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Tus habilidades dañinas también inician el ataque automático contra tu objetivo hostil."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Al usar una habilidad dañina desde una tecla de selección por retícula también empieza el ataque automático, aunque la habilidad aún no se pueda usar."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Los ataques automáticos pueden romper efectos de control como Porrazo o Polimorfia, y pueden romper el sigilo."
+L["Strict Crosshair Targeting"] = "Selección estricta por retícula"
+L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
+  "Elimina la alternativa de la selección por retícula a los enemigos cercanos: tienes que apuntar con precisión a un enemigo para seleccionarlo."
+L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
+  "Si no hay nada bajo la retícula, puede seleccionarse el objetivo suave del juego, incluso uno hacia un lado."
+L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
+  "Los ataques no hacen nada sin un objetivo hostil, así que el juego no puede elegir uno por ti, y se desactiva su selección suave de enemigos. Las placas de nombre enemigas no cuentan como estar bajo la retícula, y un aliado delante de un enemigo lo bloquea."
+L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
+  "Esto no afecta a tus propias macros ni a los clics en tus barras de acción. En tus macros, añade [harm,nodead] a las líneas de ataque."
+L["Your custom targeting preline is in use"] =
+  "Se está usando tu línea previa de selección personalizada"
 L["Excluded Spells"] = "Hechizos excluidos"
 L["Spells to skip the reticle targeting logic."] =
   "Hechizos que omiten la lógica de selección por retícula."

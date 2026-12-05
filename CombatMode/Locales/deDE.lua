@@ -200,6 +200,23 @@ L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
 L["Click Casting Only"] = "Nur Klick-Zauber"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Wendet die Fadenkreuz-Zielerfassung nur auf Klick-Zauber-Belegungen an."
+L["Start Auto Attack With Abilities"] = "Automatischen Angriff mit Fähigkeiten starten"
+L["Your harmful abilities also start auto attack on your hostile target."] =
+  "Eure schädlichen Fähigkeiten starten auch den automatischen Angriff auf euer feindliches Ziel."
+L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
+  "Wenn Ihr eine schädliche Fähigkeit über eine Taste der Fadenkreuz-Zielerfassung benutzt, startet auch der automatische Angriff, selbst wenn die Fähigkeit noch nicht benutzt werden kann."
+L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
+  "Automatische Angriffe können Kontrolleffekte wie Kopfnuss oder Verwandlung brechen und die Verstohlenheit beenden."
+L["Strict Crosshair Targeting"] = "Strikte Fadenkreuz-Zielerfassung"
+L["Removes Reticle Targeting's fallback to nearby enemies: you have to aim precisely at an enemy to target it."] =
+  "Entfernt das Ausweichen der Fadenkreuz-Zielerfassung auf nahe Gegner: Ihr müsst genau auf einen Gegner zielen, um ihn anzuvisieren."
+L["With nothing under the crosshair, the game's soft target can be picked, even one off to the side."] =
+  "Ist nichts unter dem Fadenkreuz, kann das weiche Ziel des Spiels gewählt werden, auch eines seitlich davon."
+L["Attacks do nothing without a hostile target, so the game can't pick one for you, and its enemy soft targeting is turned off. Enemy nameplates don't count as being under the crosshair, and an ally standing in front of an enemy blocks it."] =
+  "Angriffe bewirken ohne feindliches Ziel nichts, sodass das Spiel keines für dich wählen kann, und die weiche Gegnerauswahl des Spiels wird ausgeschaltet. Gegnerische Namensplaketten zählen nicht als unter dem Fadenkreuz, und ein Verbündeter vor einem Gegner verdeckt ihn."
+L["This doesn't cover your own macros or clicking your action bars. In your macros, add [harm,nodead] to attack lines."] =
+  "Das gilt nicht für deine eigenen Makros oder Klicks auf deine Aktionsleisten. Füge in deinen Makros [harm,nodead] zu Angriffszeilen hinzu."
+L["Your custom targeting preline is in use"] = "Deine eigene Zielerfassungs-Vorzeile wird verwendet"
 L["Excluded Spells"] = "Ausgeschlossene Zauber"
 L["Spells to skip the reticle targeting logic."] =
   "Zauber, die die Fadenkreuz-Zielerfassung überspringen."

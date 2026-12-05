@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.5.6] - 2026-11-29
 
+### Added
+
+- **Strict Crosshair Targeting** (**Reticle Targeting** tab, off by default): no more falling back to nearby enemies, so you have to aim precisely, and your attacks do nothing without a hostile target. It's unavailable while you use a custom targeting preline.
+- **Start Auto Attack With Abilities** (**Reticle Targeting** tab, off by default): your harmful abilities also start auto attack on your hostile target, which can break crowd control and stealth.
+
 ### Fixed
 
 - Outside Retail, the **Crosshair** tab now shows an **Assist HUD** preview with the interaction prompt. On Retail, you also see it when **Next-cast Suggestion** is **Hidden**.
+- **Reticle Targeting Macros** now keep updating after you change a custom targeting preline more than once or reset it.
+- Clicking into a preline in the **Targeting Macro Prelines Editor** without changing it no longer saves it as a custom preline.
 
 ## [5.5.5] - 2026-11-28
 

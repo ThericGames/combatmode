@@ -1,18 +1,18 @@
 ---------------------------------------------------------------------------------------
 --  Core/ClickCasting/TargetingMacroBuilder.lua — CLICKCAST — reticle macro text
 ---------------------------------------------------------------------------------------
---  What it does: Builds the macrotext injected into click-cast proxies: targeting prelines
---  (enemy-only, optional Auto Target Lock variant, with DB overrides), optional
---  Ally Cycle restore post-line, /click bar button or /cast [@cursor] for ground spells,
---  and membership tests for cast-at-cursor / exclude lists (spell IDs).
+--  What it does: Builds the macrotext injected into click-cast proxies: targeting prelines,
+--  optional Ally Cycle restore post-line, /click bar button or /cast [@cursor] for ground
+--  spells, and membership tests for cast-at-cursor / exclude lists (spell IDs).
 --  Architecture / how it works:
 --    • BuildClickCastMacroText(bindingValue, opts) — nil when reticleTargeting is off; opts =
 --      Support Mode bar page + friendly-only preline for helpful spells (SupportMode.lua).
---    • Default prelines clear dead focus + dead hostile hard target (friendly corpses
---      kept for res), then /tar (enemy / autoLockEnemy). Overrides from
---      global.targetingMacroPreline*Override keys.
---      char.autoTargetLockOnAttack selects the auto-lock variant (not in Support Mode). Focus is gated
---      on harm so a friendly Target Lock does not hijack hostile casts.
+--    • Default prelines clear dead focus + dead hostile hard target (friendly corpses kept
+--      for res), then /tar. char.autoTargetLockOnAttack selects the auto-lock variant (not in
+--      Support Mode); focus is gated on harm. global.targetingMacroPreline*Override wins.
+--    • char.strictCrosshair drops @anyenemy from the default prelines and gates attacks on a
+--      hostile target (attack actions, auto swings, harmful spells); never overrides.
+--      char.startAttackWithAbilities adds /startattack ahead of harmful casts.
 --    • Auto-lock prelines and helpful-spell routing: see .claude/rules/domain-click-casting.md (TargetingMacroBuilder.lua notes).
 --    • The /click line omits /click's default args (LeftButton, key-up) and only adds
 --      "LeftButton 1" for addon bars with key-down on. CM.TargetingMacroPrelineMaxLen =
@@ -238,7 +238,8 @@ local function AutoSwingKind(spellId)
   return AUTO_SWING_KIND[spellId]
 end
 
-local function AutoSwingSwapCommand(kind, spellId)
+local function AutoSwingSwapCommand(kind, spellId, condition)
+  local gate = condition and (condition .. " ") or ""
   if kind == "shot" or kind == "shoot" then
     local name
     if C_Spell and C_Spell.GetSpellInfo and spellId then
@@ -246,14 +247,12 @@ local function AutoSwingSwapCommand(kind, spellId)
       name = info and info.name
     end
     if type(name) == "string" and name ~= "" then
-      return "/cast !" .. name
+      return "/cast " .. gate .. "!" .. name
     end
-    return "/cast !spell:" .. tostring(spellId)
+    return "/cast " .. gate .. "!spell:" .. tostring(spellId)
   end
-  if kind == "pet" then
-    return "/petattack"
-  end
-  return "/startattack"
+  local command = kind == "pet" and "/petattack" or "/startattack"
+  return condition and (command .. " " .. condition) or command
 end
 
 local function IsAutoSwingSpell(spellId)
@@ -697,11 +696,49 @@ local CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY = "/clearfocus [@focus,dead]\n"
   .. "/tar [@focus,harm,nodead][@mouseover,harm,nodead][@anyenemy]\n"
   .. "/focus [nodead,harm]"
 
--- Export defaults so the prelines editor can show a starting point even when no override exists.
+-- Strict Crosshair Targeting: the same text without the whole @anyenemy branch (hard or soft
+-- target), so /tar only takes the Target Lock or the unit under the crosshair. With nothing there
+-- it does nothing and the current target stays.
+local function WithoutAnyEnemy(text)
+  return (text:gsub("%[nomounted,@anyenemy%]", ""):gsub("%[@anyenemy%]", ""))
+end
+
+-- A sub-option of Reticle Targeting: a saved "on" does nothing while that is off.
+local function StrictCrosshairOn()
+  local char = CM.DB.char
+  return CM.DbBool(char.reticleTargeting, false) and CM.DbBool(char.strictCrosshair, false)
+end
+
+-- With soft targeting off the game still picks an enemy by itself when an attack runs with no
+-- target (/startattack, tested in game), so strict attacks need a hostile one.
+local STRICT_ATTACK_CONDITION = "[harm,nodead]"
+-- Dead hostiles are already cleared by the preline's /cleartarget.
+local STRICT_STOP_LINE = "/stopmacro [noharm]"
+
+--- `text` (a preline or an attack action) as Strict Crosshair Targeting wants it (unchanged while
+--- the option is off).
+function CM.ApplyStrictCrosshair(text)
+  if text and StrictCrosshairOn() then
+    local strict = WithoutAnyEnemy(text)
+    return (strict:gsub("\n(/%a+attack)$", "\n%1 " .. STRICT_ATTACK_CONDITION))
+  end
+  return text
+end
+
+-- Export defaults (both variants) so composed macros built with either one are recognised.
 CM.TargetingMacroPrelinesDefaults = {
   enemy = CLICKCAST_PRE_LINE_ENEMY,
   autoLockEnemy = CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY,
+  strictEnemy = WithoutAnyEnemy(CLICKCAST_PRE_LINE_ENEMY),
+  strictAutoLockEnemy = WithoutAnyEnemy(CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY),
 }
+
+--- The default preline for one Auto Target Lock mode, honoring Strict Crosshair Targeting.
+function CM.GetDefaultTargetingPreline(autoLock)
+  return CM.ApplyStrictCrosshair(
+    autoLock and CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY or CLICKCAST_PRE_LINE_ENEMY
+  )
+end
 
 local function RelatedSpellIds(spellId)
   local related = { [spellId] = true }
@@ -772,9 +809,22 @@ local CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE = "/clearfocus [@focus,dead]\n"
   .. CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE_SLIM
 local CLICKCAST_POST_LINE_ALLY_HARM_RESTORE = "/targetlasttarget [harm]"
 
+-- Auto Target Lock without its dead-focus clear, for long addon-bar lines with Start Auto Attack
+-- With Abilities (and Strict Crosshair Targeting) on: /tar skips a dead lock anyway and /focus
+-- replaces it as soon as a live enemy is targeted.
+local CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY_SLIM =
+  CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY:gsub("^/clearfocus %[@focus,dead%]\n", "")
+
 -- Prelines with a slimmer stand-in, used when the assembled macro is over SECURE_MACROTEXT_MAX.
 local SLIMMER_PRELINE = {
   [CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE] = CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE_SLIM,
+  [WithoutAnyEnemy(CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE)] = WithoutAnyEnemy(
+    CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE_SLIM
+  ),
+  [CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY] = CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY_SLIM,
+  [WithoutAnyEnemy(CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY)] = WithoutAnyEnemy(
+    CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY_SLIM
+  ),
 }
 
 local function AllyCycleRestoreAfterHarm()
@@ -788,15 +838,21 @@ local function AutoLockEnemies(support)
   return not support and CM.DbBool(CM.DB.char.autoTargetLockOnAttack, false)
 end
 
--- Saved prelines editor text (global.targetingMacroPreline*Override), or nil when unset, blank or
--- too long to leave room for the trailing /click.
+local PLAIN_DEFAULT_PRELINES = {
+  targetingMacroPrelineEnemyOverride = CLICKCAST_PRE_LINE_ENEMY,
+  targetingMacroPrelineAutoLockEnemyOverride = CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY,
+}
+
+-- Saved prelines editor text (global.targetingMacroPreline*Override), or nil when unset, blank,
+-- too long to leave room for the trailing /click, or just the default (up to 5.5.5 the editor
+-- saved an untouched field as an override as soon as it lost focus).
 local function GetPrelineOverride(key)
   local v = CM.DB and CM.DB.global and CM.DB.global[key]
   if type(v) ~= "string" then
     return nil
   end
   v = strtrim(v)
-  if v == "" then
+  if v == "" or v == PLAIN_DEFAULT_PRELINES[key] then
     return nil
   end
   -- Oversized saved overrides would truncate the trailing /click; ignore them.
@@ -812,16 +868,16 @@ end
 local function GetAllyCycleHarmPreLine(support)
   if AutoLockEnemies(support) then
     return GetPrelineOverride("targetingMacroPrelineAutoLockEnemyOverride")
-      or CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY
+      or CM.GetDefaultTargetingPreline(true)
   end
   local override = GetPrelineOverride("targetingMacroPrelineEnemyOverride")
   if override then
     return override
   end
   if AllyCycleRestoreAfterHarm() then
-    return CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE
+    return CM.ApplyStrictCrosshair(CLICKCAST_PRE_LINE_ALLY_HARM_RESTORE)
   end
-  return CLICKCAST_PRE_LINE_ENEMY
+  return CM.GetDefaultTargetingPreline(false)
 end
 
 local function GetAllyCycleHarmPostLine(support)
@@ -881,6 +937,16 @@ local function GetAllyCycleSpellRoute(spellId)
   return nil
 end
 
+-- Start Auto Attack With Abilities. A bare /startattack picks an enemy itself, so it is only used
+-- behind the strict stop line. Both are kept short: Auto Target Lock on a main bar key is close to
+-- 255. Dead hostiles are already cleared by the preline's /cleartarget.
+local STARTATTACK_LINE = "/startattack [harm]"
+local STARTATTACK_LINE_GATED = "/startattack"
+
+local function StartAttackOn()
+  return CM.DbBool(CM.DB.char.startAttackWithAbilities, false)
+end
+
 -- Cycle Up/Down bound. Gates harm/restore routing only — not helpful prelines.
 local function AllyCycleKeysBound()
   return CM.IsAllyCycleEnabled and CM.IsAllyCycleEnabled()
@@ -895,9 +961,24 @@ end
 function CM.GetActiveTargetingPreline(support)
   if AutoLockEnemies(support) then
     return GetPrelineOverride("targetingMacroPrelineAutoLockEnemyOverride")
-      or CLICKCAST_PRE_LINE_AUTO_LOCK_ENEMY
+      or CM.GetDefaultTargetingPreline(true)
   end
-  return GetPrelineOverride("targetingMacroPrelineEnemyOverride") or CLICKCAST_PRE_LINE_ENEMY
+  return GetPrelineOverride("targetingMacroPrelineEnemyOverride")
+    or CM.GetDefaultTargetingPreline(false)
+end
+
+--- True when the saved preline for the current Auto Target Lock mode replaces the default
+--- (`support` = the mode the Support Mode text uses).
+function CM.HasCustomTargetingPreline(support)
+  local key = AutoLockEnemies(support) and "targetingMacroPrelineAutoLockEnemyOverride"
+    or "targetingMacroPrelineEnemyOverride"
+  return GetPrelineOverride(key) ~= nil
+end
+
+--- Strict Crosshair Targeting is in effect: the option is on and no custom preline replaces it.
+--- CVarManager then turns enemy soft targeting off.
+function CM.IsStrictCrosshairActive(support)
+  return CM.DB ~= nil and StrictCrosshairOn() and not CM.HasCustomTargetingPreline(support)
 end
 
 -- Support Mode (Core/ClickCasting/SupportMode.lua): a helpful spell on a click-cast button only
@@ -1256,7 +1337,9 @@ function CM.BuildClickCastMacroText(bindingValue, opts)
   if IsAutoSwingSpell(spellIdForPreline) then
     local kind = AutoSwingKind(spellIdForPreline) or "attack"
     local pre = GetClickCastPreLine(spellIdForPreline, nil, opts)
-    local swapCmd = AutoSwingSwapCommand(kind, spellIdForPreline)
+    local strict = CM.IsStrictCrosshairActive(opts and opts.support)
+    local condition = strict and STRICT_ATTACK_CONDITION or nil
+    local swapCmd = AutoSwingSwapCommand(kind, spellIdForPreline, condition)
     return pre and (pre .. "\n" .. swapCmd) or swapCmd
   end
 
@@ -1270,8 +1353,25 @@ function CM.BuildClickCastMacroText(bindingValue, opts)
   end
   local post = GetClickCastPostLine(spellIdForPreline, routeOverride, opts)
   -- Do not prefix pre-line with [nooverridebar]; that can be misinterpreted in combat and echo to chat.
+  local route = routeOverride or GetAllyCycleSpellRoute(spellIdForPreline)
+  local harmful = route == "harm"
+  -- Strict Crosshair Targeting: a harmful spell needs a target, so without a hostile one the macro
+  -- stops before the cast. Spell range can't narrow this: melee attacks report none (Sinister
+  -- Strike gives 0 / 0, checked in game). The Single-Button Assistant is left alone: what it
+  -- suggests may need no target.
+  local gated = pre ~= nil
+    and harmful
+    and not isAssistedButton
+    and CM.IsStrictCrosshairActive(opts and opts.support)
+  local startAttack = harmful and StartAttackOn()
   local function Assemble(preLine, withPost)
     local text = castLine
+    if startAttack then
+      text = (gated and STARTATTACK_LINE_GATED or STARTATTACK_LINE) .. "\n" .. text
+    end
+    if gated then
+      text = STRICT_STOP_LINE .. "\n" .. text
+    end
     if preLine then
       text = preLine .. "\n" .. text
     end
@@ -1290,7 +1390,18 @@ function CM.BuildClickCastMacroText(bindingValue, opts)
   -- A long editor override can still pass 255 with the restore post-line, which would cut the
   -- post-line mid-command. Drop it instead (the /click must stay whole).
   if post and #text > SECURE_MACROTEXT_MAX then
-    text = Assemble(pre, false)
+    post = nil
+    text = Assemble(pre)
+  end
+  -- The auto attack line goes before the strict stop does.
+  if startAttack and #text > SECURE_MACROTEXT_MAX then
+    startAttack = false
+    text = Assemble(pre)
+  end
+  -- Last resort on the longest addon-bar lines: the cast stays whole, without the strict stop.
+  if gated and #text > SECURE_MACROTEXT_MAX then
+    gated = false
+    text = Assemble(pre)
   end
   return text, supportPreline or false
 end

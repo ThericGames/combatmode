@@ -31,7 +31,6 @@ local UI = CM.UI
 UI.Options.AddTab({
   id = "autocursorunlock",
   label = L["Auto Unlock"],
-  newFeatureFlag = true,
   build = function(ctx)
     ctx:Header(L["AUTO UNLOCK"])
     ctx:Description(
@@ -50,7 +49,6 @@ UI.Options.AddTab({
     ctx:Toggle({
       label = L["Unlock for Ping"],
       desc = L["Release the cursor to aim while a Ping key is held."],
-      newFeatureFlag = true,
       get = function()
         return CM.DbBool(CM.DB.global.unlockCursorForPing, true)
       end,
@@ -61,7 +59,6 @@ UI.Options.AddTab({
     ctx:Toggle({
       label = L["Unlock for Chat"],
       desc = L["Release the cursor while typing in chat."],
-      newFeatureFlag = true,
       get = function()
         return CM.DbBool(CM.DB.global.unlockWhileChatting, true)
       end,
