@@ -544,6 +544,7 @@ L["Hide All"] = "Скрыть все"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Авторазблокировка"
+L["Enable Auto Unlock"] = "Включить авторазблокировку"
 L["AUTO UNLOCK"] = "АВТОРАЗБЛОКИРОВКА"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Автоматически приостанавливает обзор мышью при открытии окон и возобновляет его при закрытии."

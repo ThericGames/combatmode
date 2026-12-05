@@ -516,6 +516,7 @@ L["Hide All"] = "Nascondi tutte"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Sblocco automatico"
+L["Enable Auto Unlock"] = "Attiva sblocco automatico"
 L["AUTO UNLOCK"] = "SBLOCCO AUTOMATICO"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Mette automaticamente in pausa la vista con mouse quando si aprono finestre e la riprende quando si chiudono."

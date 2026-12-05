@@ -436,6 +436,7 @@ L["Hide All"] = true
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = true
+L["Enable Auto Unlock"] = true
 L["AUTO UNLOCK"] = true
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] = true
 L["Release the cursor when UI panels open."] = true

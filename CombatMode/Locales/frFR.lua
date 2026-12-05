@@ -515,6 +515,7 @@ L["Hide All"] = "Tout masquer"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "Déverrouillage auto"
+L["Enable Auto Unlock"] = "Activer le déverrouillage auto"
 L["AUTO UNLOCK"] = "DÉVERROUILLAGE AUTO"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "Met automatiquement la vue à la souris en pause à l'ouverture de fenêtres et la reprend à leur fermeture."

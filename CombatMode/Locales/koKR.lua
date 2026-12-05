@@ -518,6 +518,7 @@ L["Hide All"] = "모두 숨기기"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "자동 해제"
+L["Enable Auto Unlock"] = "자동 해제 사용"
 L["AUTO UNLOCK"] = "자동 해제"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "창이 열리면 마우스 룩을 자동으로 일시 중지하고, 닫히면 다시 시작합니다."

@@ -37,7 +37,7 @@ UI.Options.AddTab({
       L["Automatically pauses Mouse Look when windows open and resumes it when they close."]
     )
     ctx:Toggle({
-      label = L["Auto Unlock"],
+      label = L["Enable Auto Unlock"],
       desc = L["Release the cursor when UI panels open."],
       get = function()
         return CM.DB.global.frameWatching

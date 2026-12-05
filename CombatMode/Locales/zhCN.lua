@@ -499,6 +499,7 @@ L["Hide All"] = "全部隐藏"
 
 -- TabAutoCursorUnlock.lua: Auto Unlock tab
 L["Auto Unlock"] = "自动解锁"
+L["Enable Auto Unlock"] = "启用自动解锁"
 L["AUTO UNLOCK"] = "自动解锁"
 L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
   "打开窗口时自动暂停鼠标视角，关闭后恢复。"
