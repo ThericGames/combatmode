@@ -89,8 +89,8 @@ L["Force Lock Condition"] = "강제 잠금 조건"
 L["Force Unlock Condition"] = "강제 잠금 해제 조건"
 L["SPELL RULES"] = "주문 규칙"
 L["MACRO COMPOSER"] = "매크로 작성기"
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
-  "특정 주문에 예외를 지정합니다. 조준선 대상 지정에서 제외하거나, 대상 지정 원 없이 조준선 위치에 지면 주문을 시전하거나, 파티 휠로 이로운 주문의 대상을 고를 수 있습니다."
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "조준선 대상 지정에서 제외하거나, 조준선 위치에 시전하거나, 파티 휠로 조준할 주문을 고릅니다."
 L["Camera Features"] = "카메라 기능"
 L["Crosshair Target"] = "조준점 대상"
 L["Soft Target"] = "자동 대상"
@@ -496,7 +496,8 @@ L["AUTO UNLOCK"] = "자동 해제"
 L["INTERACTION"] = "상호작용"
 L["Choose how the Interact key behaves on the unit under your crosshair."] =
   "조준점 아래 대상에 상호작용 키가 어떻게 작동할지 선택합니다."
-L["Frees your cursor automatically."] = "커서를 자동으로 풀어 줍니다."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "열린 창, 핑, 채팅, 특정 탈것처럼 필요할 때 커서를 자동으로 풀어 줍니다."
 L["Unlock Mounts"] = "해제할 탈것"
 L["While riding one of these mounts, the cursor stays unlocked."] =
   "이 탈것 중 하나를 타고 있는 동안 커서가 해제된 상태로 유지됩니다."

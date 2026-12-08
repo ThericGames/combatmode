@@ -420,7 +420,7 @@ UI.Options.AddTab({
     ctx:Gap()
     ctx:Header(L["SPELL RULES"])
     ctx:Description(
-      L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."]
+      L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."]
     )
 
     ctx:SpellMultiSelect({

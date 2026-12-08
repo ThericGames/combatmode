@@ -89,8 +89,8 @@ L["Force Lock Condition"] = "Condizione di blocco forzato"
 L["Force Unlock Condition"] = "Condizione di sblocco forzato"
 L["SPELL RULES"] = "REGOLE DEGLI INCANTESIMI"
 L["MACRO COMPOSER"] = "COMPOSITORE DI MACRO"
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
-  "Crea eccezioni per singoli incantesimi: escludine uno dal Puntamento a mirino, piazza un incantesimo a terra sul mirino senza il cerchio di selezione o indirizza un incantesimo benefico con la ruota del gruppo."
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "Scegli incantesimi da escludere dal puntamento a mirino, lanciare sul mirino o mirare con la ruota del gruppo."
 L["Camera Features"] = "Funzioni della telecamera"
 L["Crosshair Target"] = "Bersaglio del mirino"
 L["Soft Target"] = "Bersaglio flessibile"
@@ -482,7 +482,8 @@ L["AUTO UNLOCK"] = "SBLOCCO AUTOMATICO"
 L["INTERACTION"] = "INTERAZIONE"
 L["Choose how the Interact key behaves on the unit under your crosshair."] =
   "Scegli come si comporta il tasto di interazione sull'unità sotto il mirino."
-L["Frees your cursor automatically."] = "Libera automaticamente il cursore."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "Libera il cursore quando ti serve, per esempio con finestre aperte, ping, chat o certe cavalcature."
 L["Unlock Mounts"] = "Cavalcature che sbloccano"
 L["While riding one of these mounts, the cursor stays unlocked."] =
   "Finché cavalchi una di queste cavalcature, il cursore resta sbloccato."

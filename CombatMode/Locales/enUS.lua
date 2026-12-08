@@ -78,7 +78,7 @@ L["Force Lock Condition"] = true
 L["Force Unlock Condition"] = true
 L["SPELL RULES"] = true
 L["MACRO COMPOSER"] = true
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
   true
 L["Camera Features"] = true
 L["Crosshair Target"] = true
@@ -421,7 +421,8 @@ L["Auto Unlock"] = true
 L["AUTO UNLOCK"] = true
 L["INTERACTION"] = true
 L["Choose how the Interact key behaves on the unit under your crosshair."] = true
-L["Frees your cursor automatically."] = true
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  true
 L["Unlock Mounts"] = true
 L["While riding one of these mounts, the cursor stays unlocked."] = true
 L["Extra Windows"] = true

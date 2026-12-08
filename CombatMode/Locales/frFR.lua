@@ -88,8 +88,8 @@ L["Force Lock Condition"] = "Condition de verrouillage forcé"
 L["Force Unlock Condition"] = "Condition de déverrouillage forcé"
 L["SPELL RULES"] = "RÈGLES DE SORTS"
 L["MACRO COMPOSER"] = "COMPOSITEUR DE MACROS"
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
-  "Définissez des exceptions pour certains sorts : excluez-en un du Ciblage par réticule, placez un sort au sol sur le réticule sans le cercle de ciblage ou dirigez un sort bénéfique avec la roue de groupe."
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "Choisissez des sorts à exclure du ciblage par réticule, à lancer sur le réticule ou à viser avec la roue de groupe."
 L["Camera Features"] = "Fonctions de caméra"
 L["Crosshair Target"] = "Cible du réticule"
 L["Soft Target"] = "Cible souple"
@@ -480,7 +480,8 @@ L["AUTO UNLOCK"] = "DÉVERROUILLAGE AUTO"
 L["INTERACTION"] = "INTERACTION"
 L["Choose how the Interact key behaves on the unit under your crosshair."] =
   "Choisissez le comportement de la touche d'interaction sur l'unité sous votre réticule."
-L["Frees your cursor automatically."] = "Libère automatiquement votre curseur."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "Libère le curseur quand vous en avez besoin : fenêtres ouvertes, pings, discussion ou certaines montures."
 L["Unlock Mounts"] = "Montures qui déverrouillent"
 L["While riding one of these mounts, the cursor stays unlocked."] =
   "Tant que vous chevauchez l'une de ces montures, le curseur reste libéré."

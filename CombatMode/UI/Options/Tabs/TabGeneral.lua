@@ -372,7 +372,9 @@ UI.Options.AddTab({
 
     ctx:Gap()
     ctx:Header(L["AUTO UNLOCK"])
-    ctx:Description(L["Frees your cursor automatically."])
+    ctx:Description(
+      L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."]
+    )
     ctx:Dropdown({
       label = L["Unlock When"],
       keywords = "auto unlock auto cursor unlock ping chat panels",

@@ -87,8 +87,8 @@ L["Force Lock Condition"] = "强制锁定条件"
 L["Force Unlock Condition"] = "强制解锁条件"
 L["SPELL RULES"] = "法术规则"
 L["MACRO COMPOSER"] = "宏编辑器"
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
-  "为特定法术设置例外：让某个法术不使用准星瞄准，无需目标圈即可在准星处施放地面法术，或用队伍轮盘为增益法术选择目标。"
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "选择哪些法术不使用准星瞄准、在准星处施放，或用队伍轮盘瞄准。"
 L["Camera Features"] = "镜头功能"
 L["Crosshair Target"] = "准星目标"
 L["Soft Target"] = "软目标"
@@ -466,7 +466,8 @@ L["AUTO UNLOCK"] = "自动解锁"
 L["INTERACTION"] = "交互"
 L["Choose how the Interact key behaves on the unit under your crosshair."] =
   "选择交互键对准星下目标的作用方式。"
-L["Frees your cursor automatically."] = "自动释放你的光标。"
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "在需要时自动释放光标，例如打开窗口、使用信号、聊天或骑乘特定坐骑时。"
 L["Unlock Mounts"] = "解锁坐骑"
 L["While riding one of these mounts, the cursor stays unlocked."] =
   "骑乘这些坐骑时，光标保持解锁。"

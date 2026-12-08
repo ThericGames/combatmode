@@ -89,8 +89,8 @@ L["Force Lock Condition"] = "Bedingung zum Erzwingen der Sperre"
 L["Force Unlock Condition"] = "Bedingung zum Erzwingen der Freigabe"
 L["SPELL RULES"] = "ZAUBERREGELN"
 L["MACRO COMPOSER"] = "MAKRO-COMPOSER"
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
-  "Ausnahmen für bestimmte Zauber: nimm einen vom Fadenkreuz-Zielerfassung aus, platziere einen Bodenzauber ohne Zielkreis am Fadenkreuz oder richte einen hilfreichen Zauber über das Gruppenrad aus."
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "Wähle Zauber, die ohne Fadenkreuz-Zielerfassung, direkt am Fadenkreuz oder über das Gruppenrad gewirkt werden."
 L["Camera Features"] = "Kamerafunktionen"
 L["Crosshair Target"] = "Fadenkreuzziel"
 L["Soft Target"] = "Weiches Ziel"
@@ -481,7 +481,8 @@ L["AUTO UNLOCK"] = "AUTO-ENTSPERREN"
 L["INTERACTION"] = "INTERAKTION"
 L["Choose how the Interact key behaves on the unit under your crosshair."] =
   "Lege fest, wie die Interaktionstaste auf die Einheit unter deinem Fadenkreuz wirkt."
-L["Frees your cursor automatically."] = "Gibt deinen Mauszeiger automatisch frei."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "Gibt den Mauszeiger von selbst frei, wenn du ihn brauchst, etwa für offene Fenster, Pings, den Chat oder bestimmte Reittiere."
 L["Unlock Mounts"] = "Entsperrende Reittiere"
 L["While riding one of these mounts, the cursor stays unlocked."] =
   "Solange du eines dieser Reittiere nutzt, bleibt der Cursor freigegeben."

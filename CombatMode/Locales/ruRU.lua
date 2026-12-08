@@ -98,8 +98,8 @@ L["Force Unlock Condition"] =
   "Условие принудительной разблокировки"
 L["SPELL RULES"] = "ПРАВИЛА ЗАКЛИНАНИЙ"
 L["MACRO COMPOSER"] = "КОНСТРУКТОР МАКРОСОВ"
-L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
-  "Исключения для отдельных заклинаний: отключите для заклинания «Наведение по прицелу», размещайте наземное заклинание по прицелу без круга выбора цели или наводите полезное заклинание через колесо группы."
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "Выберите заклинания: без наведения по прицелу, с применением в точке прицела или через колесо группы."
 L["Camera Features"] = "Функции камеры"
 L["Crosshair Target"] = "Цель под прицелом"
 L["Soft Target"] = "Мягкая цель"
@@ -525,8 +525,8 @@ L["AUTO UNLOCK"] = "АВТОРАЗБЛОКИРОВКА"
 L["INTERACTION"] = "ВЗАИМОДЕЙСТВИЕ"
 L["Choose how the Interact key behaves on the unit under your crosshair."] =
   "Выберите, как клавиша взаимодействия работает с целью под прицелом."
-L["Frees your cursor automatically."] =
-  "Автоматически освобождает курсор."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "Сам освобождает курсор, когда он нужен: открытые окна, сигналы, чат или некоторые средства передвижения."
 L["Unlock Mounts"] = "Транспорт для разблокировки"
 L["While riding one of these mounts, the cursor stays unlocked."] =
   "Пока вы едете на одном из этих средств передвижения, курсор остаётся освобождённым."
