@@ -131,6 +131,7 @@ end
 local function AddSlot(layout, slot, label, modifier, iconAtlas, leadingIconTexture)
   layout:Toggle({
     label = label,
+    desc = L["Override this click during Mouse Look."],
     leadingIconTexture = leadingIconTexture,
     iconAtlas = iconAtlas,
     iconFitText = true,

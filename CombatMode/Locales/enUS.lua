@@ -256,6 +256,7 @@ L["Pet Attack"] = true
 L["Toggle Focus Enemy"] = true
 L["Run MACRO"] = true
 L["— none —"] = true
+L["Override this click during Mouse Look."] = true
 L["Action"] = true
 L["Macro"] = true
 L["Select a macro"] = true

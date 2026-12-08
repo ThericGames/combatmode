@@ -318,6 +318,8 @@ L["Pet Attack"] = "Атака питомца"
 L["Toggle Focus Enemy"] = "Переключить фокус (враг)"
 L["Run MACRO"] = "Запустить MACRO"
 L["— none —"] = "— нет —"
+L["Override this click during Mouse Look."] =
+  "Заменяет этот щелчок во время обзора мышью."
 L["Action"] = "Действие"
 L["Macro"] = "Макрос"
 L["Select a macro"] = "Выберите макрос"
