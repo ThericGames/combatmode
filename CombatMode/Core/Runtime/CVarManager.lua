@@ -30,7 +30,7 @@
 --  Related: Constants/CVars.lua, Constants/DatabaseDefaults.lua,
 --  Core/FreeLook/FreeLookController.lua, Core/Crosshair/Crosshair.lua,
 --  Core/Crosshair/AssistedHighlight/Assist.lua, UI/Editors/ReticleCVarEditorData.lua,
---  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabGeneral.lua
+--  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabCamera.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L
@@ -590,7 +590,8 @@ function CM.SyncInteractionHUDIconCVars()
 end
 
 --- One-shot migration from Action Camera situation profiles / legacy flat keys
---- into flat Mouse Look camera prefs (char.shoulderOffset, global.dynamicPitch).
+--- into flat Mouse Look camera prefs (char.shoulderOffset; a turned-off Dynamic Pitch becomes
+--- dynamicPitchStrength 0).
 function CM.MigrateMouseLookCameraDB()
   local g = CM.DB and CM.DB.global
   local c = CM.DB and CM.DB.char
@@ -609,13 +610,12 @@ function CM.MigrateMouseLookCameraDB()
     c.shoulderOffset = shoulder
   end
 
-  if g.dynamicPitch == nil then
-    if g.actionCameraDynamicPitch ~= nil then
-      g.dynamicPitch = g.actionCameraDynamicPitch ~= false
-    else
-      g.dynamicPitch = true
-    end
+  -- Dynamic Pitch toggle removed (pitch is always on: other camera features need it). Someone
+  -- who had it off keeps a level camera through Pitch Strength 0.
+  if g.dynamicPitch == false or (g.dynamicPitch == nil and g.actionCameraDynamicPitch == false) then
+    g.dynamicPitchStrength = 0
   end
+  g.dynamicPitch = nil
 
   -- Stop reading obsolete Action Camera keys (leave them nil so they do not linger).
   g.actionCamera = nil
@@ -671,7 +671,7 @@ end
 --- Motion Sickness Protection: do not drive ActionCam feature CVars / leave MS alone.
 local function RespectMotionSickness()
   -- Delegated: SteadyCam's own Motion Sickness Protection decides (it also gates
-  -- Focus Locked Target here).
+  -- Pull camera to target (While Locked) here).
   if CM.SteadyCam then
     local api = _G.SteadyCamAPI
     return api ~= nil and api.RespectsMotionSickness ~= nil and api.RespectsMotionSickness() == true
@@ -967,8 +967,8 @@ local function NeedActionCamMotionSicknessOff()
     return false
   end
   local g = CM.DB and CM.DB.global
-  if g and g.dynamicPitch ~= false then
-    return true
+  if g then
+    return true -- pitch is always on, so ActionCam stays owned by the addon
   end
   if g and g.autofocusLockedTarget == true and UnitExists and UnitExists("focus") == true then
     return true
@@ -1039,10 +1039,7 @@ function CM.SetDynamicPitch()
   if CM.CameraOwner then
     return
   end
-  local wantPitch = CM.DB
-    and CM.DB.global
-    and CM.DB.global.dynamicPitch ~= false
-    and not RespectMotionSickness()
+  local wantPitch = CM.DB and CM.DB.global and not RespectMotionSickness()
   if wantPitch then
     ApplyDynamicPitchPads()
   end
@@ -1415,7 +1412,7 @@ end
 --- Friendly minion nameplates (SUPPORT_PET_PLATE) as a standing game setting (the maintainer's
 --- design: set it when the option changes and on load, never on the mode swap, so nothing has
 --- to wait for combat to end). Hidden ("0") while Support Mode is in use on this character
---- (CM.IsSupportModeEnabled), the Nameplate Behavior dropdown is not "keep" and Cycle NPCs and
+--- (CM.IsSupportModeEnabled), the Nameplates dropdown is not "keep" and Cycle NPCs and
 --- Pets (char.supportModeCycleNPCs) is off: the Cycle Lock keys skip those units, and a
 --- nameplate on them was reported as confusing. That holds outside the mode too.
 ---  • Hidden once: the value found is remembered in supportModeSavedPetNameplates (also "0",

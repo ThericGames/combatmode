@@ -77,10 +77,21 @@ L["swap shoulder keybinding"] = "切換肩部視角按鍵綁定"
 
 -- TabGeneral.lua: Mouse Look tab
 L["MOUSE LOOK"] = "滑鼠視角"
-L["CAMERA FEATURES"] = "鏡頭功能"
-L["ADDITIONAL FEATURES"] = "附加功能"
-L["Crosshair - More accurate"] = "準星 - 更精確"
-L["Soft Target - More forgiving"] = "軟目標 - 更寬容"
+L["CONTROLS"] = "操作"
+L["ACTION CAMERA"] = "動作鏡頭"
+L["VIGNETTE"] = "暗角"
+L["MOUSE LOOK CONDITIONS"] = "滑鼠視角條件"
+L["Keep Mouse Look on or off for as long as a custom Lua condition is true."] =
+  "當自訂 Lua 條件為真時，保持滑鼠視角開啟或關閉。"
+L["Force Lock Condition"] = "強制鎖定條件"
+L["Force Unlock Condition"] = "強制解鎖條件"
+L["SPELL RULES"] = "法術規則"
+L["MACRO COMPOSER"] = "巨集編輯器"
+L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."] =
+  "為特定法術設定例外：讓某個法術不使用準星瞄準，無需目標圈即可在準星處施放地面法術，或用隊伍輪盤為增益法術選擇目標。"
+L["Camera Features"] = "鏡頭功能"
+L["Crosshair Target"] = "準星目標"
+L["Soft Target"] = "軟目標"
 L["Mouse Look is on"] = "滑鼠視角已開啟"
 L["In combat"] = "戰鬥中"
 L["Talking to an NPC"] = "與NPC對話中"
@@ -92,78 +103,47 @@ L["Disabled while Motion Sickness Protection is on"] = "動態暈眩保護開啟
 L["Lock the cursor to the position of the Crosshair and steer by moving the mouse without holding right-click."] =
   "將游標鎖定在準星位置，移動滑鼠即可轉向，無需按住右鍵。"
 L["Mouse Look Keybind"] = "滑鼠視角按鍵"
-L["Tap to toggle Mouse Look. Hold to unlock the cursor temporarily."] =
-  "點按切換滑鼠視角，按住可暫時解鎖游標。"
+L["Tap to toggle Mouse Look, hold to free the cursor."] =
+  "點按切換滑鼠視角，按住釋放游標。"
 L["Interact Keybind"] = "互動按鍵"
-L["Tap to interact with the unit chosen below. Hold on a player to open their context menu."] =
-  "點按可與下方所選單位互動。對準玩家長按可開啟其右鍵選單。"
+L["Tap to interact."] = "點按即可互動。"
 L["Players"] = "玩家"
 L["Aim at a player for a second and the Assist HUD shows a prompt. Hold the key then to open their context menu."] =
   "瞄準玩家一秒後，輔助HUD會顯示提示，此時長按該鍵即可開啟其右鍵選單。"
 L["NPCs and objects"] = "NPC和物件"
-L["Interacts as normal with the unit chosen in Interact Unit."] =
-  "與「互動單位」中選擇的單位正常互動。"
-L["Interact Unit"] = "互動單位"
-L["Which unit will be interacted with when the key is pressed."] =
-  "按下按鍵時與哪個單位進行互動。"
+L["Interacts as normal with what you chose in Interact With."] =
+  "照常與「互動對象」中選擇的目標互動。"
+L["Interact With"] = "互動對象"
+L["What the Interact Key acts on."] = "互動鍵作用於什麼。"
+L["Only what is right under your crosshair. More accurate, but you have to aim at it."] =
+  "僅限準星正下方的對象。更精確，但需要瞄準。"
+L["Your target, or what the game picks in front of you if you have none. More forgiving, no precise aim needed."] =
+  "你的目前目標；沒有目標時由遊戲在你面前選取。更寬鬆，無需精確瞄準。"
 L["Flip Camera Keybind"] = "翻轉鏡頭按鍵"
-L["Tap to flip the camera 180° around your character. Hold to flip it only while the key is held."] =
-  "點按可將鏡頭繞角色翻轉180°；按住則僅在按住期間保持翻轉。"
-L["Recover a stuck cursor after switching windows on macOS. Re-grabs and releases Mouse Look to clear a capture the game left stuck while running in the background."] =
-  "修復在macOS上切換視窗後游標卡住的問題。重新擷取並釋放滑鼠視角，以清除遊戲在背景執行時遺留的卡住的擷取。"
-L["Curated camera adjustments for a more action-focused experience."] =
-  "為更注重動作的體驗精選的鏡頭調整。"
+L["Tap to flip the camera, or hold to peek behind you."] =
+  "點按翻轉鏡頭，按住則可回頭查看。"
+L["Fixes a stuck cursor on macOS."] = "修復 macOS 上卡住的游標。"
 L["Motion Sickness Protection"] = "動態暈眩保護"
-L["Prevents Action Combat Mode from overriding Blizzard's Motion Sickness settings."] =
-  "防止 Action Combat Mode 覆蓋暴雪的動態暈眩設定。"
+L["Leaves Blizzard's Motion Sickness settings untouched."] = "不更動暴雪的動暈症設定。"
 L["Turn Speed"] = "轉向速度"
-L["Controls how quickly the camera turns while using Mouse Look."] =
-  "控制使用滑鼠視角時鏡頭的轉動速度。"
-L["Stops the camera from zooming in closer than this distance. 0 turns it off."] =
-  "限制鏡頭拉近的最小距離。設為0則關閉。"
-L["Dynamic Pitch"] = "動態俯仰"
-L["Dynamically tilt the camera up and down as you move it."] =
-  "移動鏡頭時動態地上下傾斜鏡頭。"
+L["How fast the camera turns in Mouse Look."] = "滑鼠視角下鏡頭的轉動速度。"
+L["Closest the camera can zoom in. 0 turns it off."] =
+  "鏡頭最近可拉近的距離。0 為關閉。"
 L["Pitch Strength"] = "俯仰強度"
-L["How far Dynamic Pitch tilts the camera. Lower values keep your character higher on screen. Flying tilts further and scales with this."] =
-  "動態俯仰使鏡頭傾斜的幅度。數值越低，角色在螢幕上的位置越高。飛行時傾斜幅度更大，並隨此值縮放。"
 L["Shoulder Offset"] = "越肩偏移"
-L["Camera's horizontal position relative to the character."] =
-  "鏡頭相對於角色的水平位置。"
-L["Disable Offset With Mouselook"] = "滑鼠視角時停用偏移"
-L["Shoulder Offset eases to 0 when disabling Mouse Look."] =
-  "關閉滑鼠視角時，越肩偏移會平滑過渡到0。"
-L["When off, Shoulder Offset stays constant at all times."] =
-  "關閉時，越肩偏移始終保持不變。"
+L["Moves the camera left or right of your character."] = "將鏡頭移到角色左側或右側。"
 L["Swap Shoulder Keybind"] = "切換肩膀按鍵"
-L["Press to mirror Shoulder Offset to the other side of your character."] =
-  "按下可將越肩偏移鏡像到角色的另一側。"
-L["Extra functionalities tied to Mouse Look behaviour."] =
-  "與滑鼠視角行為相關的額外功能。"
-L["Cursor Pulse"] = "游標脈衝"
-L["Flash the cursor when Mouse Look is turned off."] = "關閉滑鼠視角時讓游標閃爍。"
-L["Hide Tooltips"] = "隱藏提示"
-L["Hide tooltips while Mouse Look is on, unless the key below is held."] =
-  "滑鼠視角開啟時隱藏提示，除非按住下方的按鍵。"
-L["Show Tooltips With"] = "顯示提示按鍵"
-L["Hold this key to show tooltips while Mouse Look is on."] =
-  "滑鼠視角開啟時，按住此鍵可顯示提示。"
-L["Auto Sheath"] = "自動收起武器"
-L["Close Windows With Mouse Look"] = "隨滑鼠視角關閉視窗"
-L["Automatically close all open windows when toggling Mouse Look on."] =
-  "開啟滑鼠視角時自動關閉所有已開啟的視窗"
+L["Mirrors Shoulder Offset to the other side."] = "將越肩偏移鏡像到另一側。"
 L["Remember Last State"] = "記住上次狀態"
 L["On"] = "開啟"
 L["Initial Mouse Look State"] = "滑鼠視角初始狀態"
-L["The initial state Mouse Look starts in after a loading screen."] =
-  "載入畫面結束後滑鼠視角的初始狀態。"
-L["Sheath weapons automatically with Mouse Look."] = "隨滑鼠視角自動收起武器。"
+L["Mouse Look's state after a loading screen."] = "載入畫面後滑鼠視角的初始狀態。"
 L["Vignette Shows When"] = "暗角顯示條件"
-L["Darkens the edges of the screen while the checked situations are true."] =
-  "當勾選的情形成立時，使螢幕邊緣變暗。"
+L["Darkens the screen edges in these situations."] = "在這些情況下使畫面邊緣變暗。"
 L["Vignette Match"] = "暗角符合方式"
-L["Any: one checked situation is enough. All: every checked situation must be true at once."] =
-  "任一：勾選的情形滿足其一即可。全部：所有勾選的情形必須同時成立。"
+L["One situation is enough."] = "滿足一種情況即可。"
+L["Every checked situation at once."] = "所有勾選的情況同時滿足。"
+L["How the checked situations combine."] = "勾選的情況如何組合。"
 
 -- TabReticleTargeting.lua: Reticle Targeting tab
 L["Any Hard Target"] = "任何硬目標"
@@ -182,25 +162,25 @@ L["Drag to a button on your action bars to use."] = "拖曳到快捷列按鈕上
 L["Right-click to edit"] = "右鍵編輯"
 L["+%d more in /macro"] = "/macro 中還有 %d 個"
 L["Reticle Targeting Macros"] = "準星瞄準巨集"
-L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
-  "作為巨集的動作按鈕不會自動繼承準星瞄準邏輯。若要讓它們遵循這些規則，請使用巨集編寫器建立，然後拖曳到快捷列上。"
+L["Your own macros don't get Reticle Targeting. Create them here, then drag them to your bars."] =
+  "你自己編寫的巨集不帶準星瞄準。請在此處建立，然後拖曳到快捷列上。"
 L["Reticle Targeting"] = "準星瞄準"
 L["Reticle Targeting Behavior"] = "準星瞄準行為"
 L["RETICLE TARGETING"] = "準星瞄準"
+L["TARGETING EDITORS"] = "瞄準編輯器"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "啟用基於瞄準的單位選取，並可精確放置地面法術與範圍技能。"
-L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
-  "將準星對準單位來選取目標，取代Tab選取。"
+L["Aim at units to target them, instead of Tab."] = "瞄準單位即可選取目標，無需 Tab。"
 L["Standard"] = "標準"
 L["Strict Crosshair"] = "嚴格準星"
-L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
-  "使用遊戲預設的 Tab 切換目標方式。切換到「關閉」或從「關閉」切換時會重新載入介面。"
+L["Tab-targeting as the game normally does it."] = "使用遊戲預設的 Tab 切換目標方式。"
+L["Switching to or from Off reloads the UI."] =
+  "切換到「關閉」或從「關閉」切換時會重新載入介面。"
 L["Click Casting Only"] = "僅點擊施法"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "僅對點擊施法綁定套用準星瞄準邏輯。"
 L["Start Auto Attack With Abilities"] = "使用技能時開始自動攻擊"
-L["Your harmful abilities also start auto attack on your hostile target."] =
-  "你的傷害性技能還會對敵對目標開始自動攻擊。"
+L["Harmful abilities also start auto attack."] = "傷害性技能同時啟動自動攻擊。"
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
   "透過準星選取目標的按鍵使用傷害性技能時，即使該技能暫時無法使用，也會開始自動攻擊。"
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
@@ -213,8 +193,8 @@ L["Macros you write yourself don't get this targeting. Create them with the Macr
   "你自行撰寫的巨集不會獲得此目標選取方式。請使用巨集編輯器建立，它會自動為你加入。"
 L["Your custom targeting preline is in use"] = "正在使用你的自訂瞄準前置行"
 L["Excluded Spells"] = "排除的法術"
-L["Spells to skip the reticle targeting logic."] = "跳過準星瞄準邏輯的法術。"
-L["Cast at Crosshair"] = "在準星處施放"
+L["Spells that ignore Reticle Targeting."] = "忽略準星瞄準的法術。"
+L["Cast At Crosshair"] = "在準星處施放"
 L["Ground spells to cast at the crosshair location."] = "在準星位置施放的地面法術。"
 L["TARGET LOCK"] = "目標鎖定"
 L["Lock onto a target to prevent accidental switching, and cycle between units to prioritize specific ones."] =
@@ -225,11 +205,11 @@ L["Target Lock Keybind"] = "目標鎖定按鍵"
 L["Lock the reticle to a target, preventing it from swapping."] =
   "將準星鎖定在目標上，防止其切換。"
 L["Cycle Lock - Next"] = "循環鎖定 - 下一個"
-L["Move Target Lock to the next valid nearby target."] =
-  "將目標鎖定移至附近下一個有效目標。"
+L["Moves Target Lock to the next nearby target."] =
+  "將目標鎖定切換到下一個附近目標。"
 L["Cycle Lock - Previous"] = "循環鎖定 - 上一個"
-L["Move Target Lock to the previous valid nearby target."] =
-  "將目標鎖定移至附近上一個有效目標。"
+L["Moves Target Lock to the previous nearby target."] =
+  "將目標鎖定切換到上一個附近目標。"
 L["Target Lock Behavior"] = "目標鎖定行為"
 L["What the Target Lock key does when you press it."] = "按下目標鎖定鍵時的行為。"
 L["Locks your target, or the unit under the crosshair. Tap again to unlock."] =
@@ -237,12 +217,6 @@ L["Locks your target, or the unit under the crosshair. Tap again to unlock."] =
 L["Locks the unit under the crosshair, replacing any current lock. Tap with nothing under the crosshair to unlock. Aiming at the unit you already locked keeps the lock."] =
   "鎖定準星下的單位，並取代目前的鎖定。準星下沒有目標時點按可解除鎖定。瞄準已鎖定的單位則維持鎖定。"
 L["Auto Target Lock"] = "自動目標鎖定"
-L["Target Lock engages automatically when attacking units. In Support Mode it only locks the ally you heal."] =
-  "攻擊單位時自動啟用目標鎖定。在輔助模式下，只會鎖定你治療的友方。"
-L["Target Lock Marker"] = "目標鎖定標記"
-L["Show a crosshair marker on the nameplate of the locked target."] =
-  "在被鎖定目標的名條上顯示準星標記。"
-L["Focus Locked Target"] = "聚焦鎖定目標"
 L["Pulls the camera toward your locked target, keeping it in focus. Works on hostile targets only."] =
   "將鏡頭拉向被鎖定的目標，使其保持在焦點中。僅對敵對目標有效。"
 L["TARGETING INDICATORS"] = "目標指示"
@@ -252,13 +226,11 @@ L["Target Outline"] = "目標輪廓"
 L["Show an outline effect on your target."] = "在你的目標上顯示輪廓效果。"
 L["Only available on Retail"] = "僅在正式服可用"
 L["Selection Circle"] = "選取圈"
-L["Which target gets Blizzard's selection circle underneath their feet."] =
-  "決定哪個目標腳下顯示暴雪的選取圈。"
+L["Which target gets Blizzard's selection circle."] = "哪個目標顯示暴雪的選取光圈。"
 L["The circle under whatever you have targeted, enemy or friendly."] =
   "顯示在你選取的任何目標（無論敵友）腳下的圈。"
 L["The circle only under your Target Lock."] = "僅顯示在你的鎖定目標腳下。"
-L["Let Blizzard control the behaviour of ObjectSelectionCircle and UnitNameFocused."] =
-  "由暴雪控制 ObjectSelectionCircle 與 UnitNameFocused 的行為。"
+L["Leaves it to the game."] = "交給遊戲決定。"
 L["Blizzard picks the soft target from an arc in front of your character model. It does not take the crosshair position or the Shoulder Offset into account."] =
   "暴雪會從角色模型前方的扇形區域中選取軟目標，不會考慮準星位置或越肩偏移。"
 L["No selection circle."] = "不顯示選取圈。"
@@ -266,24 +238,14 @@ L["No selection circle."] = "不顯示選取圈。"
 -- TabCrosshair.lua: Crosshair tab
 L["Crosshair"] = "準星"
 L["CROSSHAIR"] = "準星"
+L["SITUATIONAL CROSSHAIR"] = "情境準星"
 L["A dynamic crosshair that reacts to targets and combat states, enhancing precision and guiding Reticle Targeting."] =
   "會對目標和戰鬥狀態做出反應的動態準星，可提升精準度並引導準星瞄準。"
 L["Enable Crosshair"] = "啟用準星"
-L["While in Mouse Look, display a dynamic & reactive crosshair on your screen."] =
-  "處於滑鼠視角時，在螢幕上顯示動態且有回饋的準星。"
+L["Shows a reactive crosshair while in Mouse Look."] = "在滑鼠視角下顯示動態準星。"
 L["Cast Feedback"] = "施法回饋"
 L["Crosshair provides visual feedback while casting."] = "施法時準星會提供視覺回饋。"
-L["Appearance"] = "外觀"
-L["Textures utilized by the crosshair for each state. Click one to pick its texture, or start from a preset."] =
-  "準星在各狀態下使用的紋理。點擊其一可選擇紋理，也可從預設開始。"
 L["Inactive"] = "未啟用"
-L["Active"] = "已啟用"
-L["Mounted"] = "騎乘中"
-L["Disabled"] = "已停用"
-L["Reaction Colors"] = "反應顏色"
-L["Edit"] = "編輯"
-L["Customize the colors used by the crosshair when targeting different types of units."] =
-  "自訂準星瞄準不同類型單位時使用的顏色。"
 L["Scale"] = "縮放"
 L["Scales the size of the crosshair."] = "縮放準星的大小。"
 L["Vertical Position"] = "垂直位置"
@@ -293,27 +255,17 @@ L["ASSIST HUD"] = "輔助HUD"
 L["A HUD that guides spell rotation when targeting enemies and displays interaction prompts."] =
   "瞄準敵人時引導技能循環，並顯示互動提示的HUD。"
 L["Next-cast Suggestion"] = "下一個施法建議"
-L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."] =
-  "瞄準目標時顯示輔助醒目提示的下一個施法建議。"
+L["Shows the Assisted Highlight's next spell on your target."] =
+  "瞄準目標時顯示輔助醒目提示的下一個法術。"
 L["Always"] = "始終"
 L["Only In Combat"] = "僅戰鬥中"
+L["Hold"] = "按住"
 L["Interactable Name"] = "可互動目標名稱"
-L["Interactable Indicator"] = "可互動指示"
-L["Show an indicator while aiming at an interactable unit or object."] =
-  "瞄準可互動的單位或物件時顯示指示。"
-L["Player Interaction Prompt"] = "玩家互動提示"
-L["Disable Player Interaction"] = "停用玩家互動"
-L["Disables interaction with players from the Interact Key."] =
-  "瞄準玩家時按住互動鍵可開啟其右鍵選單。關閉後互動鍵將完全維持原生行為，例如用於多人坐騎。"
-L["Show an indicator while aiming at a player for one second. Holding the Interact Key opens their context menu."] =
-  "瞄準玩家一秒後顯示指示。長按互動鍵即可開啟其右鍵選單。"
 L["Position"] = "位置"
 L["Which side of the crosshair the HUD appears on."] = "HUD顯示在準星的哪一側。"
 L["Left"] = "左"
 L["Right"] = "右"
 L["Scales the size of the HUD."] = "縮放HUD的大小。"
-L["Distance"] = "距離"
-L["Distance between the HUD and the crosshair."] = "HUD與準星之間的距離。"
 
 -- TabClickCasting.lua: Click Casting tab
 L["Action Combat Mode"] = "Action Combat Mode"
@@ -331,7 +283,6 @@ L["Pet Attack"] = "寵物攻擊"
 L["Toggle Focus Enemy"] = "切換專注目標（敵人）"
 L["Run MACRO"] = "執行 MACRO"
 L["— none —"] = "— 無 —"
-L["Override this click during Mouse Look."] = "在滑鼠視角期間覆蓋此次點擊。"
 L["Action"] = "動作"
 L["Macro"] = "巨集"
 L["Select a macro"] = "選擇巨集"
@@ -403,22 +354,58 @@ L["You need at least one wheel."] = "至少需要一個輪盤。"
 L["Remove this wheel and all of its slices?"] = "要移除此輪盤及其所有扇區嗎？"
 L["Add Wheel"] = "新增輪盤"
 L["Pick a preset wheel or a blank one."] = "選擇預設輪盤或空白輪盤。"
-L["Each slice holds up to %d actions: click its + to add one, then scroll over the slice to see them.\nClick a slice to replace an action, or drop a spell, item, toy, mount or macro on it.\nDrag a slice to reorder it. Right-click to remove."] =
-  "每個扇區最多可放 %d 個動作：點擊扇區上的 + 新增，然後在扇區上滾動滑鼠滾輪查看。\n點擊扇區可替換動作，也可以將法術、物品、玩具、坐騎或巨集拖到扇區上。\n拖曳扇區可調整順序。右鍵點擊移除。"
+L["Add an action"] = "新增動作"
+L["Click a slice's + (up to %d per slice)."] =
+  "點擊扇區上的 +（每個扇區最多 %d 個）。"
+L["See actions"] = "查看動作"
+L["Scroll over the slice."] = "在扇區上滾動滑鼠滾輪。"
+L["Replace"] = "替換"
+L["Click the slice, or drop a spell, item, toy, mount or macro on it."] =
+  "點擊扇區，或將法術、物品、玩具、坐騎或巨集拖到扇區上。"
+L["Reorder"] = "調整順序"
+L["Drag a slice around the wheel."] = "沿輪盤拖曳扇區。"
+L["Remove"] = "移除"
+L["Right-click."] = "右鍵點擊。"
 L["RADIAL MENU"] = "輪盤選單"
 L["Create quick access wheels for spells, items, macros, emotes, and interface shortcuts."] =
   "為法術、物品、巨集、表情和介面捷徑建立快速存取輪盤。"
 L["Radial Menu Keybind"] = "輪盤選單按鍵"
-L["Hold to open the radial menu, aim at a slice, then release to activate it. Scroll to cycle the actions of an aimed slice, or to switch between wheels."] =
-  "按住以開啟輪盤選單，瞄準一個扇區後放開即可觸發。捲動滑鼠滾輪可切換所瞄準扇區的動作，或切換輪盤。"
+L["Hold to open, aim, then release."] = "按住開啟，瞄準後放開。"
 L["Radial Menu Style"] = "輪盤選單樣式"
 L["Choose the appearance of the Radial Menu wheels."] = "選擇輪盤選單的外觀。"
 L["Radial Menu Scale"] = "輪盤選單縮放"
 L["Scales the size of the Radial Menu and Party Wheel."] =
   "縮放輪盤選單和隊伍輪盤的大小。"
 L["Party Wheel Spells"] = "隊伍輪盤法術"
-L["Helpful spells that open a party targeting wheel while their key is held. Flick toward a party member and release to cast on them, or return to the center to cast on yourself. Tap to cast on your friendly target, or yourself if none is selected."] =
-  "按住按鍵時會開啟隊伍選取輪盤的增益法術。向隊友方向滑動並放開即可對其施法，回到中心則對自己施法。輕按則對友方目標施法，未選擇目標時對自己施法。"
+L["Helpful spells that open a party targeting wheel while their key is held."] =
+  "按住按鍵時會開啟隊伍選取輪盤的增益法術。"
+L["If you unlock manually, it stays unlocked until the condition turns false and then true again."] =
+  "手動解鎖後會保持解鎖，直到條件變為假再變為真。"
+L["If you lock manually, it stays locked until the condition turns false and then true again."] =
+  "手動鎖定後會保持鎖定，直到條件變為假再變為真。"
+L["Applies when the spell hits the enemy under your crosshair. On by default for healer specs."] =
+  "當法術命中準星下的敵人時生效。治療專精預設開啟。"
+L["Dynamic Pitch tilts the camera as you move it. Lower values tilt less and keep your character higher on screen."] =
+  "動態俯仰會在你移動鏡頭時讓它傾斜。數值越低，傾斜越小，角色在畫面上的位置越高。"
+L["Switching windows can leave the game holding your cursor. This key grabs and releases Mouse Look to free it."] =
+  "切換視窗後，遊戲可能仍佔用你的游標。此按鍵會開啟再關閉滑鼠視角來釋放游標。"
+L["Scroll while aiming at a slice to cycle its actions. Scroll anywhere else to switch wheels."] =
+  "瞄準某個扇區時滾動滾輪，可切換它的動作。在其他位置滾動則切換輪盤。"
+L["No target is picked before these spells cast, so they go where the game would normally send them, usually your current target."] =
+  "施放這些法術前不會選取目標，它們會依遊戲預設方式施放，通常是對你的當前目標。"
+L["One press drops the spell at your crosshair, with no targeting circle to click. Only add ground-targeted spells."] =
+  "按一下即可在準星處施放法術，無需再點擊指示圈。只加入指向地面的法術。"
+L["Put your support spells on this page. Leaving Support Mode returns you to Page 1."] =
+  "把你的輔助法術放在這一頁。退出輔助模式後會回到第 1 頁。"
+L["Your normal nameplate settings come back when you leave Support Mode."] =
+  "退出輔助模式後，會恢復你原本的名條設定。"
+L["Flick and release"] = "滑動並放開"
+L["Casts on that party member."] = "對該隊友施法。"
+L["Return to center"] = "回到中心"
+L["Casts on yourself."] = "對自己施法。"
+L["Tap"] = "輕按"
+L["Casts on your friendly target, or yourself if none is selected."] =
+  "對友方目標施法，未選擇目標時對自己施法。"
 L["Edit the slices of each wheel, rename wheels and add or remove wheels."] =
   "編輯每個輪盤的扇區、重新命名輪盤，以及新增或移除輪盤。"
 
@@ -433,27 +420,12 @@ L["Ally Cycle - Next"] = "友方循環 - 下一個"
 L["Target the next group member."] = "選定下一位隊伍成員。"
 L["Ally Cycle - Previous"] = "友方循環 - 上一個"
 L["Target the previous group member."] = "選定上一位隊伍成員。"
-L["Skip Self"] = "跳過自己"
-L["Also Cycle Through"] = "同時循環選取"
-L["Adds pets after the group members: your own pet, and the pets of everyone else in your party or raid."] =
-  "在隊伍成員之後加入寵物：你自己的寵物，以及隊伍或團隊中其他所有人的寵物。"
 L["Your Pet"] = "你的寵物"
-L["Party Pets"] = "隊伍寵物"
-L["Skip yourself when cycling through group members."] =
-  "在循環切換隊伍成員時跳過自己。"
 L["Keep Ally After Harm"] = "攻擊後保留友方"
-L["After a harmful spell targets the reticle enemy, restore the previous ally. On by default for Healer specs until changed."] =
-  "有害法術作用於準星下的敵人後，恢復之前的友方目標。治療專精預設開啟，直到被變更。"
+L["Re-targets your ally after a harmful spell."] = "施放傷害法術後重新選取友方。"
 L["Disabled while Auto Target Lock is on"] = "自動目標鎖定開啟時已停用"
-L["ALLY HUD"] = "友方 HUD"
-L["A HUD displaying the group member Ally Cycle has selected."] =
-  "顯示友方循環所選隊伍成員的 HUD。"
-L["Ally HUD"] = "友方 HUD"
-L["Show a unit frame for the currently selected group member."] =
-  "為目前選定的隊伍成員顯示單位框架。"
-L["Where the Ally HUD sits relative to the crosshair."] = "友方 HUD 相對於準星的位置。"
+L["Show Ally HUD"] = "顯示友方 HUD"
 L["Scales the size of the Ally HUD."] = "縮放友方 HUD 的大小。"
-L["Distance between the Ally HUD and the crosshair."] = "友方 HUD 與準星之間的距離。"
 
 -- Support Mode: keybind label, notices and options tab (SupportMode.lua, TabSupportMode.lua)
 L["Support Mode"] = "輔助模式"
@@ -465,94 +437,62 @@ L["A support-focused mode that, when active, switches your main action bar to th
   "一種以支援為核心的模式：啟用後會將主動作列切換到所選的輔助快捷列頁。透過點擊施法，該頁上的增益法術可以以準星下的友方單位為目標。"
 L["Support Mode Keybind"] = "輔助模式按鍵"
 L["Self-Cast Keybind"] = "自我施法按鍵"
-L["Hold to cast your click-cast helpful spells on yourself. Your target and Target Lock don't change."] =
-  "按住此鍵，可將點擊施法按鍵上的有益法術施放給自己。你的目標和目標鎖定不會改變。"
+L["Hold to cast helpful click-casts on yourself."] =
+  "按住可將點擊施法的增益法術施放給自己。"
+L["Your target and Target Lock don't change."] = "你的目標和目標鎖定不會改變。"
 L["Prioritize Crosshair Target"] = "優先準星目標"
-L["Auto Lock Allies"] = "自動鎖定友方"
-L["Let Auto Target Lock lock the allies you heal. Manual Target Lock works either way."] =
-  "讓自動目標鎖定也鎖定你治療的友方。無論是否開啟，手動目標鎖定都可使用。"
-L["Cycle NPCs and Pets"] = "輪替 NPC 和寵物"
-L["Cycle Lock also includes nearby NPCs and pets. While off, friendly pet nameplates are hidden."] =
-  "循環鎖定也會包含附近的 NPC 和寵物。關閉時，友方寵物的名條會被隱藏。"
-L["Cycle in Group Order"] = "依隊伍順序輪替"
-L["Cycle Lock follows your party or raid order instead of the nearest ally. The first press locks the first member (Next) or the last (Previous)."] =
-  "循環鎖定依小隊或團隊順序切換，而不是最近的盟友。第一次按下時，下一個會鎖定第一名成員，上一個會鎖定最後一名成員。"
-L["Prioritizes the ally under your crosshair over other friendly targets (e.g. Ally Cycle). Disable to prioritize your selected target instead."] =
-  "即使已選取其他友方目標（例如透過友方循環選取），準星下的盟友也會優先獲得法術。關閉後將優先施放給已選取的目標。"
+L["Favors the ally under your crosshair."] = "優先選擇準星下的友方。"
+L["The ally under your crosshair comes before your friendly target, such as an Ally Cycle pick."] =
+  "準星下的友方優先於你的友方目標（例如用友方循環選中的目標）。"
+L["Your selected target comes first."] = "優先已選取的目標。"
 L["Tap to toggle Support Mode on or off."] = "點按以開啟或關閉輔助模式。"
 L["Support Bar Page"] = "輔助快捷列頁"
-L["The main action bar page shown while Support Mode is on. Place support abilities here. Exiting Support Mode returns to Page 1."] =
-  "支援模式開啟期間顯示的主動作列頁面。請將支援技能放在這裡。退出支援模式後會返回第 1 頁。"
+L["The action bar shown in Support Mode."] = "輔助模式中顯示的快捷列。"
 L["Don't Swap"] = "不切換"
 L["Page %d"] = "第 %d 頁"
 L["Requires Reticle Targeting"] = "需要準星瞄準"
 L["Support"] = "輔助"
-L["Tint Vignette"] = "暗角著色"
-L["While Support Mode is active, the Vignette adopts the Support crosshair color. It only appears when the Vignette is enabled."] =
-  "輔助模式開啟時，暗角會採用輔助準星的顏色。僅在啟用暗角時顯示。"
-L["Nameplate Behavior"] = "名條行為"
-L["Choose which nameplates appear while in Support Mode. Normal settings are restored when exiting Support Mode."] =
-  "選擇輔助模式下顯示哪些名條。離開後會恢復一般設定。"
+L["Nameplates"] = "名條"
+L["Which nameplates show in Support Mode."] = "輔助模式中顯示哪些名條。"
 L["Don't Change"] = "不變更"
 L["Friendly Only"] = "僅友方"
 L["Friendly and Enemy"] = "友方和敵方"
 L["Hide All"] = "全部隱藏"
 
--- TabAutoCursorUnlock.lua: Auto Unlock tab
+-- TabGeneral.lua: Auto Unlock section
 L["Auto Unlock"] = "自動解鎖"
-L["Enable Auto Unlock"] = "啟用自動解鎖"
 L["AUTO UNLOCK"] = "自動解鎖"
-L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
-  "開啟視窗時自動暫停滑鼠視角，關閉後恢復。"
-L["Release the cursor when UI panels open."] = "開啟介面面板時釋放游標。"
+L["INTERACTION"] = "互動"
+L["Choose how the Interact key behaves on the unit under your crosshair."] =
+  "選擇互動鍵對準星下目標的作用方式。"
+L["Frees your cursor automatically."] = "自動釋放你的游標。"
 L["Unlock Mounts"] = "解鎖坐騎"
-L["Mounts that force a cursor unlock while mounted."] = "騎乘時會強制釋放游標的坐騎。"
-L["Extra Frames"] = "額外框架"
-L["Extra frame names that trigger an auto unlock. Type to search Blizzard and addon frames, or use the inspect button to click a window on screen."] =
-  "觸發自動解鎖的額外框架名稱。輸入以搜尋暴雪和插件框架，或使用檢查按鈕點擊螢幕上的視窗。"
+L["While riding one of these mounts, the cursor stays unlocked."] =
+  "騎乘這些坐騎時，游標保持解鎖。"
+L["Extra Windows"] = "額外視窗"
+L["Other windows that free your cursor while open."] = "開啟時會釋放游標的其他視窗。"
 
 -- TabAdvanced.lua: Advanced tab
 L["Advanced"] = "進階"
 L["SOUNDS"] = "音效"
 L["Control the sound cues used by some of the other features."] =
   "控制其他一些功能所使用的提示音。"
-L["Mouse Look Sounds"] = "滑鼠視角音效"
-L["Play a cue when Mouse Look turns on and off."] =
-  "滑鼠視角開啟或關閉時播放提示音。"
-L["Target Lock Sounds"] = "目標鎖定音效"
-L["Play cues when a Target Lock is set, cleared or cycled."] =
-  "設定、清除或切換目標鎖定時播放提示音。"
-L["Radial Menu Sounds"] = "輪盤選單音效"
-L["Play cues when interacting with Radial Menu wheels."] =
-  "與輪盤選單的輪盤互動時播放提示音。"
-L["Ally Cycle Sounds"] = "友方循環音效"
-L["Play a cue when Ally Cycle moves to another ally."] =
-  "友方循環切換到另一名友方時播放提示音。"
-L["FORCE LOCK"] = "強制鎖定"
-L["An advanced option that keeps Mouse Look enabled for as long as a custom Lua condition is true."] =
-  "進階選項：只要自訂 Lua 條件為真，就保持滑鼠視角開啟。"
-L["Custom Condition"] = "自訂條件"
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain locked."] =
-  "自訂 Lua 程式碼，求值為真時會使滑鼠視角保持鎖定。"
+L["Lua code that keeps Mouse Look on while true."] =
+  "為真時保持滑鼠視角開啟的 Lua 程式碼。"
 L["Lock Once"] = "僅鎖定一次"
-L["Force Mouse Look to lock only when the condition first becomes true. A manual unlock remains in effect until the condition becomes false and then true again."] =
-  "僅在條件首次變為真時鎖定滑鼠視角。手動解鎖會一直生效，直到條件變為假後再次變為真。"
-L["FORCE UNLOCK"] = "強制解鎖"
-L["The opposite of Force Lock: keeps Mouse Look off for as long as a custom Lua condition is true."] =
-  "與「強制鎖定」相反：只要自訂 Lua 條件為真，就保持滑鼠視角關閉。"
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain unlocked."] =
-  "自訂 Lua 程式碼，求值為真時會使滑鼠視角保持解鎖。"
+L["Acts only when the condition first turns true."] = "僅在條件剛變為真時生效。"
+L["Lua code that keeps Mouse Look off while true."] =
+  "為真時保持滑鼠視角關閉的 Lua 程式碼。"
 L["Unlock Once"] = "僅解鎖一次"
-L["Force Mouse Look to unlock only when the condition first becomes true. A manual lock remains in effect until the condition becomes false and then true again."] =
-  "僅在條件首次變為真時解鎖滑鼠視角。手動鎖定會一直生效，直到條件變為假後再次變為真。"
 L["Swaps the crosshair's appearance for as long as a custom Lua condition is true."] =
   "只要自訂 Lua 條件為真，就更換準星外觀。"
+L["Edit"] = "編輯"
 L["Situational Appearance"] = "情境外觀"
-L["Textures utilized by the crosshair while the Situational Condition returns true."] =
-  "情境條件為真時準星使用的紋理。"
+L["Crosshair textures used while that condition is true."] =
+  "該條件為真時使用的準星材質。"
 L["Situational Condition"] = "情境條件"
-L["Custom Lua code that, while evaluating to true, forces the crosshair to use its Situational Appearance."] =
-  "自訂 Lua 程式碼，求值為真時會強制準星使用其情境外觀。"
+L["Lua code that switches to the Situational Appearance while true."] =
+  "為真時切換為情境外觀的 Lua 程式碼。"
 L["Modify Action Combat Mode's default Reticle Targeting CVars and Targeting Macro Prelines."] =
   "修改 Action Combat Mode 預設的準星瞄準 CVar 和瞄準巨集前置行。"
 L["Warning: editing these values could break Reticle Targeting and Target Lock."] =
@@ -585,24 +525,18 @@ L["Turning Reticle Targeting on or off reloads the UI."] =
 L["Needs Reticle Targeting."] = "需要準星瞄準。"
 L["How the keys behave:\n• {Tap} the Mouse Look key to turn it on or off\n• {Hold} it to free your cursor for as long as you hold\n• {Tap} the Interact key to interact with what you aim at\n• {Hold} it on a player to open their menu"] =
   "按鍵的作用如下：\n• {點按}滑鼠視角鍵可開啟或關閉\n• {按住}可在按住期間釋放游標\n• {點按}互動鍵可與瞄準的目標互動\n• 對玩家{按住}互動鍵可開啟其選單"
-L["It only shows while Mouse Look is on, and its color follows what you aim at ({Reaction Colors}). {Cast Feedback} makes it react as you cast.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
-  "它僅在滑鼠視角開啟時顯示，顏色會隨瞄準的對象變化（{反應顏色}）。{施法回饋}會讓它在你施法時產生反應。\n\n目標鎖定期間它會變成固定的圓點，輔助模式則使用專屬紋理。"
-L["Aim at a player for a second and the {Player Interaction Prompt} appears; hold Interact to open their menu.\n\nWhile the {Interactable Indicator} is on, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "瞄準玩家一秒後會出現{玩家互動提示}；按住互動鍵可開啟其選單。\n\n開啟{可互動指示}時，暴雪內建的互動圖示會被隱藏，以免重複顯示。"
 L["Composed macros update automatically whenever you change your targeting options.\n\nKeep in mind that macros are limited to 255 characters."] =
   "透過巨集編輯器產生的巨集會在你變更瞄準選項時自動更新。\n\n請注意，巨集限制為 255 個字元。"
-L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own (the ally you heal, in Support Mode)"] =
-  "目標鎖定使用遊戲的專注目標，因此其他設定專注的插件或巨集會造成干擾。\n• 準星變為固定的圓點，並有標記跟隨被鎖定的名牌\n• 準星瞄準的施法仍會作用於被鎖定的單位\n• {自動目標鎖定}會自動鎖定你所攻擊的敵人（輔助模式下為你治療的友方）"
+L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate; the cog beside {Target Lock Marker} moves it\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own; {Enemies + allies (Support Mode)} also locks the ally you heal there"] =
+  "目標鎖定使用遊戲的專注目標，因此其他設定專注的插件或巨集會造成干擾。\n• 準星變為固定的圓點，並有標記跟隨被鎖定的名牌；{目標鎖定標記}旁的齒輪可移動該標記\n• 準星瞄準的施法仍會作用於被鎖定的單位\n• {自動目標鎖定}會自動鎖定你所攻擊的敵人；選擇{敵人 + 友方（輔助模式）}時還會鎖定你在該模式下治療的友方"
 L["The wheel shows 8 members per page with portrait, health and role; {scroll} to change page. Dead, offline and out-of-range members are dimmed, and offline ones can't be picked.\n\nSpells that aren't in this list cast as usual. {Esc} or {right-click} closes the wheel without casting."] =
   "輪盤每頁顯示 8 名成員，包含頭像、生命值和職責；{捲動}滑鼠滾輪可翻頁。死亡、離線或超出範圍的成員會變暗，離線成員無法選取。\n\n不在此清單中的法術照常施放。{Esc} 或{右鍵}可關閉輪盤而不施法。"
-L["The cycle skips offline members and those in another zone.\n• {Skip Self} leaves you out of the cycle\n• {Also Cycle Through} adds pets\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
-  "循環會跳過離線成員和位於其他區域的成員。\n• {跳過自己}讓你不參與循環\n• {同時循環選取}會加入寵物\n• {攻擊後保留友方}在你施放傷害法術後保留該友方\n• {友方 HUD}還會顯示生命值和職責\n\n在輔助模式下，除非開啟{優先準星目標}，否則你選中的友方優先於準星下的友方。"
-L["Two lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Frames}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
-  "有兩個清單可以自行加入：\n• {解鎖坐騎}：兼具商人功能的坐騎，使用時游標保持自由\n• {額外框架}：任何其他視窗；輸入名稱搜尋，或用檢查按鈕找到它\n\n如需自訂的規則，可在進階分頁中填寫 Lua 條件。"
-L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplate Behavior} picks which nameplates show. It all works in combat."] =
-  "模式開啟時，點擊施法按鈕上的增益法術會依序作用於下列第一個存在的目標：\n• 你{目標鎖定}的盟友\n• 你的友方目標（例如{友方循環}選中的人）\n• 準星下的盟友\n• 你面前的盟友\n\n{優先準星目標}會把準星處的盟友排在友方目標之前。沒有盟友時，由遊戲的自我施法設定決定是否施放在你身上。\n\n傷害法術仍以敵人為目標，{名條行為}決定顯示哪些名條。這一切在戰鬥中同樣有效。"
-L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need the {Reticle Targeting Macros} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock} locks the enemy you attack so the reticle stops swapping"] =
-  "準星瞄準只會選擇{敵人}。增益法術保留你的友方目標，因此請用{友方循環}、{輔助模式}或{隊伍輪盤}來選中盟友。\n\n另外值得了解：\n• 巨集按鈕上的法術需要下方的{準星瞄準巨集}\n• {排除的法術}中的法術會跳過瞄準邏輯\n• {自動目標鎖定}會鎖定你攻擊的敵人，使準星不再切換"
+L["{Unlock When} picks what frees your cursor: open windows, a held Ping key or typing in chat.\n\nTwo lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Windows}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
+  "{解鎖時機}決定哪些情況會釋放游標：開啟視窗、按住訊號鍵或在聊天中輸入。\n\n有兩個清單可以自行加入：\n• {解鎖坐騎}：兼具商人功能的坐騎，使用時游標保持自由\n• {額外視窗}：任何其他視窗；輸入名稱搜尋，或用檢查按鈕找到它\n\n如需自訂的規則，可在進階分頁中填寫 Lua 條件。"
+L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplates} picks which nameplates show. It all works in combat."] =
+  "模式開啟時，點擊施法按鈕上的增益法術會依序作用於下列第一個存在的目標：\n• 你{目標鎖定}的盟友\n• 你的友方目標（例如{友方循環}選中的人）\n• 準星下的盟友\n• 你面前的盟友\n\n{優先準星目標}會把準星處的盟友排在友方目標之前。沒有盟友時，由遊戲的自我施法設定決定是否施放在你身上。\n\n傷害法術仍以敵人為目標，{名條}決定顯示哪些名條。這一切在戰鬥中同樣有效。"
+L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need a macro from the {Macro Composer} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock}, on the Target Lock tab, locks the enemy you attack so the reticle stops swapping"] =
+  "準星瞄準只會選擇{敵人}。增益法術保留你的友方目標，因此請用{友方循環}、{輔助模式}或{隊伍輪盤}來選中盟友。\n\n另外值得了解：\n• 巨集按鈕上的法術需要使用下方{巨集編輯器}建立的巨集\n• {排除的法術}中的法術會跳過瞄準邏輯\n• 目標鎖定分頁中的{自動目標鎖定}會鎖定你攻擊的敵人，使準星不再切換"
 L["Normally a ground-targeted spell cast through Reticle Targeting will temporarily disable Mouse Look so you can place it manually. Spells listed here are automatically cast on the ground at your crosshair location instead.\n\nSpells like {Blizzard}, {Heroic Leap} or {Death and Decay} are typical examples. If a ground spell still stops Mouse Look so you can place it, add it here."] =
   "通常，透過準星瞄準施放的地面指向法術會暫時關閉滑鼠視角，讓你手動選擇位置。此清單中的法術則會自動施放在準星所指的地面位置。\n\n典型的例子有{暴風雪}、{英勇躍擊}或{死亡與腐朽}。如果某個地面法術仍會暫停滑鼠視角讓你手動放置，就把它加到這裡。"
 L["Binds only work while Mouse Look is on. With Reticle Targeting on, a bound spell targets the enemy under your crosshair first, and helpful spells keep your friendly target.\n\n{Account-Wide Binds} shares one set of binds between all your characters."] =
@@ -619,8 +553,8 @@ L["Target enemies just by aiming at them, and drop ground-targeted spells and Ao
   "只需瞄準即可選定敵人，並將指向性法術和範圍技能直接施放在準星所指之處，無需 Tab 選目標。"
 L["Ground-targeted spells that should be cast at the crosshair location.\n\nType a {spell name or ID} to add it."] =
   "應在準星位置施放的指向性法術。\n\n輸入{法術名稱或 ID}即可新增。"
-L["{!Action buttons that are macros cannot inherit Reticle Targeting on their own.}\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
-  "{!作為巨集的動作按鈕無法自行繼承準星瞄準。}\n\n點擊 {+} 開啟{巨集編輯器}，在其中編寫巨集，系統會自動為其加入瞄準邏輯。\n\n然後將它從此清單拖到你的動作列上；{右鍵點擊}圖示可進行編輯。"
+L["Action buttons that are macros cannot inherit Reticle Targeting on their own.\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
+  "作為巨集的動作按鈕無法自行繼承準星瞄準。\n\n點擊 {+} 開啟{巨集編輯器}，在其中編寫巨集，系統會自動為其加入瞄準邏輯。\n\n然後將它從此清單拖到你的動作列上；{右鍵點擊}圖示可進行編輯。"
 L["Lock onto a target with one tap so the reticle stops swapping. While locked, the cycle keys jump to nearby enemies, or to nearby allies in Support Mode.\n\n{Target Lock Behavior} decides whether tapping again unlocks ({Toggle}) or moves the lock to whatever is under the crosshair ({Switch Target}).\n\nSet your keys."] =
   "一鍵鎖定目標，讓準星不再切換。鎖定期間，循環按鍵會跳到附近的敵人，在輔助模式下則跳到附近的盟友。\n\n{目標鎖定行為}決定再次按鍵是解除鎖定（{切換}），還是將鎖定轉移到準星下的目標（{切換目標}）。\n\n設定你的按鍵。"
 L["Turn your mouse clicks into actions while in Mouse Look, such as casting your action bar spells with {Left and Right Click}.\n\nPick what each click does, with or without a {modifier key}."] =
@@ -712,8 +646,9 @@ L["Preline must be %d characters or fewer (room for /click under the 255 macro l
   "前置行不得超過 %d 個字元（需在巨集的 255 字元上限內為 /click 留出空間）。"
 L["Inactive — Auto Target Lock is OFF"] = "未啟用 — 自動目標鎖定已關閉"
 L["Inactive — Auto Target Lock is ON"] = "未啟用 — 自動目標鎖定已開啟"
-L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line.\n• Use %s to reload and pick up edits."] =
-  "自訂啟用準星瞄準時在每個技能前注入的瞄準前置行。\n\n• 只有與你目前 %s 設定相符的前置行處於啟用狀態。\n• 每條前置行最多 %s 個字元——SecureActionButton 巨集上限為 %s，其餘部分保留給結尾的 %s 行。\n• 使用 %s 重新載入並套用修改。"
+L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line."] =
+  "自訂啟用準星瞄準時在每個技能前注入的瞄準前置行。\n\n• 只有與你目前 %s 設定相符的前置行處於啟用狀態。\n• 每條前置行最多 %s 個字元——SecureActionButton 巨集上限為 %s，其餘部分保留給結尾的 %s 行。"
+L["Use %s to reload and pick up edits."] = "使用 %s 重新載入並套用修改。"
 L["Apply Changes"] = "套用變更"
 L["Hostile"] = "敵對"
 L["NPC"] = "NPC"
@@ -750,7 +685,8 @@ L["Support Mode keeps your Inactive and Active textures."] =
 L["While Support Mode is on, in place of Inactive and Active"] =
   "輔助模式開啟時，取代未啟用和已啟用"
 L["Brings back the texture you had before hiding it."] = "還原隱藏之前使用的紋理。"
-L["Crosshair Textures"] = "準星紋理"
+L["Crosshair Appearance"] = "準星外觀"
+L["Reaction Colors"] = "反應顏色"
 L["Select a state, then pick a texture below, or apply a preset for a curated appearance."] =
   "選擇一個狀態，然後在下方選擇紋理，或套用預設以獲得精心搭配的外觀。"
 L["INACTIVE"] = "未啟用"
@@ -865,15 +801,128 @@ L["Macro “%s” no longer fits with the current preline; edit it from Reticle 
 L["Click to print URL to chat"] = "點擊將 URL 輸出到聊天"
 
 -- Auto Unlock: optional cursor aiming for native Ping.
-L["Unlock for Ping"] = "發送信號時解鎖"
-L["Release the cursor to aim while a Ping key is held."] =
-  "按住信號按鍵時解鎖游標以便瞄準。"
 
 -- Target Lock: optional Blizzard focus frame hiding.
-L["Hide Focus Frame"] = "隱藏專注目標框架"
-L["Hide Blizzard's focus frame. Your focus and Target Lock are kept."] =
-  "隱藏暴雪的專注目標框架。專注目標與目標鎖定會保留。"
 
 -- Auto Unlock: chat input.
-L["Unlock for Chat"] = "聊天時解鎖"
-L["Release the cursor while typing in chat."] = "在聊天框中輸入時解鎖游標。"
+
+-- Options consolidation: merged checklists and dropdowns.
+L["Play Sounds For"] = "播放音效"
+L["Yourself"] = "自己"
+L["Other Players' Pets"] = "其他玩家的寵物"
+L["Cycle Through"] = "循環範圍"
+L["UI panels open"] = "介面視窗開啟時"
+L["Ping key held"] = "按住標記鍵時"
+L["Typing in chat"] = "在聊天中輸入時"
+L["Unlock When"] = "解鎖時機"
+L["Interaction Prompts"] = "互動提示"
+L["Always shown"] = "始終顯示"
+L["Hidden, hold %s to show"] = "隱藏，按住%s顯示"
+L["Close windows when toggled on"] = "開啟時關閉視窗"
+L["Sheath weapons"] = "收起武器"
+L["Pulse cursor when toggled off"] = "關閉時閃動游標"
+L["When Mouse Look Toggles"] = "切換滑鼠視角時"
+L["Tooltips In Mouse Look"] = "滑鼠視角中的提示"
+L["Tooltip visibility while in Mouse Look."] = "滑鼠視角下浮動提示的顯示方式。"
+L["Enemies"] = "敵人"
+L["Enemies + allies (Support Mode)"] = "敵人 + 友方（輔助模式）"
+L["Nearest players"] = "最近的玩家"
+L["Nearest, including NPCs and pets"] = "最近的，包括NPC和寵物"
+L["Group order"] = "隊伍順序"
+L["Group order, including pets"] = "隊伍順序，包括寵物"
+L["Cycle Lock Order"] = "循環鎖定順序"
+L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
+  "它僅在滑鼠視角開啟時顯示，顏色會隨瞄準的對象變化。{施法回饋}會讓它在你施法時產生反應。\n\n{啟用準星}旁的齒輪可更改紋理和{反應顏色}。\n\n目標鎖定期間它會變成固定的圓點，輔助模式則使用專屬紋理。"
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "瞄準玩家一秒後，{互動提示}會顯示該玩家；按住互動鍵可開啟其選單。\n\n只要那裡勾選了{NPC和物件}，暴雪內建的互動圖示就會被隱藏，避免重複顯示。"
+L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
+  "循環會跳過離線成員和位於其他區域的成員。\n• {循環範圍}會把你自己和寵物加入循環\n• {攻擊後保留友方}會在你施放有害法術後保留友方\n• {友方 HUD}還會顯示生命值和職責\n\n在輔助模式下，除非開啟{優先準星目標}，否則你選擇的友方優先於準星下的目標。"
+
+-- Distance sliders.
+L["Distance"] = "距離"
+L["Distance between the HUD and the crosshair."] = "HUD與準星之間的距離。"
+L["Distance between the Ally HUD and the crosshair."] = "友方 HUD 與準星之間的距離。"
+
+-- Help tooltips for the merged options.
+L["Pick which features play sound cues."] = "選擇哪些功能會播放提示音。"
+L["Turning Mouse Look on and off."] = "開啟和關閉滑鼠視角。"
+L["Setting, clearing and cycling a Target Lock."] = "設定、清除和切換目標鎖定。"
+L["Aiming and picking on Radial Menu wheels."] = "在輪盤選單的輪盤上瞄準和選擇。"
+L["Ally Cycle moving to another ally."] = "友方循環切換到另一名友方。"
+L["Who else Ally Cycle can stop on besides your group."] =
+  "除了你的隊伍，友方循環還可以停在誰身上。"
+L["Includes you in the cycle."] = "將你自己加入循環。"
+L["Includes your own pet, after the group."] =
+  "將你自己的寵物加入循環，排在隊伍之後。"
+L["Includes the pets of everyone else in your party or raid, after the group."] =
+  "將隊伍或團隊中其他所有人的寵物加入循環，排在隊伍之後。"
+L["Shows a unit frame for the selected group member."] = "顯示所選隊友的單位框架。"
+L["Where the Ally HUD sits relative to the crosshair."] = "友方 HUD 相對於準星的位置。"
+L["Shows a prompt when you aim at something interactable."] =
+  "瞄準可互動目標時顯示提示。"
+L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
+  "對準星下的NPC和物件顯示提示，並隱藏暴雪內建的互動圖示。"
+L["Release the cursor automatically in these situations."] =
+  "在這些情況下自動釋放游標。"
+L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =
+  "遊戲視窗開啟期間釋放游標，視窗關閉後恢復滑鼠視角。"
+L["Releases the cursor while a Ping key is held, so you can aim a ping freely."] =
+  "按住標記鍵時釋放游標，讓你可以自由瞄準標記。"
+L["Releases the cursor while you type in chat."] = "在聊天中輸入時釋放游標。"
+L["How much the camera tilts. 0 keeps it level."] =
+  "鏡頭傾斜的幅度。0 表示保持水平。"
+L["Extra actions when Mouse Look turns on or off."] =
+  "滑鼠視角開啟或關閉時的額外動作。"
+L["Closes every open window when Mouse Look turns on."] =
+  "滑鼠視角開啟時關閉所有已開啟的視窗。"
+L["Sheaths your weapons together with Mouse Look."] = "隨滑鼠視角一起收起武器。"
+L["Flashes the cursor when Mouse Look turns off."] = "滑鼠視角關閉時閃動游標。"
+L["Locks targets you attack or heal."] = "自動鎖定你攻擊或治療的目標。"
+L["Target Lock only engages when you press its key."] =
+  "目標鎖定僅在你按下其按鍵時啟用。"
+L["Switching between Off and the other options reloads the UI."] =
+  "在「關閉」和其他選項之間切換會重新載入介面。"
+L["Locks the enemy you attack."] = "鎖定你攻擊的敵人。"
+L["Also locks the ally you heal in Support Mode. Harmful casts never auto-lock there."] =
+  "還會鎖定你在輔助模式下治療的友方。有害法術在此模式下不會自動鎖定。"
+L["How the Cycle Lock keys pick the next ally in Support Mode."] =
+  "輔助模式下鎖定切換鍵如何選擇下一個友方。"
+L["The closest players."] = "最近的玩家。"
+L["While NPCs and pets are left out, friendly pet nameplates are hidden."] =
+  "排除NPC和寵物時，友方寵物的名條會被隱藏。"
+L["The closest friendly units, including NPCs and pets."] =
+  "最近的友方單位，包括NPC和寵物。"
+L["Your party or raid order. The first press locks the first member (Next) or the last (Previous)."] =
+  "依隊伍或團隊順序。第一次按鍵會鎖定第一名成員（下一個）或最後一名成員（上一個）。"
+L["Group order, with pets after the group."] = "依隊伍順序，寵物排在隊伍之後。"
+
+-- Options consolidation: While Locked, Apply Shoulder Offset, Player menu.
+L["Hold For Player Menu"] = "按住開啟玩家選單"
+L["Hold the Interact Key on a player for their menu."] =
+  "對玩家按住互動鍵開啟其選單。"
+L["Shows the prompt after aiming at a player for one second."] =
+  "瞄準玩家一秒後顯示提示。"
+L["Apply Shoulder Offset"] = "套用越肩偏移"
+L["Whether the offset stays on when Mouse Look is off."] =
+  "滑鼠視角關閉時偏移是否保持。"
+L["Shoulder Offset stays constant at all times."] = "越肩偏移始終保持不變。"
+L["Only In Mouse Look"] = "僅在滑鼠視角中"
+L["Shoulder Offset eases to 0 when Mouse Look turns off."] =
+  "滑鼠視角關閉時，越肩偏移會平滑回到0。"
+L["Pull camera to target"] = "鏡頭拉向目標"
+L["Hide Blizzard focus frame"] = "隱藏暴雪專注目標框架"
+L["While Locked"] = "鎖定目標時"
+L["Optional extras that go with Target Lock."] = "與目標鎖定搭配的可選附加功能。"
+L["Marks the locked target's nameplate."] = "在鎖定目標的名條上顯示標記。"
+L["Needs Reticle Targeting. Off while Motion Sickness Protection is on."] =
+  "需要準星瞄準。 動態暈眩保護開啟時無法使用"
+L["Hides Blizzard's focus frame. Your focus and Target Lock are kept."] =
+  "隱藏暴雪的專注目標框架。專注目標與目標鎖定會保留。"
+
+-- UI/Editors/TargetLockMarkerEditor.lua, Target Lock Marker option
+L["Target Lock Marker"] = "目標鎖定標記"
+L["Marker Position"] = "標記位置"
+L["Drag the marker where you want it. It snaps to the center lines."] =
+  "將標記拖曳到你想要的位置。它會吸附到中心線。"
+L["Locked Target"] = "鎖定的目標"
+L["X: %d   Y: %d"] = "X: %d   Y: %d"

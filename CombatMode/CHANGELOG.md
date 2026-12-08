@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.6.1] - 2026-12-07
+
+### Added
+
+- **Target Lock Marker** can be moved: click the cog beside it and drag the marker where you want it on the nameplate.
+- When you aim at a player, the Interact key on the Assist HUD shows **Hold** and fills while you hold it.
+- The **Support Mode** tab now previews the Support crosshair and vignette.
+- Your cursor is now freed for DialogueUI's quest window and OPie rings.
+- **Vignette Shows When** has a **Support Mode** choice: uncheck it to hide the vignette while that mode is on.
+
+### Changed
+
+- The options are reorganized: **Target Lock** and **Camera Features** have their own tabs, and Auto Unlock now lives on the **Mouse Look** tab.
+- Many groups of checkboxes are now single dropdowns, and **Interact Unit** is now called **Interact With**.
+- Several options have clearer names and shorter descriptions, and **Disable Player Interaction** is now **Hold For Player Menu**, on by default.
+- Crosshair textures and **Reaction Colors** are now behind the cog beside **Enable Crosshair**.
+- An accidental double press of the Mouse Look key no longer unlocks and re-locks your cursor.
+
+### Removed
+
+- The **Dynamic Pitch** toggle: set **Pitch Strength** to 0 to keep the camera level.
+- The **Tint Vignette** toggle: the Vignette now takes the Support color in Support Mode.
+
+### Fixed
+
+- **Strict Crosshair** no longer blocks spells cast around you, such as War Stomp or Thunder Clap.
+- The help tooltip for **Start Auto Attack With Abilities** now shows up.
+
 ## [5.6.0] - 2026-12-05
 
 ### Added
@@ -1044,7 +1072,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rapidly toggling OPie rings could leave the cursor stuck and visible while Mouse Look was active.
 - Reloading could leave the cursor visible while still in the Mouse Look state after the loading screen.
 
-[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.6.0...HEAD
+[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.6.1...HEAD
+[5.6.1]: https://github.com/ThericGames/combatmode/compare/5.6.0...5.6.1
 [5.6.0]: https://github.com/ThericGames/combatmode/compare/5.5.5...5.6.0
 [5.5.5]: https://github.com/ThericGames/combatmode/compare/5.5.4...5.5.5
 [5.5.4]: https://github.com/ThericGames/combatmode/compare/5.5.3...5.5.4

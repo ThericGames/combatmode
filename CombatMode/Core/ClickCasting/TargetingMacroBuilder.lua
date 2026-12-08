@@ -11,8 +11,8 @@
 --      for res), then /tar. char.autoTargetLockOnAttack selects the auto-lock variant (not in
 --      Support Mode); focus is gated on harm. global.targetingMacroPreline*Override wins.
 --    • char.strictCrosshair drops @anyenemy from the default prelines and gates attacks on a
---      hostile target (attack actions, auto swings, harmful spells); never overrides.
---      char.startAttackWithAbilities adds /startattack ahead of harmful casts.
+--      hostile target (attack actions, auto swings, harmful spells aimed at a unit); never
+--      overrides. char.startAttackWithAbilities adds /startattack ahead of harmful casts.
 --    • Auto-lock prelines and helpful-spell routing: see .claude/rules/domain-click-casting.md (TargetingMacroBuilder.lua notes).
 --    • The /click line omits /click's default args (LeftButton, key-up) and only adds
 --      "LeftButton 1" for addon bars with key-down on. CM.TargetingMacroPrelineMaxLen =
@@ -937,6 +937,62 @@ local function GetAllyCycleSpellRoute(spellId)
   return nil
 end
 
+-- Strict Crosshair Targeting only holds back spells aimed at a unit: War Stomp, Thunder Clap and
+-- the like are harmful but go off around you. Numeric range can't tell those from melee attacks
+-- (both report 0), so a spell without one is held back only when its tooltip says Melee Range.
+local SCAN_TOOLTIP_NAME = "CombatModeSpellScanTooltip"
+local scanTooltip
+
+local function SpellTooltipTexts(spellId)
+  local texts = {}
+  local function Add(text)
+    if type(text) == "string" and not CM.Safe.IsSecret(text) then
+      texts[#texts + 1] = text
+    end
+  end
+  local info = _G.C_TooltipInfo
+  if info and info.GetSpellByID then
+    local data = info.GetSpellByID(spellId)
+    for _, line in ipairs(data and data.lines or {}) do
+      Add(line.leftText)
+      Add(line.rightText)
+    end
+    return texts
+  end
+  -- Clients without C_TooltipInfo: read the lines off a hidden tooltip.
+  scanTooltip = scanTooltip
+    or _G.CreateFrame("GameTooltip", SCAN_TOOLTIP_NAME, nil, "GameTooltipTemplate")
+  scanTooltip:SetOwner(_G.WorldFrame, "ANCHOR_NONE")
+  scanTooltip:SetSpellByID(spellId)
+  for i = 1, scanTooltip:NumLines() do
+    for _, side in ipairs({ "TextLeft", "TextRight" }) do
+      local region = _G[SCAN_TOOLTIP_NAME .. side .. i]
+      Add(region and region:GetText())
+    end
+  end
+  return texts
+end
+
+-- Anything that can't be read counts as aimed at a unit, so strict mode never loosens by mistake.
+local function SpellNeedsUnit(spellId)
+  local ok, info = pcall(C_Spell.GetSpellInfo, spellId)
+  local maxRange = ok and info and CM.Safe.PublicNumber(info.maxRange)
+  local melee = _G.MELEE_RANGE
+  if not maxRange or maxRange > 0 or type(melee) ~= "string" then
+    return true
+  end
+  local read, texts = pcall(SpellTooltipTexts, spellId)
+  if not read or #texts == 0 then
+    return true
+  end
+  for _, text in ipairs(texts) do
+    if text == melee then
+      return true
+    end
+  end
+  return false
+end
+
 -- Start Auto Attack With Abilities. A bare /startattack picks an enemy itself, so it is only used
 -- behind the strict stop line. Both are kept short: Auto Target Lock on a main bar key is close to
 -- 255. Dead hostiles are already cleared by the preline's /cleartarget.
@@ -945,6 +1001,25 @@ local STARTATTACK_LINE_GATED = "/startattack"
 
 local function StartAttackOn()
   return CM.DbBool(CM.DB.char.startAttackWithAbilities, false)
+end
+
+--- True when `spell` (a name or "spell:<id>" as written on a /cast line) is one Strict Crosshair
+--- Targeting only casts at a hostile target. Unknown spells, items and spells that need no target
+--- are not, and neither are spells on the Excluded or Cast At Crosshair lists.
+function CM.SpellNeedsHostileTarget(spell)
+  local ref = tonumber(spell:match("^spell:(%d+)$")) or spell
+  if tonumber(spell) or not (C_Spell and C_Spell.GetSpellInfo) then
+    return false -- a bare number is an equipment slot
+  end
+  local ok, info = pcall(C_Spell.GetSpellInfo, ref)
+  local spellId = ok and info and info.spellID
+  if not spellId or GetAllyCycleSpellRoute(spellId) ~= "harm" then
+    return false
+  end
+  if CM.IsCastAtCursorSpell(spellId) or CM.IsExcludedFromTargetingSpell(spellId) then
+    return false
+  end
+  return SpellNeedsUnit(spellId)
 end
 
 -- Cycle Up/Down bound. Gates harm/restore routing only — not helpful prelines.
@@ -982,22 +1057,6 @@ function CM.IsStrictCrosshairActive(support)
 end
 
 CM.StrictStopLine = STRICT_STOP_LINE
-
---- True when `spell` (a name or "spell:<id>" as written on a /cast line) is one Strict Crosshair
---- Targeting only casts at a hostile target. Unknown spells and items are not, and neither are
---- spells on the Excluded or Cast at Crosshair lists.
-function CM.SpellNeedsHostileTarget(spell)
-  local ref = tonumber(spell:match("^spell:(%d+)$")) or spell
-  if tonumber(spell) or not (C_Spell and C_Spell.GetSpellInfo) then
-    return false -- a bare number is an equipment slot
-  end
-  local ok, info = pcall(C_Spell.GetSpellInfo, ref)
-  local spellId = ok and info and info.spellID
-  if not spellId or GetAllyCycleSpellRoute(spellId) ~= "harm" then
-    return false
-  end
-  return not (CM.IsCastAtCursorSpell(spellId) or CM.IsExcludedFromTargetingSpell(spellId))
-end
 
 --- The Reticle Targeting dropdown's value: "off" | "standard" | "strict". A saved strict choice
 --- reads as "standard" while a custom preline replaces it.
@@ -1392,14 +1451,14 @@ function CM.BuildClickCastMacroText(bindingValue, opts)
   -- Do not prefix pre-line with [nooverridebar]; that can be misinterpreted in combat and echo to chat.
   local route = routeOverride or GetAllyCycleSpellRoute(spellIdForPreline)
   local harmful = route == "harm"
-  -- Strict Crosshair Targeting: a harmful spell needs a target, so without a hostile one the macro
-  -- stops before the cast. Spell range can't narrow this: melee attacks report none (Sinister
-  -- Strike gives 0 / 0, checked in game). The Single-Button Assistant is left alone: what it
-  -- suggests may need no target.
+  -- Strict Crosshair Targeting: a spell aimed at an enemy needs a hostile target, so without one
+  -- the macro stops before the cast. Spells cast around you are let through (SpellNeedsUnit). The
+  -- Single-Button Assistant is left alone: what it suggests may need no target.
   local gated = pre ~= nil
     and harmful
     and not isAssistedButton
     and CM.IsStrictCrosshairActive(opts and opts.support)
+    and SpellNeedsUnit(spellIdForPreline)
   local startAttack = harmful and StartAttackOn()
   local function Assemble(preLine, withPost)
     local text = castLine

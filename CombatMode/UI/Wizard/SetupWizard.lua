@@ -16,7 +16,7 @@
 --      UI.ShowSpotlight (Spotlight.lua) dims around them (cut to the tab's visible area) and
 --      shows the balloon.
 --    • The dim never blocks the mouse, so every option keeps working while a step is shown.
---    • Steps marked `preview` (Crosshair, Assist HUD, Ally HUD) also leave that one live element
+--    • Steps marked `preview` (Crosshair, Assist HUD, Ally HUD, Support Mode) leave one live element
 --      (crosshair, Assist HUD or Ally HUD) undimmed with its own outline, and the balloon keeps clear.
 --    • Steps with `slides = { key, count[, hold[, fade]] }` show those screenshots (Assets/wizard/<key>_<n>.blp,
 --      built by scripts/art/make-wizard-previews.py) flipping in order inside the balloon.
@@ -64,11 +64,12 @@ end
 -- screenshot count, optional seconds per slide, optional cross-fade seconds } shown as a looping slideshow between the title and the text.
 -- A step highlights a whole section (`section` = its header title). `tasks` are the actions the
 -- step asks for: each shows as a check mark that fills in once `done()` is true, and Next stays
--- disabled until all are. The order follows the sidebar tabs after the Mouse Look section.
+-- disabled until all are. The order follows the sidebar tabs, then the sections within each tab.
 local STEPS = {
   {
     tab = "general",
     section = L["MOUSE LOOK"],
+    sectionEnd = L["INTERACTION"],
     title = L["Mouse Look"],
     slides = { "mouselook", 5, 0.3, 0.1 },
     body = L["Lock your cursor to the center of the screen and steer by moving the mouse, no more holding right-click.\n\nSet a {key to toggle it}, and {one to interact with} whatever you're aiming at."],
@@ -90,13 +91,30 @@ local STEPS = {
     },
   },
   {
+    tab = "general",
+    section = L["AUTO UNLOCK"],
+    title = L["Auto Unlock"],
+    slides = { "autounlock", 5, 0.5 },
+    body = L["Mouse Look pauses when you open {bags, the map or other windows}, then resumes.\n\nAdd {mounts or extra windows} that should pause it too."],
+    infoDropLast = true,
+    details = L["{Unlock When} picks what frees your cursor: open windows, a held Ping key or typing in chat.\n\nTwo lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Windows}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."],
+  },
+  {
+    tab = "clickcasting",
+    section = L["CLICK CASTING"],
+    title = L["Click Casting"],
+    slides = { "clickcasting", 3 },
+    body = L["Turn your mouse clicks into actions while in Mouse Look, such as casting your action bar spells with {Left and Right Click}.\n\nPick what each click does, with or without a {modifier key}."],
+    details = L["Binds only work while Mouse Look is on. With Reticle Targeting on, a bound spell targets the enemy under your crosshair first, and helpful spells keep your friendly target.\n\n{Account-Wide Binds} shares one set of binds between all your characters."],
+  },
+  {
     tab = "crosshair",
     section = L["CROSSHAIR"],
     preview = "crosshair",
     title = L["Crosshair"],
     slides = { "crosshair", 4 },
     body = L["A reactive, fully customizable crosshair that adapts to your target and combat state."],
-    details = L["It only shows while Mouse Look is on, and its color follows what you aim at ({Reaction Colors}). {Cast Feedback} makes it react as you cast.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."],
+    details = L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."],
   },
   {
     tab = "crosshair",
@@ -105,7 +123,7 @@ local STEPS = {
     title = L["Assist HUD"],
     slides = { "assisthud", 3 },
     body = L["Aim at an enemy and the HUD next to your crosshair suggests your {next spell} and shows its key.\n\nAim at something you can interact with and it shows its {name} and your {Interact key} instead."],
-    details = L["Aim at a player for a second and the {Player Interaction Prompt} appears; hold Interact to open their menu.\n\nWhile the {Interactable Indicator} is on, Blizzard's own interact icons are hidden, so you don't see them twice."],
+    details = L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."],
   },
   {
     tab = "reticle",
@@ -113,13 +131,13 @@ local STEPS = {
     title = L["Reticle Targeting"],
     slides = { "reticle", 5 },
     body = L["Target enemies just by aiming at them, and drop ground-targeted spells and AoE abilities right where your crosshair points, with no tab-targeting."],
-    details = L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need the {Reticle Targeting Macros} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock} locks the enemy you attack so the reticle stops swapping"],
+    details = L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need a macro from the {Macro Composer} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock}, on the Target Lock tab, locks the enemy you attack so the reticle stops swapping"],
     warning = L["Turning Reticle Targeting on or off reloads the UI."],
   },
   {
     tab = "reticle",
-    label = L["Cast at Crosshair"],
-    title = L["Cast at Crosshair"],
+    label = L["Cast At Crosshair"],
+    title = L["Cast At Crosshair"],
     slides = { "castatcrosshair", 3 },
     body = L["Ground-targeted spells that should be cast at the crosshair location.\n\nType a {spell name or ID} to add it."],
     infoDropLast = true,
@@ -127,18 +145,28 @@ local STEPS = {
   },
   {
     tab = "reticle",
-    label = L["Reticle Targeting Macros"],
-    title = L["Reticle Targeting Macros"],
-    body = L["{!Action buttons that are macros cannot inherit Reticle Targeting on their own.}\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."],
-    details = L["Composed macros update automatically whenever you change your targeting options.\n\nKeep in mind that macros are limited to 255 characters."],
+    label = L["Party Wheel Spells"],
+    title = L["Party Wheel"],
+    slides = { "partywheel", 5 },
+    body = L["Hold the key of a {helpful spell} listed here to open a wheel of your group members. Move toward one and release to cast on them, or come back to the {center} to cast on yourself.\n\n{Tap} the key to cast on your friendly target, or yourself if you have none.\n\nType a {spell name or ID} to add it."],
+    details = L["The wheel shows 8 members per page with portrait, health and role; {scroll} to change page. Dead, offline and out-of-range members are dimmed, and offline ones can't be picked.\n\nSpells that aren't in this list cast as usual. {Esc} or {right-click} closes the wheel without casting."],
+    infoDropLast = true,
+    warning = L["Needs Reticle Targeting."],
   },
   {
     tab = "reticle",
+    section = L["MACRO COMPOSER"],
+    title = L["Macro Composer"],
+    body = L["Action buttons that are macros cannot inherit Reticle Targeting on their own.\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."],
+    details = L["Composed macros update automatically whenever you change your targeting options.\n\nKeep in mind that macros are limited to 255 characters."],
+  },
+  {
+    tab = "targetlock",
     section = L["TARGET LOCK"],
     title = L["Target Lock"],
     slides = { "targetlock", 4 },
     body = L["Lock onto a target with one tap so the reticle stops swapping. While locked, the cycle keys jump to nearby enemies, or to nearby allies in Support Mode.\n\n{Target Lock Behavior} decides whether tapping again unlocks ({Toggle}) or moves the lock to whatever is under the crosshair ({Switch Target}).\n\nSet your keys."],
-    details = L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own (the ally you heal, in Support Mode)"],
+    details = L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate; the cog beside {Target Lock Marker} moves it\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own; {Enemies + allies (Support Mode)} also locks the ally you heal there"],
     infoDropLast = true,
     -- These keys can't be set while Reticle Targeting is off, so they don't block then.
     tasks = {
@@ -163,48 +191,13 @@ local STEPS = {
     },
   },
   {
-    tab = "clickcasting",
-    section = L["CLICK CASTING"],
-    title = L["Click Casting"],
-    slides = { "clickcasting", 3 },
-    body = L["Turn your mouse clicks into actions while in Mouse Look, such as casting your action bar spells with {Left and Right Click}.\n\nPick what each click does, with or without a {modifier key}."],
-    details = L["Binds only work while Mouse Look is on. With Reticle Targeting on, a bound spell targets the enemy under your crosshair first, and helpful spells keep your friendly target.\n\n{Account-Wide Binds} shares one set of binds between all your characters."],
-  },
-  {
-    tab = "radialmenu",
-    section = L["RADIAL MENU"],
-    title = L["Radial Menu"],
-    slides = { "radial", 4 },
-    body = L["A wheel of your {spells, items, macros and shortcuts} that works in combat.\n\nHold its key, move the mouse toward a slice and release to use it.\n\n{Scroll} to cycle the actions of the slice you aim at, or to switch between wheels."],
-    details = L["Each wheel holds up to {8 slices} with up to {5 actions} each, and you can keep up to {5 wheels}. In the editor below:\n• Click its {+} to add another action\n• {Click} the slice to pick a shortcut or emote, replacing the shown action\n• {Drop} a spell, item, mount or macro onto it to add it\n• {Scroll} over it to see its other actions\n• {Right-click} it to remove the shown action, or the slice\n• Drag it to move it\n\n{Esc} or {right-click} while the wheel is open cancels without using anything."],
-    tasks = {
-      {
-        label = L["Set a Radial Menu key"],
-        done = function()
-          return Bound("Combat Mode - Radial Menu")
-        end,
-      },
-    },
-  },
-  {
-    tab = "radialmenu",
-    label = L["Party Wheel Spells"],
-    title = L["Party Wheel"],
-    slides = { "partywheel", 5 },
-    body = L["Hold the key of a {helpful spell} listed here to open a wheel of your group members. Move toward one and release to cast on them, or come back to the {center} to cast on yourself.\n\n{Tap} the key to cast on your friendly target, or yourself if you have none.\n\nType a {spell name or ID} to add it."],
-    details = L["The wheel shows 8 members per page with portrait, health and role; {scroll} to change page. Dead, offline and out-of-range members are dimmed, and offline ones can't be picked.\n\nSpells that aren't in this list cast as usual. {Esc} or {right-click} closes the wheel without casting."],
-    infoDropLast = true,
-    warning = L["Needs Reticle Targeting."],
-  },
-  {
     tab = "allycycle",
     section = L["ALLY CYCLE"],
-    sectionEnd = L["ALLY HUD"],
     preview = "ally",
     title = L["Ally Cycle"],
     slides = { "allycycle", 3 },
     body = L["Cycle through group members in Mouse Look so {helpful spells} go to the ally while {harmful ones} keep hitting your enemy.\n\nThe {Ally HUD} shows who is selected.\n\nSet your cycle keys."],
-    details = L["The cycle skips offline members and those in another zone.\n• {Skip Self} leaves you out of the cycle\n• {Also Cycle Through} adds pets\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."],
+    details = L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."],
     infoDropLast = true,
     tasks = {
       {
@@ -226,9 +219,10 @@ local STEPS = {
     section = L["SUPPORT MODE"],
     title = L["Support Mode"],
     slides = { "supportmode", 3 },
+    preview = "crosshair",
     body = L["A support-focused mode that, when active, switches your main action bar to the selected {Support Bar Page}. With {Click Casting}, the {helpful spells} on that page can target the friendly unit under your crosshair.\n\nSet your key."],
     infoDropLast = true,
-    details = L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplate Behavior} picks which nameplates show. It all works in combat."],
+    details = L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplates} picks which nameplates show. It all works in combat."],
     warning = L["Needs Reticle Targeting."],
     -- The key can't be set while Reticle Targeting is off, so it doesn't block then.
     tasks = {
@@ -241,13 +235,20 @@ local STEPS = {
     },
   },
   {
-    tab = "autocursorunlock",
-    section = L["AUTO UNLOCK"],
-    title = L["Auto Unlock"],
-    slides = { "autounlock", 5, 0.5 },
-    body = L["Mouse Look pauses when you open {bags, the map or other windows}, then resumes.\n\nAdd {mounts or extra windows} that should pause it too."],
-    infoDropLast = true,
-    details = L["Two lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Frames}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."],
+    tab = "radialmenu",
+    section = L["RADIAL MENU"],
+    title = L["Radial Menu"],
+    slides = { "radial", 4 },
+    body = L["A wheel of your {spells, items, macros and shortcuts} that works in combat.\n\nHold its key, move the mouse toward a slice and release to use it.\n\n{Scroll} to cycle the actions of the slice you aim at, or to switch between wheels."],
+    details = L["Each wheel holds up to {8 slices} with up to {5 actions} each, and you can keep up to {5 wheels}. In the editor below:\n• Click its {+} to add another action\n• {Click} the slice to pick a shortcut or emote, replacing the shown action\n• {Drop} a spell, item, mount or macro onto it to add it\n• {Scroll} over it to see its other actions\n• {Right-click} it to remove the shown action, or the slice\n• Drag it to move it\n\n{Esc} or {right-click} while the wheel is open cancels without using anything."],
+    tasks = {
+      {
+        label = L["Set a Radial Menu key"],
+        done = function()
+          return Bound("Combat Mode - Radial Menu")
+        end,
+      },
+    },
   },
 }
 

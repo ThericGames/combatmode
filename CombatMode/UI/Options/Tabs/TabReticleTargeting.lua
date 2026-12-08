@@ -2,29 +2,30 @@
 --  UI/Options/Tabs/TabReticleTargeting.lua — OPTIONS TAB — reticle targeting
 ---------------------------------------------------------------------------------------
 --  What it does: Wires the Reticle Targeting dropdown (Off / Standard / Strict Crosshair;
---  to or from Off = reload + ConfigReticleTargeting), macroInjectionClickCastOnly,
---  exclude / cast-at-crosshair spell multi-selects, and Target Lock (keybinds, Auto Target
---  Lock, marker, autofocus). Also hosts the Reticle Targeting Macros shelf (below the lists).
---  The CVar and macro-preline editors live on Advanced.
+--  to or from Off = reload + ConfigReticleTargeting), macroInjectionClickCastOnly, then the
+--  sections Targeting Indicators (Target Outline, Selection Circle), Spell Rules (exclude /
+--  cast-at-crosshair / Party Wheel spell multi-selects) and Macro Composer (the macros shelf).
+--  The CVar and macro-preline editors live on Advanced; Target Lock has its own tab
+--  (TabTargetLock.lua).
 --  Architecture / how it works:
 --    • DB.char: reticleTargeting + strictCrosshair (one dropdown, mapped by
 --      CM.Get/StoreReticleTargetingMode; no strict entry under a custom preline),
---      autoTargetLockOnAttack,
---      targetLockBehavior (Target Lock Behavior dropdown: toggle / switch),
 --      macroInjectionClickCastOnly, stickyCrosshair, excludeFromTargetingSpells,
 --      castAtCursorSpells.
---    • DB.global: hideFocusFrame (FocusFrameVisibility), showTargetLockMarker,
---      autofocusLockedTarget, reticleOutline (Target Outline:
---      Outline CVars via CM.ApplyReticleOutlineCVars), selectionCircleMode (Selection Circle
---      dropdown: circle / name CVars via CM.ApplyReticleSelectionCircleCVars).
+--    • Party Wheel Spells (under Cast At Crosshair): char.partyWheelSpells (spell-ID CSV) →
+--      CM.PartyWheelRefresh(true) (Core/RadialMenu/PartyWheel.lua) re-routes the bar keys; disabled
+--      without Reticle Targeting or with Click Casting Only.
+--    • DB.global: reticleOutline (Target Outline: Outline CVars via
+--      CM.ApplyReticleOutlineCVars), selectionCircleMode (Selection Circle dropdown:
+--      circle / name CVars via CM.ApplyReticleSelectionCircleCVars).
 --    • macroInjectionClickCastOnly disabled/forced when ThirdPartyActionBarsActive.
 --    • Spell lists stored as spell-ID CSV; membership in TargetingMacroBuilder.
 --    • Macros shelf: round icons of ACM-built macros (CM.EnumerateComposedMacros);
 --      drag/click = PickupMacro, right-click edits, "+" opens the Macro Composer.
---    • Target Lock keybinds go through TryApplyBindingChange + AssignNamedKeybind.
---  Does not: Own CVar override table UI (ReticleCVarEditor*) or secure proxies.
+--  Does not: Own CVar override table UI (ReticleCVarEditor*), Target Lock options
+--  (TabTargetLock.lua) or secure proxies.
 --  Related: Core/Runtime/CVarManager.lua, Core/ClickCasting/BindingOverrides.lua,
---  Core/ClickCasting/TargetingMacroBuilder.lua, Core/Crosshair/FocusNameplateMarker.lua,
+--  Core/ClickCasting/TargetingMacroBuilder.lua, UI/Options/Tabs/TabTargetLock.lua,
 --  UI/Options/SpellMultiSelect.lua, UI/Options/Tabs/TabAdvanced.lua,
 --  UI/Editors/ReticleCVarEditorPanel.lua,
 --  UI/Editors/TargetingMacroPrelinesEditor.lua
@@ -35,7 +36,6 @@ local _G = _G
 
 -- WoW API
 local CreateFrame = _G.CreateFrame
-local GetBindingKey = _G.GetBindingKey
 local InCombatLockdown = _G.InCombatLockdown
 local PickupMacro = _G.PickupMacro
 
@@ -57,12 +57,6 @@ local SELECTION_CIRCLE_VALUES = {
   hidden = L["Hidden"],
 }
 local SELECTION_CIRCLE_ORDER = { "target", "locked", "soft", "hidden" }
-
-local TARGET_LOCK_BEHAVIOR_VALUES = {
-  toggle = L["Toggle"],
-  switch = L["Switch Target"],
-}
-local TARGET_LOCK_BEHAVIOR_ORDER = { "toggle", "switch" }
 
 local RELOAD_CONFIRM = L["A UI Reload is required when making this change. Proceed?"]
 
@@ -91,7 +85,8 @@ local function ReticleModeTooltip()
     lines = {
       {
         label = L["Off"],
-        value = L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."],
+        value = L["Tab-targeting as the game normally does it."],
+        warning = L["Switching to or from Off reloads the UI."],
       },
       {
         label = L["Standard"],
@@ -274,46 +269,27 @@ local function BuildMacroShelf(parent, width, onHeight)
   return shelf
 end
 
-local MACRO_LABEL = L["Reticle Targeting Macros"]
+local MACRO_LABEL = L["Reticle Targeting Macros"] -- search name of the shelf row
 local MACRO_DESC =
-  L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."]
+  L["Your own macros don't get Reticle Targeting. Create them here, then drag them to your bars."]
 
---- Option row (label + description above, full-width shelf below). Returns the row frame and
---- its height; `onHeight` is called when the shelf grows or shrinks.
+--- Row holding the full-width shelf. Returns the row frame and its height; `onHeight` is
+--- called when the shelf grows or shrinks.
 local function BuildMacroShelfRow(parent, width, onHeight)
   local row = CreateFrame("Frame", nil, parent)
   row:SetWidth(width)
-  local textW = width - 16
-
-  local label = UI.CreateFontString(row, "OVERLAY", UI.Fonts.base, "GameFontHighlight")
-  label:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -4)
-  label:SetJustifyH("LEFT")
-  label:SetWidth(textW)
-  label:SetText(MACRO_LABEL)
-  label:SetTextColor(C.text[1], C.text[2], C.text[3])
-  row.label = label -- the "i" button (UI.AttachInfoButton) sits after it
-
-  local desc = UI.CreateFontString(row, "OVERLAY", UI.Fonts.small, "GameFontNormal")
-  desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -4)
-  desc:SetWidth(textW)
-  desc:SetJustifyH("LEFT")
-  desc:SetJustifyV("TOP")
-  desc:SetWordWrap(true)
-  desc:SetTextColor(unpack(C.textDim))
-  desc:SetText(MACRO_DESC)
 
   local shelf
   local function Measure()
-    local head = 4 + label:GetStringHeight() + 4 + desc:GetStringHeight() + 10
-    local h = head + (shelf and shelf.visibleHeight or SHELF_ICON) + 4
+    local h = 4 + (shelf and shelf.visibleHeight or SHELF_ICON) + 4
     row:SetHeight(h)
     return h
   end
 
-  shelf = BuildMacroShelf(row, textW, function()
+  shelf = BuildMacroShelf(row, width - 16, function()
     onHeight(Measure())
   end)
-  shelf:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -10)
+  shelf:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -4)
   return row, Measure()
 end
 
@@ -328,7 +304,7 @@ UI.Options.AddTab({
     )
     ctx:Dropdown({
       label = L["Reticle Targeting Behavior"],
-      desc = L["Aim the crosshair at units to pick targets instead of tab-targeting."],
+      desc = L["Aim at units to target them, instead of Tab."],
       helpTooltip = ReticleModeTooltip,
       values = RETICLE_MODE_VALUES,
       order = ReticleModeOrder,
@@ -357,7 +333,7 @@ UI.Options.AddTab({
     })
     ctx:Toggle({
       label = L["Start Auto Attack With Abilities"],
-      desc = L["Your harmful abilities also start auto attack on your hostile target."],
+      desc = L["Harmful abilities also start auto attack."],
       helpTooltip = {
         title = L["Start Auto Attack With Abilities"],
         stacked = true,
@@ -382,239 +358,6 @@ UI.Options.AddTab({
         return not CM.DB.char.reticleTargeting
       end,
     })
-    ctx:Gap()
-    ctx:SpellMultiSelect({
-      label = L["Excluded Spells"],
-      desc = L["Spells to skip the reticle targeting logic."],
-      charSpecific = true,
-      get = function()
-        return CM.DB.char.excludeFromTargetingSpells or ""
-      end,
-      set = function(value)
-        CM.DB.char.excludeFromTargetingSpells = value and strtrim(value) or ""
-        if CM.RefreshClickCastMacros then
-          CM.RefreshClickCastMacros()
-        end
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:SpellMultiSelect({
-      label = L["Cast at Crosshair"],
-      desc = L["Ground spells to cast at the crosshair location."],
-      charSpecific = true,
-      get = function()
-        return CM.DB.char.castAtCursorSpells or ""
-      end,
-      set = function(value)
-        CM.DB.char.castAtCursorSpells = value and strtrim(value) or ""
-        if CM.RefreshClickCastMacros then
-          CM.RefreshClickCastMacros()
-        end
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-
-    -- Macro shelf: an option row whose height follows the icon rows, so the rest of the tab
-    -- (and the scroll content) moves when macros wrap onto a second row.
-    local shelfItem
-    local lastBase -- visible content height last applied to ctx.content (nil while building)
-    local shelfRow, shelfH = BuildMacroShelfRow(ctx.content, ctx.width, function(h)
-      if shelfItem and shelfItem.height ~= h then
-        shelfItem.height = h
-        ctx:Reflow()
-        if lastBase then
-          local base = -ctx.y - ctx.gap
-          ctx.content:SetHeight(ctx.content:GetHeight() + base - lastBase)
-          lastBase = base
-        end
-      end
-    end)
-    ctx:PlaceFrame(shelfRow, shelfH)
-    shelfItem = ctx.items[#ctx.items]
-    -- Custom row: ctx:Place would also have added the wizard "i" button.
-    local wizard = CM.Wizard
-    local macroStep = wizard and wizard.FindStep and wizard.FindStep("reticle", nil, MACRO_LABEL)
-    if macroStep then
-      UI.AttachInfoButton({ frame = shelfRow }, function()
-        wizard.ShowInfo(macroStep)
-      end)
-    end
-    -- Custom row: add the search metadata ctx:Place would have attached.
-    if ctx.search then
-      UI.Options.RegisterControl({
-        frame = shelfRow,
-        height = shelfH,
-        search = {
-          label = MACRO_LABEL,
-          desc = MACRO_DESC,
-          tab = ctx.search.tab,
-          group = ctx.search.group,
-          section = ctx.section,
-        },
-      })
-    end
-
-    ctx:Gap()
-    ctx:Header(L["TARGET LOCK"])
-    ctx:Description({
-      text = L["Lock onto a target to prevent accidental switching, and cycle between units to prioritize specific ones."],
-      warning = L["Warning: Target Lock uses your Focus Target. Anything else that sets your focus will interfere with it."],
-    })
-
-    ctx:Keybind({
-      label = L["Target Lock Keybind"],
-      desc = L["Lock the reticle to a target, preventing it from swapping."],
-      get = function()
-        return (GetBindingKey("Combat Mode - Toggle Focus Target"))
-      end,
-      set = function(key)
-        CM.TryApplyBindingChange(L["target lock keybinding"], function()
-          CM.AssignNamedKeybind("Combat Mode - Toggle Focus Target", key)
-        end)
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:Keybind({
-      label = L["Cycle Lock - Next"],
-      desc = L["Move Target Lock to the next valid nearby target."],
-      get = function()
-        return GetBindingKey("Combat Mode - Cycle Focus Next")
-      end,
-      set = function(key)
-        CM.TryApplyBindingChange(L["cycle focus next keybinding"], function()
-          CM.AssignNamedKeybind("Combat Mode - Cycle Focus Next", key)
-        end)
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:Keybind({
-      label = L["Cycle Lock - Previous"],
-      desc = L["Move Target Lock to the previous valid nearby target."],
-      get = function()
-        return GetBindingKey("Combat Mode - Cycle Focus Previous")
-      end,
-      set = function(key)
-        CM.TryApplyBindingChange(L["cycle focus previous keybinding"], function()
-          CM.AssignNamedKeybind("Combat Mode - Cycle Focus Previous", key)
-        end)
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:Dropdown({
-      label = L["Target Lock Behavior"],
-      desc = L["What the Target Lock key does when you press it."],
-      helpTooltip = {
-        title = L["Target Lock Behavior"],
-        stacked = true,
-        lines = {
-          {
-            label = L["Toggle"],
-            value = L["Locks your target, or the unit under the crosshair. Tap again to unlock."],
-          },
-          {
-            label = L["Switch Target"],
-            value = L["Locks the unit under the crosshair, replacing any current lock. Tap with nothing under the crosshair to unlock. Aiming at the unit you already locked keeps the lock."],
-          },
-        },
-      },
-      values = TARGET_LOCK_BEHAVIOR_VALUES,
-      order = TARGET_LOCK_BEHAVIOR_ORDER,
-      get = function()
-        local mode = CM.DB.char.targetLockBehavior
-        return TARGET_LOCK_BEHAVIOR_VALUES[mode] and mode or "toggle"
-      end,
-      set = function(value)
-        CM.DB.char.targetLockBehavior = value
-        CM.ApplyToggleFocusTargetBinding()
-        -- Click-cast Toggle Focus actions use the same behaviour.
-        CM.RefreshClickCastMacros()
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:Toggle({
-      label = L["Auto Target Lock"],
-      desc = L["Target Lock engages automatically when attacking units. In Support Mode it only locks the ally you heal."],
-      charSpecific = true,
-      confirm = true,
-      confirmText = RELOAD_CONFIRM,
-      reload = true,
-      get = function()
-        return CM.DB.char.autoTargetLockOnAttack
-      end,
-      set = function(value)
-        CM.DB.char.autoTargetLockOnAttack = value
-        CM.ReloadUI()
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:Toggle({
-      label = L["Hide Focus Frame"],
-      desc = L["Hide Blizzard's focus frame. Your focus and Target Lock are kept."],
-      get = function()
-        return CM.DbBool(CM.DB.global.hideFocusFrame, false)
-      end,
-      set = function(value)
-        CM.DB.global.hideFocusFrame = value
-        CM.ApplyFocusFrameVisibility()
-      end,
-    })
-    ctx:Toggle({
-      label = L["Target Lock Marker"],
-      desc = L["Show a crosshair marker on the nameplate of the locked target."],
-      get = function()
-        return CM.DB.global.showTargetLockMarker ~= false
-      end,
-      set = function(value)
-        CM.DB.global.showTargetLockMarker = value
-        if CM.ClearFocusNameplateMarker then
-          CM.ClearFocusNameplateMarker()
-        end
-        if value and CM.UpdateFocusNameplateMarker then
-          CM.UpdateFocusNameplateMarker()
-        end
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-      end,
-    })
-    ctx:Toggle({
-      label = L["Focus Locked Target"],
-      desc = L["Pulls the camera toward your locked target, keeping it in focus. Works on hostile targets only."],
-      watermarkWhenDisabled = function()
-        if CM.MotionSicknessProtectionOn and CM.MotionSicknessProtectionOn() == true then
-          return L["Disabled while Motion Sickness Protection is on"]
-        end
-        return nil
-      end,
-      get = function()
-        return CM.DB.global.autofocusLockedTarget == true
-      end,
-      set = function(value)
-        CM.DB.global.autofocusLockedTarget = value
-        if CM.SyncTargetFocusFromFocusUnit then
-          CM.SyncTargetFocusFromFocusUnit()
-        end
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting
-          or (CM.MotionSicknessProtectionOn and CM.MotionSicknessProtectionOn() == true)
-      end,
-    })
-
     ctx:Gap()
     ctx:Header({ text = L["TARGETING INDICATORS"] })
     ctx:Description(
@@ -642,7 +385,7 @@ UI.Options.AddTab({
     })
     ctx:Dropdown({
       label = L["Selection Circle"],
-      desc = L["Which target gets Blizzard's selection circle underneath their feet."],
+      desc = L["Which target gets Blizzard's selection circle."],
       helpTooltip = {
         title = L["Selection Circle"],
         stacked = true,
@@ -654,7 +397,7 @@ UI.Options.AddTab({
           { label = L["Locked Target Only"], value = L["The circle only under your Target Lock."] },
           {
             label = L["Soft Target (Blizzard)"],
-            value = L["Let Blizzard control the behaviour of ObjectSelectionCircle and UnitNameFocused."],
+            value = L["Leaves it to the game."],
             warning = L["Blizzard picks the soft target from an arc in front of your character model. It does not take the crosshair position or the Shoulder Offset into account."],
           },
           { label = L["Hidden"], value = L["No selection circle."] },
@@ -674,6 +417,121 @@ UI.Options.AddTab({
         return not CM.DB.char.reticleTargeting
       end,
     })
+    ctx:Gap()
+    ctx:Header(L["SPELL RULES"])
+    ctx:Description(
+      L["Make exceptions for specific spells: leave one out of Reticle Targeting, place a ground spell at the crosshair without the targeting circle, or aim a helpful spell with the Party Wheel."]
+    )
+
+    ctx:SpellMultiSelect({
+      label = L["Excluded Spells"],
+      desc = L["Spells that ignore Reticle Targeting."],
+      helpTooltip = {
+        title = L["Excluded Spells"],
+        text = L["No target is picked before these spells cast, so they go where the game would normally send them, usually your current target."],
+      },
+      charSpecific = true,
+      get = function()
+        return CM.DB.char.excludeFromTargetingSpells or ""
+      end,
+      set = function(value)
+        CM.DB.char.excludeFromTargetingSpells = value and strtrim(value) or ""
+        if CM.RefreshClickCastMacros then
+          CM.RefreshClickCastMacros()
+        end
+      end,
+      disabled = function()
+        return not CM.DB.char.reticleTargeting
+      end,
+    })
+    ctx:SpellMultiSelect({
+      label = L["Cast At Crosshair"],
+      desc = L["Ground spells to cast at the crosshair location."],
+      helpTooltip = {
+        title = L["Cast At Crosshair"],
+        text = L["One press drops the spell at your crosshair, with no targeting circle to click. Only add ground-targeted spells."],
+      },
+      charSpecific = true,
+      get = function()
+        return CM.DB.char.castAtCursorSpells or ""
+      end,
+      set = function(value)
+        CM.DB.char.castAtCursorSpells = value and strtrim(value) or ""
+        if CM.RefreshClickCastMacros then
+          CM.RefreshClickCastMacros()
+        end
+      end,
+      disabled = function()
+        return not CM.DB.char.reticleTargeting
+      end,
+    })
+    ctx:SpellMultiSelect({
+      label = L["Party Wheel Spells"],
+      desc = L["Helpful spells that open a party targeting wheel while their key is held."],
+      helpTooltip = {
+        title = L["Party Wheel Spells"],
+        stacked = true,
+        lines = {
+          { label = L["Flick and release"], value = L["Casts on that party member."] },
+          { label = L["Return to center"], value = L["Casts on yourself."] },
+          {
+            label = L["Tap"],
+            value = L["Casts on your friendly target, or yourself if none is selected."],
+          },
+        },
+      },
+      charSpecific = true,
+      spellFilter = CM.PartyWheelIsEligibleSpell,
+      get = function()
+        return CM.DB.char.partyWheelSpells or ""
+      end,
+      set = function(value)
+        CM.DB.char.partyWheelSpells = value and strtrim(value) or ""
+        if CM.PartyWheelRefresh then
+          CM.PartyWheelRefresh(true)
+        end
+      end,
+      disabled = function()
+        return not CM.DB.char.reticleTargeting or CM.DB.char.macroInjectionClickCastOnly
+      end,
+    })
+
+    ctx:Gap()
+    ctx:Header(L["MACRO COMPOSER"])
+    ctx:Description(MACRO_DESC)
+
+    -- Macro shelf: a custom row whose height follows the icon rows, so the rest of the tab
+    -- (and the scroll content) moves when macros wrap onto a second row.
+    local shelfItem
+    local lastBase -- visible content height last applied to ctx.content (nil while building)
+    local shelfRow, shelfH = BuildMacroShelfRow(ctx.content, ctx.width, function(h)
+      if shelfItem and shelfItem.height ~= h then
+        shelfItem.height = h
+        ctx:Reflow()
+        if lastBase then
+          local base = -ctx.y - ctx.gap
+          ctx.content:SetHeight(ctx.content:GetHeight() + base - lastBase)
+          lastBase = base
+        end
+      end
+    end)
+    ctx:PlaceFrame(shelfRow, shelfH)
+    shelfItem = ctx.items[#ctx.items]
+    -- Custom row: add the search metadata ctx:Place would have attached.
+    if ctx.search then
+      UI.Options.RegisterControl({
+        frame = shelfRow,
+        height = shelfH,
+        search = {
+          label = MACRO_LABEL,
+          desc = MACRO_DESC,
+          tab = ctx.search.tab,
+          group = ctx.search.group,
+          section = ctx.section,
+        },
+      })
+    end
+
     lastBase = -ctx.y - ctx.gap
   end,
 })

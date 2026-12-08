@@ -10,7 +10,7 @@
 --    • Embedded instances call onChange live; standalone uses swatchFunc/cancelFunc opts.
 --  Does not: Register options controls or persist settings (caller's onChange/set).
 --  Related: UI/Options/Draw.lua, UI/Options/OptionsPanel.lua, UI/Options/Widgets.lua,
---  UI/Editors/CrosshairColorsEditor.lua
+--  UI/Editors/CrosshairTextureEditor.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L

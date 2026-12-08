@@ -10,6 +10,8 @@
 --    • CreateTextures = CastProgress swipe + successPulse.
 --    • Tick = CastProgress.TickBreak when break active, else press/pulse.
 --    • CM.OnAssistedHighlightSpellCast / OnAssistedHighlightAssistedActionCast.
+--    • BeginHold / EndHold: the player prompt's hold swipe (reverse-fills the cast swipe
+--      Cooldown), then press + pulse.
 --  Does not: Own chrome, ProcLoop/glow/fade, or swipe/break internals (siblings).
 --  Related: Core/Crosshair/AssistedHighlight/CastProgress.lua,
 --  Core/Crosshair/AssistedHighlight/Assist.lua, Core/Crosshair/AssistedHighlight/Motion.lua,
@@ -53,6 +55,10 @@ local ASSIST_PULSE_END_SIZE = 64
 local SUCCESS_FEEDBACK_COALESCE_SEC = ASSIST_PULSE_DURATION
 local RECENT_SHOWN_TTL = 0.9
 local RECENT_SHOWN_MAX = 4
+
+-- Player-prompt hold: the cast swipe fills over the hold, then the same press + pulse plays.
+local holdStart = nil
+local holdDuration = 0
 
 local recentShownSpells = {}
 local pressActive = false
@@ -274,6 +280,31 @@ local function UpdateAssistPress(elapsed)
   visual:SetScale(scale)
 end
 
+local function HideHoldSwipe()
+  local frame = HostFrame()
+  local cd = frame and frame.cooldown
+  if cd then
+    cd:SetCooldown(0, 0)
+    cd:Hide()
+    -- The cast swipe drains; only the hold fills.
+    if cd.SetReverse then
+      cd:SetReverse(false)
+    end
+  end
+end
+
+local function UpdateHold()
+  if not holdStart then
+    return
+  end
+  if (GetTime() - holdStart) >= holdDuration then
+    holdStart = nil
+    HideHoldSwipe()
+    BeginAssistPress()
+    BeginAssistPulse()
+  end
+end
+
 --- Press + outward pulse when the suggested spell is cast.
 local function BeginCorrectCastFeedback()
   if CastProgress and CastProgress.IsBreakActive and CastProgress.IsBreakActive() then
@@ -343,6 +374,34 @@ function Feedback.CreateTextures(frame, visual, assets)
   end
 end
 
+--- Starts the player-prompt hold swipe (`seconds` long); the press + pulse follow when it fills.
+function Feedback.BeginHold(seconds)
+  local frame = HostFrame()
+  local cd = frame and frame.cooldown
+  if not (cd and seconds and seconds > 0) then
+    return
+  end
+  holdStart = GetTime()
+  holdDuration = seconds
+  if cd.SetReverse then
+    cd:SetReverse(true)
+  end
+  cd:SetCooldown(holdStart, seconds)
+  cd:Show()
+  local driver = HostAnimDriver()
+  if driver then
+    driver:Show()
+  end
+end
+
+--- Key released (or the prompt went away): drop the swipe without the pulse.
+function Feedback.EndHold()
+  if holdStart then
+    holdStart = nil
+    HideHoldSwipe()
+  end
+end
+
 function Feedback.IsBreakActive()
   return CastProgress and CastProgress.IsBreakActive and CastProgress.IsBreakActive() or false
 end
@@ -367,6 +426,7 @@ function Feedback.StopAll()
   end
   StopAssistPress()
   StopAssistPulse()
+  Feedback.EndHold()
 end
 
 --- AnimDriver tick. Returns true when break owns the frame (skip fade/glow).
@@ -375,6 +435,7 @@ function Feedback.Tick(elapsed)
     CastProgress.TickBreak(elapsed)
     return true
   end
+  UpdateHold()
   UpdateAssistPress(elapsed)
   UpdateAssistPulse(elapsed)
   return false

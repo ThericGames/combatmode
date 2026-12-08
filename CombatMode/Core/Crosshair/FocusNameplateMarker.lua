@@ -20,12 +20,11 @@
 --      even if no nameplate is visible. Unlock / marker-off Clears and restores.
 --    • Marker tint uses CM.GetCrosshairReactionColor("focus") → effective hostile; in Support
 --      Mode (the lock is an ally there) the "support" color instead (GetFocusColorState).
---    • Anchors centered on Blizzard/Platynator/Plater health bar (IsVisible + under-plate).
---      Platynator, then Plater (plate.unitFrame.healthBar), are preferred over
---      UnitFrame.healthBar; widgets iterated with pairs
---      (array or map). Secret bar sizes are treated as plausible, not rejected.
---    • Plate GetWidth/GetAlpha/GetScale probes are secret-safe (issecretvalue) so instance
---      taint cannot error while scanning StatusBars.
+--    • Anchors at global.targetLockMarkerX/Y from the Blizzard/Platynator/Plater health bar
+--      centre, through an unscaled holder frame so arrive scaling cannot move it. Platynator,
+--      then Plater (plate.unitFrame.healthBar), are preferred over UnitFrame.healthBar;
+--      widgets iterated with pairs. Secret bar sizes are treated as plausible.
+--    • Plate size/alpha/scale probes are secret-safe (issecretvalue) under instance taint.
 --    • Driven by PLAYER_FOCUS_CHANGED + NAME_PLATE_UNIT_ADDED/REMOVED via EventRouter.
 --    • Settled also pulses every PULSE_INTERVAL seconds: a ghost copy (child frame of the
 --      marker) swells and fades, like the reticle's Support Mode swap.
@@ -33,7 +32,7 @@
 --      flashElapsed also survives recycle. True unlock clears the session.
 --  Does not: Own focus macros, Target Lock keybind, sounds, or third-party nameplate restyles.
 --  Related: Core/Crosshair/Crosshair.lua, Core/Crosshair/Animations.lua,
---  Core/Runtime/EventRouter.lua, Constants/Assets.lua, UI/Options/Tabs/TabGeneral.lua
+--  Core/Runtime/EventRouter.lua, UI/Options/Tabs/TabTargetLock.lua, UI/Editors/TargetLockMarkerEditor.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local _G = _G
@@ -97,6 +96,7 @@ local sizeRetryCount = 0
 local waitingForPlate = false
 
 local markerFrame
+local holderFrame -- unscaled point at the saved offset; the marker centres on it
 local driverFrame
 
 -- Public number for compares/arithmetic; secret measures (e.g. tainted StatusBar
@@ -455,6 +455,32 @@ local function HideMarkerInstant()
   end
 end
 
+local function GetMarkerOffset()
+  local g = CM.DB and CM.DB.global
+  if not g then
+    return 0, 0
+  end
+  return PublicNumber(g.targetLockMarkerX, 0), PublicNumber(g.targetLockMarkerY, 0)
+end
+
+-- A SetPoint offset is multiplied by the anchored frame's scale, so an offset on the marker would
+-- slide during the arrive animation. The offset goes on a holder that is never scaled instead.
+local function PlaceHolder(parent, anchor)
+  if not holderFrame then
+    holderFrame = CreateFrame("Frame", nil, UIParent)
+    holderFrame:SetSize(1, 1)
+    holderFrame:EnableMouse(false)
+  end
+  holderFrame:SetParent(parent)
+  if holderFrame.SetIgnoreParentScale then
+    holderFrame:SetIgnoreParentScale(true)
+  end
+  holderFrame:ClearAllPoints()
+  local x, y = GetMarkerOffset()
+  holderFrame:SetPoint("CENTER", anchor, "CENTER", x, y)
+  return holderFrame
+end
+
 -- Parent to nameplate root (not the health StatusBar): bar alpha fades from
 -- Platynator/Blizzard would otherwise multiply with our color pulse.
 local function AnchorMarkerCentered(plate, anchor, resetColor)
@@ -474,7 +500,7 @@ local function AnchorMarkerCentered(plate, anchor, resetColor)
   marker:SetFrameStrata(strata)
   marker:SetFrameLevel((anchor.GetFrameLevel and anchor:GetFrameLevel() or 0) + 50)
   marker:ClearAllPoints()
-  marker:SetPoint("CENTER", anchor, "CENTER", 0, 0)
+  marker:SetPoint("CENTER", PlaceHolder(parent, anchor), "CENTER", 0, 0)
   marker:SetSize(MARKER_SIZE, MARKER_SIZE)
   ApplyTexture(marker.icon, resetColor)
   return marker
@@ -655,6 +681,19 @@ end
 
 function CM.ClearFocusNameplateMarker()
   DismissMarkerInstant()
+end
+
+--- Moves a marker that is on screen to the saved offset (Marker Position editor).
+function CM.RefreshFocusNameplateMarkerPosition()
+  if activePlate and activeAnchor then
+    PlaceHolder(activePlate, activeAnchor)
+  end
+end
+
+--- Texture, tint and size of the marker, for the editor preview.
+function CM.GetFocusNameplateMarkerLook()
+  local r, g, b, a = GetFocusColor()
+  return GetMarkerTexturePath(), MARKER_SIZE, r, g, b, a
 end
 
 function CM.UpdateFocusNameplateMarker()

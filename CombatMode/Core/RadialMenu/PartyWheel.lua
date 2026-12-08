@@ -34,7 +34,7 @@
 --  Does not: Draw (View.lua), bind keys itself (BindingOverrides.lua), or work on left / right
 --  click (Mouse Look override bindings stop with Mouse Look, so their release never reaches it).
 --  Related: Core/RadialMenu/{Secure,View,RadialMenu}.lua, Core/ClickCasting/BindingOverrides.lua,
---  Core/ClickCasting/TargetingMacroBuilder.lua, UI/Options/Tabs/TabRadialMenu.lua,
+--  Core/ClickCasting/TargetingMacroBuilder.lua, UI/Options/Tabs/TabReticleTargeting.lua,
 --  Core/Runtime/SpellRanks.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...

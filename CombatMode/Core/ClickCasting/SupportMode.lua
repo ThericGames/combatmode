@@ -237,7 +237,7 @@ end
 
 --- Pet and minion nameplates follow Cycle NPCs and Pets as a standing game setting, not the
 --- mode swap (CM.ApplySupportModePetNameplates in CVarManager). Runs when the key, the option or
---- the Nameplate Behavior dropdown changes and on load; a write that combat blocks is retried on
+--- the Nameplates dropdown changes and on load; a write that combat blocks is retried on
 --- PLAYER_REGEN_ENABLED.
 function CM.RefreshSupportModePetNameplates()
   local applied = not CM.ApplySupportModePetNameplates or CM.ApplySupportModePetNameplates()

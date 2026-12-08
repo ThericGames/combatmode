@@ -11,7 +11,7 @@
 --  Does not: Evaluate visibility or call MouselookStop.
 --  Related: UI/Options/SpellMultiSelect.lua, UI/Options/Widgets.lua,
 --  Core/FreeLook/AutoCursorUnlock.lua, Constants/FrameWatch.lua,
---  UI/Options/Tabs/TabAutoCursorUnlock.lua
+--  UI/Options/Tabs/TabGeneral.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L

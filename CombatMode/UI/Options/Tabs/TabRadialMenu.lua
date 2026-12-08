@@ -10,7 +10,8 @@
 --  on a slice adds one from a searchable dropdown, dropping a spell, item, toy, mount or macro adds
 --  it too, and scrolling steps through them. Clicking the slice replaces the shown one (the same
 --  dropdown also removes it or makes it first). Right-click removes the shown action, or the slice
---  when it has one or none (never the last slice); drag a slice onto another to reorder.
+--  when it has one or none (never the last slice); drag a slice onto another to reorder. A "?"
+--  beside the wheel explains all this.
 --  Architecture / how it works:
 --    • Reads and writes only through Core/RadialMenu/Data.lua (CM.RadialCreateWheel,
 --      CM.RadialAddAction, CM.RadialAddSlice...), which re-store the secure wheel (queued in combat).
@@ -21,9 +22,8 @@
 --    • No master toggle: an unbound key disables the radial menu.
 --    • Radial Menu Style + Scale (global.radialStyle / radialScale) re-store both live wheels; the
 --      editor keeps its own fixed size.
---    • Party Wheel Spells (under the scale slider): char.partyWheelSpells (spell-ID CSV, SpellMultiSelect) →
---      CM.PartyWheelRefresh(true) (Core/RadialMenu/PartyWheel.lua) re-routes the bar keys.
---  Does not: Store wheels (Core/RadialMenu/Data.lua) or draw the in-game wheel (View.lua).
+--  Does not: Store wheels (Core/RadialMenu/Data.lua), draw the in-game wheel (View.lua) or hold the
+--  Party Wheel Spells list (TabReticleTargeting.lua).
 --  Related: Core/RadialMenu/{Data,Actions}.lua, UI/Options/OptionsPanel.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
@@ -71,6 +71,7 @@ local ARROW_SIZE = 20
 -- Ring the wheel art's slices span, from the middle (art pixels, scaled by EDITOR_SCALE); the inner
 -- edge is the active style's `ring`.
 local RING_OUTER = 215
+local HELP_OFFSET = 150 -- the editor's "?", right of and above the wheel's centre
 local BG_KEEP = 600 -- art pixels of the background drawn in the editor (full width of the visible fade)
 local SLICE_BTN = 40
 local BADGE_SIZE = 16 -- the "+" (add an action) badge on a slice's side facing the wheel's centre
@@ -543,8 +544,7 @@ local function BuildWheelRow(ctx)
   local row = CreateFrame("Frame", nil, ctx.content)
   -- The wheel art has empty margin around its ring, so the area may overlap the pip row a little.
   local wheelTop = TITLE_H + PIP_H - 6
-  local hintTop = wheelTop + AREA + 8
-  local height = hintTop + 48
+  local height = wheelTop + AREA
   row:SetHeight(height)
 
   -- Title with the page arrows either side; clicking the title renames the wheel.
@@ -1210,18 +1210,26 @@ local function BuildWheelRow(ctx)
     OpenWheelMenu(self)
   end)
 
-  local hint = UI.CreateFontString(row, "OVERLAY", UI.Fonts.desc, "GameFontHighlightSmall")
-  hint:SetPoint("TOP", row, "TOP", 0, -hintTop)
-  hint:SetWidth(AREA + 80)
-  hint:SetJustifyH("CENTER")
-  hint:SetWordWrap(true)
-  hint:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3])
-  hint:SetText(
-    format(
-      L["Each slice holds up to %d actions: click its + to add one, then scroll over the slice to see them.\nClick a slice to replace an action, or drop a spell, item, toy, mount or macro on it.\nDrag a slice to reorder it. Right-click to remove."],
-      LAYOUT.MAX_ACTIONS
-    )
-  )
+  -- How the editor works, on a "?" off the wheel's top right.
+  local help = UI.CreateHelpBadge(area, {
+    title = WHEELS_LABEL,
+    stacked = true,
+    lines = {
+      {
+        label = L["Add an action"],
+        value = format(L["Click a slice's + (up to %d per slice)."], LAYOUT.MAX_ACTIONS),
+      },
+      { label = L["See actions"], value = L["Scroll over the slice."] },
+      {
+        label = L["Replace"],
+        value = L["Click the slice, or drop a spell, item, toy, mount or macro on it."],
+      },
+      { label = L["Reorder"], value = L["Drag a slice around the wheel."] },
+      { label = L["Remove"], value = L["Right-click."] },
+    },
+  })
+  help:SetPoint("CENTER", area, "CENTER", HELP_OFFSET, HELP_OFFSET)
+  help:SetFrameLevel(hit:GetFrameLevel() + 5) -- the wheel's mouse target reaches under it
 
   local shownWheel
   function Update()
@@ -1335,7 +1343,11 @@ UI.Options.AddTab({
 
     ctx:Keybind({
       label = L["Radial Menu Keybind"],
-      desc = L["Hold to open the radial menu, aim at a slice, then release to activate it. Scroll to cycle the actions of an aimed slice, or to switch between wheels."],
+      desc = L["Hold to open, aim, then release."],
+      helpTooltip = {
+        title = L["Radial Menu Keybind"],
+        text = L["Scroll while aiming at a slice to cycle its actions. Scroll anywhere else to switch wheels."],
+      },
       get = function()
         return GetBindingKey(BIND_NAME)
       end,
@@ -1375,25 +1387,6 @@ UI.Options.AddTab({
       set = function(value)
         CM.DB.global.radialScale = value
         ApplyWheelLook()
-      end,
-    })
-
-    ctx:SpellMultiSelect({
-      label = L["Party Wheel Spells"],
-      desc = L["Helpful spells that open a party targeting wheel while their key is held. Flick toward a party member and release to cast on them, or return to the center to cast on yourself. Tap to cast on your friendly target, or yourself if none is selected."],
-      charSpecific = true,
-      spellFilter = CM.PartyWheelIsEligibleSpell,
-      get = function()
-        return CM.DB.char.partyWheelSpells or ""
-      end,
-      set = function(value)
-        CM.DB.char.partyWheelSpells = value and _G.strtrim(value) or ""
-        if CM.PartyWheelRefresh then
-          CM.PartyWheelRefresh(true)
-        end
-      end,
-      disabled = function()
-        return not CM.DB.char.reticleTargeting or CM.DB.char.macroInjectionClickCastOnly
       end,
     })
 

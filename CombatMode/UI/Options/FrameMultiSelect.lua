@@ -3,7 +3,7 @@
 ---------------------------------------------------------------------------------------
 --  What it does: UI.MakeFrameMultiSelect — pill chips of frame names (Blizzard and addon
 --  windows) that can be typed with suggestions or picked straight from the screen with the
---  inspect button. Used for the Auto Unlock "Extra Frames" list; stored as a comma-separated
+--  inspect button. Used for the Auto Unlock "Extra Windows" list; stored as a comma-separated
 --  list of frame names. Thin wrapper around
 --  UI.MakePillMultiSelect in Widgets.lua (token-keyed chips instead of spell IDs).
 --  Architecture / how it works:
@@ -25,7 +25,7 @@
 --      receives the click.
 --  Does not: Evaluate visibility for the unlock itself (Core/FreeLook/AutoCursorUnlock.lua).
 --  Related: UI/Options/Widgets.lua (UI.MakePillMultiSelect), UI/Options/MountMultiSelect.lua,
---  Constants/FrameWatch.lua, UI/Options/Tabs/TabAutoCursorUnlock.lua
+--  Constants/FrameWatch.lua, UI/Options/Tabs/TabGeneral.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L

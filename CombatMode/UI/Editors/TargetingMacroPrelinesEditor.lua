@@ -115,13 +115,14 @@ local function Build()
     color = UI.Colors.textDim,
     allowColors = true,
     text = format(
-      L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line.\n• Use %s to reload and pick up edits."],
+      L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line."],
       UI.AccentWrap(L["Auto Target Lock"]),
       maxLenMarkup,
       UI.AccentWrap("255"),
-      UI.SlashWrap("/click"),
-      UI.AccentWrap(L["Apply Changes"])
+      UI.SlashWrap("/click")
     ),
+    -- It reloads the UI, so it is the red note.
+    warning = format(L["Use %s to reload and pick up edits."], L["Apply Changes"]),
   })
 
   local function StateLines(autoLockOn)
@@ -198,6 +199,7 @@ local function Build()
     },
     {
       label = L["Apply Changes"],
+      accent = true,
       confirm = true,
       confirmText = RELOAD_CONFIRM,
       reload = true,

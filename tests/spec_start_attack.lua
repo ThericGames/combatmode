@@ -1,5 +1,6 @@
 -- tests/spec_start_attack.lua: Start Auto Attack With Abilities and Strict Crosshair Targeting in
--- a bar key's macro: a harmful melee spell (no range) is gated, helpful spells get neither line.
+-- a bar key's macro: a harmful melee spell (no range) is gated, one cast around you (War Stomp) is
+-- not, helpful spells get neither line.
 return function(check, CM, env)
   local spells = env.C_Spell
   local spellBook = env.C_SpellBook
@@ -23,8 +24,15 @@ return function(check, CM, env)
     return not harmful
   end)
   swap(spells, "GetSpellInfo", function()
-    return { name = "Sinister Strike", minRange = 0, maxRange = 0 }
+    return { name = "Sinister Strike", minRange = 0, maxRange = 0, spellID = 1752 }
   end)
+  local rangeText = "Melee Range"
+  swap(env, "MELEE_RANGE", "Melee Range")
+  swap(env, "C_TooltipInfo", {
+    GetSpellByID = function()
+      return { lines = { { leftText = "Sinister Strike" }, { rightText = rangeText } } }
+    end,
+  })
   swap(spells, "GetSpellSubtext", function()
     return ""
   end)
@@ -59,6 +67,21 @@ return function(check, CM, env)
     true
   )
   check("secure macro limit", #text <= 255, true)
+  check("a composer melee attack is held back", CM.SpellNeedsHostileTarget("Sinister Strike"), true)
+
+  rangeText = nil
+  text = build()
+  check("no target needed, no stop", at(text, "/stopmacro"), nil)
+  check(
+    "no target needed, conditioned attack",
+    at(text, "\n/startattack [harm]\n/click") ~= nil,
+    true
+  )
+  check("composer leaves it alone", CM.SpellNeedsHostileTarget("War Stomp"), false)
+  swap(env, "MELEE_RANGE", nil)
+  check("unreadable range stays held back", at(build(), "/stopmacro [noharm]") ~= nil, true)
+  env.MELEE_RANGE = "Melee Range"
+  rangeText = "Melee Range"
 
   -- The longest default preline (Auto Target Lock) on a main bar key still has room for it.
   char.autoTargetLockOnAttack = true

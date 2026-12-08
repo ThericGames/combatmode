@@ -1,10 +1,10 @@
 ---------------------------------------------------------------------------------------
---  UI/Editors/CrosshairTextureEditor.lua — EDITOR — crosshair texture browser
+--  UI/Editors/CrosshairTextureEditor.lua — EDITOR — Crosshair Appearance (texture browser)
 ---------------------------------------------------------------------------------------
---  What it does: Standalone editor (CM.OpenCrosshairTextureEditor) where the player picks the
+--  What it does: Standalone "Crosshair Appearance" editor (CM.OpenCrosshairTextureEditor) where the player picks the
 --  Inactive (Base) and Active texture of the crosshair separately from a thumbnail grid of every
 --  catalog texture, or applies a curated preset pair in one click. Serves both the main
---  Appearance (Crosshair tab) and the Situational Appearance (Advanced tab).
+--  appearance (cog on Enable Crosshair) and the Situational Appearance (Advanced tab).
 --  Architecture / how it works:
 --    • Target "main" writes DB.global.crosshairAppearance, "situational" writes
 --      crosshairSituationalAppearance; both store the table built by
@@ -20,12 +20,12 @@
 --    • Grid: one scroll frame of lightweight cells (texture + tinted background, no rounded
 --      9-slice per cell) built once from CM.Constants.CrosshairTextures on first open.
 --    • Every change calls CM.CreateCrosshair / CM.RefreshCrosshairAppearance (the Crosshair tab
---      live preview shows it) and UI.Options.Sync so the Appearance rows' thumbnails update.
+--      live preview shows it) and UI.Options.Sync.
 --    • Opens beside CombatModeOptionsFrame when visible; combat-guarded.
 --  Does not: Own texture data (Constants/Assets.lua), render the reticle, or edit reaction
 --  colors (UI/Editors/CrosshairColorsEditor.lua; thumbnails here use those tints).
 --  Related: UI/Options/Tabs/TabCrosshair.lua, UI/Options/Tabs/TabAdvanced.lua,
---  UI/Options/Widgets.lua (row button `previews`), Core/Crosshair/Animations.lua
+--  Core/Crosshair/Animations.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L
@@ -503,7 +503,7 @@ end
 local function Build()
   window = UI.CreateBareWindow(
     "CombatModeCrosshairTextureEditor",
-    M["TITLE"] .. " - " .. L["Crosshair Textures"],
+    M["TITLE"] .. " - " .. L["Crosshair Appearance"],
     EDITOR_W,
     EDITOR_H
   )
@@ -562,7 +562,7 @@ local function Build()
   local resetBtn = CreateFrame("Button", nil, content)
   resetBtn:SetHeight(RESET_H)
   resetBtn:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", 0, 0)
-  resetBtn:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 0, 0)
+  resetBtn:SetWidth(floor((CONTENT_W - 8) / 2))
   UI.StyleControl(resetBtn)
   local resetText = UI.CreateFontString(resetBtn, "OVERLAY", UI.Fonts.button, "GameFontNormal")
   resetText:SetPoint("CENTER")
@@ -576,6 +576,19 @@ local function Build()
       ResetIdleSlots()
       SetPair(default.BaseId, default.ActiveId)
     end
+  end)
+
+  local colorsBtn = CreateFrame("Button", nil, content)
+  colorsBtn:SetHeight(RESET_H)
+  colorsBtn:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", 0, 0)
+  colorsBtn:SetPoint("BOTTOMLEFT", resetBtn, "BOTTOMRIGHT", 8, 0)
+  UI.StyleControl(colorsBtn, "accent")
+  local colorsText = UI.CreateFontString(colorsBtn, "OVERLAY", UI.Fonts.button, "GameFontNormal")
+  colorsText:SetPoint("CENTER")
+  colorsText:SetText(L["Reaction Colors"])
+  UI.WireControlHover(colorsBtn, colorsText)
+  colorsBtn:SetScript("OnClick", function()
+    CM.OpenCrosshairColorsEditor()
   end)
 
   local gridHost = CreateFrame("Frame", nil, content)
@@ -605,7 +618,12 @@ function CM.RefreshCrosshairTextureEditor()
   Refresh()
 end
 
---- Opens the texture browser. `which` is "main" (Crosshair tab Appearance) or "situational"
+--- The editor window (nil until first opened), so the Reaction Colors window can anchor to it.
+function CM.GetCrosshairTextureEditorFrame()
+  return window
+end
+
+--- Opens the texture browser. `which` is "main" (cog on Enable Crosshair) or "situational"
 --- (Advanced tab Situational Appearance). `slot` ("base"/"active"/"mounted"/"lock"/"support",
 --- the last three main only) preselects the slot to edit.
 function CM.OpenCrosshairTextureEditor(which, slot)
@@ -640,4 +658,8 @@ function CM.OpenCrosshairTextureEditor(which, slot)
   window:Show()
   window:Raise()
   Refresh()
+  -- A Reaction Colors window that is already open moves to this editor's right.
+  if CM.AnchorCrosshairColorsEditor then
+    CM.AnchorCrosshairColorsEditor()
+  end
 end

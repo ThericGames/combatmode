@@ -21,7 +21,7 @@
 --    • IsChatInputActive checks the focused chat input when unlockWhileChatting is on.
 --  Does not: Own Lock/Unlock or ShouldFreeLookBeOff aggregation.
 --  Related: Constants/FrameWatch.lua, Core/FreeLook/FreeLookController.lua,
---  Core/Runtime/UserLuaCondition.lua, UI/Options/Tabs/TabAutoCursorUnlock.lua,
+--  Core/Runtime/UserLuaCondition.lua, UI/Options/Tabs/TabGeneral.lua,
 --  UI/Options/Tabs/TabGeneral.lua, Core/Crosshair/Crosshair.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...

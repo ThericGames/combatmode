@@ -90,6 +90,8 @@ local MOUSE_LOOK_BINDING = "Combat Mode - Mouse Look"
 local CURSOR_MODE_HOLD_THRESHOLD = 0.3
 local CURSOR_MODE_SPURIOUS_KEY_UP = 0.05
 local CURSOR_MODE_SHEATH_POLL = 0.05
+local CURSOR_MODE_DOUBLE_PRESS = 0.2 -- key-downs closer than this to the last accepted one are ignored
+local lastCursorModeDown = 0 -- GetTime() of the last accepted key-down
 -- Delay sheath-on so quick Mouse Look re-entry (e.g. pull → click → lock) does not flash.
 local SHEATH_DEBOUNCE_SEC = 1.5
 local MOUSE_BINDING_BUTTON = {
@@ -794,7 +796,8 @@ end
 -- MouselookStop() fires spurious key-up events for held keys, so we ignore
 -- key-ups within 0.3s of unlocking. A quick tap leaves the cursor free (toggle)
 -- and clears shoulder/vignette chrome once the tap is confirmed; holding longer
--- than 0.3s re-locks on release (hold) and keeps chrome.
+-- than 0.3s re-locks on release (hold) and keeps chrome. A key-down within 0.2s of the
+-- previous one is dropped, so an accidental double press cannot unlock and re-lock.
 -- Sheath polls the binding: tap sheaths after release; hold never sheaths.
 function _G.CombatMode_CursorModeKey(keystate)
   if CM.IsDefaultMouseActionBeingUsed() then
@@ -803,6 +806,13 @@ function _G.CombatMode_CursorModeKey(keystate)
   end
 
   if keystate == "down" then
+    -- A double press would unlock and straight away re-lock: keep the first press's result.
+    local now = GetTime()
+    if now - lastCursorModeDown < CURSOR_MODE_DOUBLE_PRESS then
+      CM.DebugPrint("Cursor Mode: ignored a double press.")
+      return
+    end
+    lastCursorModeDown = now
     if not IsMouselooking() then
       local unlockOnceActive = CM.DbBool(CM.DB.global.customConditionOnce, false)
         and CM.IsCustomConditionTrue()

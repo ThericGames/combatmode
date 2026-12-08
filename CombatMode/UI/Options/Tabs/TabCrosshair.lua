@@ -1,10 +1,10 @@
 ---------------------------------------------------------------------------------------
 --  UI/Options/Tabs/TabCrosshair.lua — OPTIONS TAB — Crosshair + HUD + Assist
 ---------------------------------------------------------------------------------------
---  What it does: Wires crosshair enable/cast feedback/appearance (a row with texture
---  two clickable texture tiles opening CM.OpenCrosshairTextureEditor)/scale/Y,
---  the single Assist HUD (Next-cast Suggestion + Interactable Indicator, shared side + scale +
---  distance). Situational appearance and its Lua condition are
+--  What it does: Wires crosshair enable (its cog opens CM.OpenCrosshairTextureEditor)/cast
+--  feedback/scale/Y, the single Assist HUD (Next-cast Suggestion + Interaction Prompts
+--  checklist, shared side + scale, distance).
+--  Situational appearance and its Lua condition are
 --  edited on Advanced. Live preview via SetCrosshairOptionsPreview onSelect/onDeselect;
 --  when HUD turns on without reticle targeting, applies ConfigInteractionHUDSoftTarget.
 --  Architecture / how it works:
@@ -16,7 +16,7 @@
 --      ApplyCrosshairAssistedHighlightOptions / UpdateCrosshairAssistedHighlight.
 --  Does not: Own freelook state machine or click-cast slot table UI.
 --  Related: Core/Crosshair/Crosshair.lua, Core/Crosshair/AssistedHighlight/Assist.lua, Core/Crosshair/Animations.lua,
---  Core/Runtime/CVarManager.lua, UI/Editors/CrosshairColorsEditor.lua, UI/Editors/CrosshairTextureEditor.lua,
+--  Core/Runtime/CVarManager.lua, UI/Editors/CrosshairTextureEditor.lua,
 --  UI/Options/Tabs/TabAdvanced.lua, Constants/Assets.lua, Constants/DatabaseDefaults.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
@@ -45,6 +45,45 @@ local function RefreshAssist()
   end
 end
 
+-- Interaction Prompts checklist: objects / NPCs = interactionHUD, players = interactionHUDPlayers.
+local PROMPT_VALUES = {
+  objects = L["NPCs and objects"],
+  players = L["Players"],
+}
+local PROMPT_ORDER = { "objects", "players" }
+
+local function PromptOn(id)
+  if id == "objects" then
+    return CM.DB.global.interactionHUD == true
+  end
+  return CM.IsInteractionHUDPlayersEnabled() == true
+end
+
+local function TogglePrompt(id)
+  if id == "players" then
+    CM.DB.global.interactionHUDPlayers = not PromptOn("players")
+    RefreshAssist()
+    return
+  end
+  local value = not PromptOn("objects")
+  CM.DB.global.interactionHUD = value
+  if value and CM.IsCrosshairEnabled() and not CM.DB.char.reticleTargeting then
+    CM.ConfigInteractionHUDSoftTarget()
+  end
+  CM.SyncInteractionHUDIconCVars()
+  RefreshAssist()
+end
+
+local function PromptSummary()
+  local names = {}
+  for _, id in ipairs(PROMPT_ORDER) do
+    if PromptOn(id) then
+      names[#names + 1] = PROMPT_VALUES[id]
+    end
+  end
+  return #names > 0 and table.concat(names, ", ") or L["Off"]
+end
+
 UI.Options.AddTab({
   id = "crosshair",
   label = L["Crosshair"],
@@ -62,7 +101,14 @@ UI.Options.AddTab({
 
     ctx:Toggle({
       label = L["Enable Crosshair"],
-      desc = L["While in Mouse Look, display a dynamic & reactive crosshair on your screen."],
+      desc = L["Shows a reactive crosshair while in Mouse Look."],
+      keywords = L["Crosshair Appearance"] .. " texture preset reaction colors",
+      cog = {
+        tooltip = L["Crosshair Appearance"],
+        func = function()
+          CM.OpenCrosshairTextureEditor("main")
+        end,
+      },
       get = function()
         return CM.DB.global.crosshair
       end,
@@ -86,47 +132,6 @@ UI.Options.AddTab({
         end
       end,
       disabled = CrosshairOff,
-    })
-    ctx:Button({
-      layout = "row",
-      label = L["Appearance"],
-      desc = L["Textures utilized by the crosshair for each state. Click one to pick its texture, or start from a preset."],
-      tiles = {
-        { slot = "base", caption = L["Inactive"], tint = "base" },
-        { slot = "active", caption = L["Active"], tint = "hostile" },
-        { slot = "mounted", caption = L["Mounted"], tint = "base" },
-        { slot = "lock", caption = L["Disabled"], tint = "base" },
-        { slot = "support", caption = L["Support"], tint = "support" },
-      },
-      previews = function()
-        local appearance = CM.Constants.NormalizeCrosshairAppearance(
-          CM.DB.global.crosshairAppearance
-        ) or CM.Constants.CrosshairTextureObj.Default
-        local byId = CM.Constants.CrosshairTextureById
-        local default = byId[CM.Constants.CrosshairIdleDefaultId]
-        local supportDefault = byId[CM.Constants.CrosshairSupportDefaultId]
-        return {
-          base = appearance.Base,
-          active = appearance.Active,
-          mounted = (byId[CM.DB.global.crosshairMountedId] or default).path,
-          lock = (byId[CM.DB.global.crosshairTargetLockId] or default).path,
-          support = (byId[CM.DB.global.crosshairSupportId] or supportDefault).path,
-        }
-      end,
-      func = function(slot)
-        CM.OpenCrosshairTextureEditor("main", slot)
-      end,
-      disabled = CrosshairOff,
-    })
-    ctx:Button({
-      layout = "row",
-      label = L["Reaction Colors"],
-      buttonLabel = L["Edit"],
-      desc = L["Customize the colors used by the crosshair when targeting different types of units."],
-      disabled = CrosshairOff,
-      func = function()
-        CM.OpenCrosshairColorsEditor()
-      end,
     })
     ctx:Slider({
       label = L["Scale"],
@@ -169,7 +174,7 @@ UI.Options.AddTab({
     )
     ctx:Dropdown({
       label = L["Next-cast Suggestion"],
-      desc = L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."],
+      desc = L["Shows the Assisted Highlight's next spell on your target."],
       values = {
         always = L["Always"],
         combat = L["Only In Combat"],
@@ -193,35 +198,32 @@ UI.Options.AddTab({
         return nil
       end,
     })
-    ctx:Toggle({
-      label = L["Interactable Indicator"],
-      desc = L["Show an indicator while aiming at an interactable unit or object."],
-      get = function()
-        return CM.DB.global.interactionHUD
-      end,
-      set = function(value)
-        CM.DB.global.interactionHUD = value
-        if value and CM.IsCrosshairEnabled() and not CM.DB.char.reticleTargeting then
-          CM.ConfigInteractionHUDSoftTarget()
-        end
-        CM.SyncInteractionHUDIconCVars()
-        RefreshAssist()
-      end,
+    ctx:Dropdown({
+      label = L["Interaction Prompts"],
+      keywords = "interaction hud interact players npcs objects",
+      desc = L["Shows a prompt when you aim at something interactable."],
+      helpTooltip = {
+        title = L["Interaction Prompts"],
+        stacked = true,
+        lines = {
+          {
+            label = PROMPT_VALUES.objects,
+            value = L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."],
+          },
+          {
+            label = PROMPT_VALUES.players,
+            value = L["Shows the prompt after aiming at a player for one second."],
+          },
+        },
+      },
+      multi = true,
+      values = PROMPT_VALUES,
+      order = PROMPT_ORDER,
+      isOn = PromptOn,
+      toggle = TogglePrompt,
+      summary = PromptSummary,
+      get = PromptSummary,
       disabled = CrosshairOff,
-    })
-    ctx:Toggle({
-      label = L["Player Interaction Prompt"],
-      desc = L["Show an indicator while aiming at a player for one second. Holding the Interact Key opens their context menu."],
-      get = function()
-        return CM.IsInteractionHUDPlayersEnabled()
-      end,
-      set = function(value)
-        CM.DB.global.interactionHUDPlayers = value
-        RefreshAssist()
-      end,
-      disabled = function()
-        return CrosshairOff() or not CM.IsInteractionHUDEnabled() or not CM.IsPlayerMenuEnabled()
-      end,
     })
     ctx:Dropdown({
       label = L["Position"],

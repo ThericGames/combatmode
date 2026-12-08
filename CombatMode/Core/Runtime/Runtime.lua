@@ -481,6 +481,10 @@ function CM.InitDatabase()
       sv.global.vignetteConditions = on and "mouselook" or ""
       sv.global.vignette = nil
     end
+    -- 5.6.1: Support Mode joined that list, checked by default; a turned-off vignette stays off.
+    if sv.global.vignetteConditions == "" and sv.global.vignetteInSupportMode == nil then
+      sv.global.vignetteInSupportMode = false
+    end
     -- The Interaction HUD merged into the Combat Assist HUD; it shares that HUD's layout.
     sv.global.interactionHUDSide = nil
     sv.global.interactionHUDScale = nil

@@ -162,6 +162,7 @@ local function Build()
   end
   buttons[#buttons + 1] = {
     label = L["Save Macro"],
+    accent = true,
     func = function()
       CM.SaveComposedMacro(draftName, draftBody, function()
         window:Hide()

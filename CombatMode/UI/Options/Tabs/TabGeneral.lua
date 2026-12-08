@@ -1,29 +1,26 @@
 ---------------------------------------------------------------------------------------
---  UI/Options/Tabs/TabGeneral.lua — OPTIONS TAB — Mouse Look / Camera / Interact
+--  UI/Options/Tabs/TabGeneral.lua — OPTIONS TAB — Mouse Look / Interact / Auto Unlock
 ---------------------------------------------------------------------------------------
 --  What it does: Wires Mouse Look tab controls (tab id "general") to freelook and interact binds:
---  Mouse Look keybind (+ macOS reset), Initial Mouse Look State, close windows, Interact keybind + unit, Flip Camera keybind,
---  Camera Features (respectMotionSickness, turn speed, minimum zoom, dynamic pitch,
---  shoulder offset, disable offset with mouselook); Additional Features (pulseCursor,
---  hideTooltip + tooltipModifier, sheath weapons, vignette conditions + match).
+--  Mouse Look keybind (+ macOS reset), Initial Mouse Look State, When Mouse Look Toggles
+--  checklist, Tooltips In Mouse Look dropdown; Interaction (Interact keybind + unit + the Hold For Player
+--  Menu switch); Auto Unlock (Unlock When checklist, Unlock Mounts, Extra Windows).
 --  Architecture / how it works:
---    • DB: global.pulseCursor, hideTooltip, tooltipModifier, mouseLookSpeed, dynamicPitch,
---      dynamicPitchStrength, vignetteConditions (CSV), vignetteMatch,
---      respectMotionSickness, shoulderFollowsMouseLook, sheathWeaponsWithMouselook, closeWindowsOnMouseLook,
---      mouseLookStartState, interactUnit; char.shoulderOffset.
---    • Motion Sickness Protection disables ActionCam-owned Camera Features (pitch /
---      shoulder / focus). Disable Offset With Mouselook stays editable under DynamicCam.
+--    • DB: global.pulseCursor, closeWindowsOnMouseLook, sheathWeaponsWithMouselook (the When Mouse
+--      Look Toggles checklist, one saved boolean per entry), hideTooltip + tooltipModifier (one dropdown:
+--      Always shown, or hidden with Alt / Ctrl / Shift to show), mouseLookStartState, interactUnit.
 --    • Keybind sets go through TryApplyBindingChange + AssignNamedKeybind (clears Interact
 --      orphans on the stolen key and refreshes Target Lock / Cycle Lock override layers).
 --    • Interact rebind clears both INTERACTMOUSEOVER and INTERACTTARGET then assigns
 --      primary + ALT alternate (skip ALT dual-bind when the chosen key already has ALT-).
---  Does not: Own freelook state machine, Target Lock UI (TabReticleTargeting),
---      click-cast slot table UI, or custom Lua conditions (TabAdvanced).
---  Related: Core/FreeLook/FreeLookController.lua, Core/Runtime/CVarManager.lua,
---  Core/Vignette.lua, Core/ClickCasting/BindingOverrides.lua,
+--    • Auto Unlock keeps its saved keys (frameWatching, unlockCursorForPing, unlockWhileChatting,
+--      mountsToUnlock, watchlist); Extra Windows is disabled while frameWatching is off.
+--  Does not: Own freelook state machine, Target Lock UI (TabTargetLock),
+--      click-cast slot table UI, camera options (TabCamera), or custom Lua conditions (TabAdvanced).
+--  Related: Core/FreeLook/FreeLookController.lua, Core/ClickCasting/BindingOverrides.lua,
 --  Core/Runtime/BindingQueue.lua, Core/Crosshair/Crosshair.lua,
 --  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabAdvanced.lua,
---  UI/Options/OptionsPanel.lua
+--  UI/Options/OptionsPanel.lua, UI/Options/MountMultiSelect.lua, UI/Options/FrameMultiSelect.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L
@@ -37,18 +34,54 @@ local SaveBindings = _G.SaveBindings
 local SetBinding = _G.SetBinding
 
 -- Lua stdlib
+local gmatch = _G.string.gmatch
 local ipairs = _G.ipairs
 local strfind = _G.string.find
 local string_format = _G.string.format
+local tconcat = _G.table.concat
+local tinsert = _G.table.insert
 
 local UI = CM.UI
+
+-- "Unlock When" checklist: each entry keeps its own saved boolean (frameWatching defaults
+-- off; the other two default on).
+local UNLOCK_VALUES = {
+  panels = L["UI panels open"],
+  ping = L["Ping key held"],
+  chat = L["Typing in chat"],
+}
+local UNLOCK_ORDER = { "panels", "ping", "chat" }
+local UNLOCK_KEYS = {
+  panels = { key = "frameWatching", default = false },
+  ping = { key = "unlockCursorForPing", default = true },
+  chat = { key = "unlockWhileChatting", default = true },
+}
+
+local function UnlockOn(id)
+  local entry = UNLOCK_KEYS[id]
+  return CM.DbBool(CM.DB.global[entry.key], entry.default)
+end
+
+local function ToggleUnlock(id)
+  CM.DB.global[UNLOCK_KEYS[id].key] = not UnlockOn(id)
+end
+
+local function UnlockSummary()
+  local names = {}
+  for _, id in ipairs(UNLOCK_ORDER) do
+    if UnlockOn(id) then
+      names[#names + 1] = UNLOCK_VALUES[id]
+    end
+  end
+  return #names > 0 and tconcat(names, ", ") or L["Off"]
+end
 
 local INTERACT_MOUSEOVER = "INTERACTMOUSEOVER"
 local INTERACT_TARGET = "INTERACTTARGET"
 
 local INTERACT_UNIT_VALUES = {
-  mouseover = L["Crosshair - More accurate"],
-  target = L["Soft Target - More forgiving"],
+  mouseover = L["Crosshair Target"],
+  target = L["Soft Target"],
 }
 local INTERACT_UNIT_ORDER = { "mouseover", "target" }
 
@@ -64,78 +97,54 @@ local TOOLTIP_MODIFIER_VALUES = {
   CTRL = _G.CTRL_KEY or "Ctrl",
   SHIFT = _G.SHIFT_KEY or "Shift",
 }
-local TOOLTIP_MODIFIER_ORDER = { "ALT", "CTRL", "SHIFT" }
 
---- Watermark for controls another camera addon owns (nil when Combat Mode owns them).
-local VIGNETTE_CONDITION_VALUES = {
-  mouselook = L["Mouse Look is on"],
-  combat = L["In combat"],
-  interaction = L["Talking to an NPC"],
+-- One dropdown over two saved keys: "show" = hideTooltip off; a key = hideTooltip on with
+-- that key as tooltipModifier.
+local TOOLTIP_MODE_VALUES = {
+  show = L["Always shown"],
+  ALT = string_format(L["Hidden, hold %s to show"], TOOLTIP_MODIFIER_VALUES.ALT),
+  CTRL = string_format(L["Hidden, hold %s to show"], TOOLTIP_MODIFIER_VALUES.CTRL),
+  SHIFT = string_format(L["Hidden, hold %s to show"], TOOLTIP_MODIFIER_VALUES.SHIFT),
 }
-local VIGNETTE_CONDITION_ORDER = { "mouselook", "combat", "interaction" }
-local VIGNETTE_MATCH_VALUES = { any = L["Any checked"], all = L["All checked"] }
-local VIGNETTE_MATCH_ORDER = { "any", "all" }
+local TOOLTIP_MODE_ORDER = { "show", "ALT", "CTRL", "SHIFT" }
 
-local function VignetteSelected()
-  local set = {}
-  for key in tostring(CM.DB.global.vignetteConditions or ""):gmatch("[^,]+") do
-    set[key] = true
-  end
-  return set
+-- When Mouse Look Toggles checklist: each entry keeps its own saved boolean.
+local EXTRA_VALUES = {
+  closeWindows = L["Close windows when toggled on"],
+  sheath = L["Sheath weapons"],
+  pulse = L["Pulse cursor when toggled off"],
+}
+local EXTRA_ORDER = { "closeWindows", "sheath", "pulse" }
+local EXTRA_KEYS = {
+  closeWindows = "closeWindowsOnMouseLook",
+  sheath = "sheathWeaponsWithMouselook",
+  pulse = "pulseCursor",
+}
+
+local function ExtraOn(id)
+  return CM.DbBool(CM.DB.global[EXTRA_KEYS[id]], false)
 end
 
-local function VignetteConditionOn(id)
-  return VignetteSelected()[id] == true
+local function ToggleExtra(id)
+  CM.DB.global[EXTRA_KEYS[id]] = not ExtraOn(id)
 end
 
-local function ToggleVignetteCondition(id)
-  local set = VignetteSelected()
-  set[id] = not set[id] or nil
-  local keys = {}
-  for _, key in ipairs(VIGNETTE_CONDITION_ORDER) do
-    if set[key] then
-      keys[#keys + 1] = key
-    end
-  end
-  CM.SetVignetteConditions(table.concat(keys, ","))
-end
-
-local function VignetteConditionsSummary()
-  local set = VignetteSelected()
+local function ExtrasSummary()
   local names = {}
-  for _, key in ipairs(VIGNETTE_CONDITION_ORDER) do
-    if set[key] then
-      names[#names + 1] = VIGNETTE_CONDITION_VALUES[key]
+  for _, id in ipairs(EXTRA_ORDER) do
+    if ExtraOn(id) then
+      names[#names + 1] = EXTRA_VALUES[id]
     end
   end
   return #names > 0 and table.concat(names, ", ") or L["Off"]
 end
 
-local function CameraOwnerWatermark()
-  if not CM.CameraOwner then
-    return nil
+local function TooltipMode()
+  if not CM.DbBool(CM.DB.global.hideTooltip, true) then
+    return "show"
   end
-
-  return string_format(L["Control relinquished to %s"], CM.CameraOwner)
-end
-
-local function RespectMotionSicknessOn()
-  if CM.MotionSicknessProtectionOn then
-    return CM.MotionSicknessProtectionOn() == true -- SteadyCam's when delegated
-  end
-
-  return CM.DB.global.respectMotionSickness == true
-end
-
--- Watermark when camera ActionCam controls are locked by DynamicCam or Respect MS.
-local function CameraFeatureWatermark()
-  return CameraOwnerWatermark()
-    or (RespectMotionSicknessOn() and L["Disabled while Motion Sickness Protection is on"])
-    or nil
-end
-
-local function CameraFeatureDisabled()
-  return CM.CameraOwner ~= nil or RespectMotionSicknessOn()
+  local key = CM.DB.global.tooltipModifier
+  return TOOLTIP_MODIFIER_VALUES[key] and key or "ALT"
 end
 
 --- Primary + alternate interact binding commands from CM.DB.global.interactUnit.
@@ -195,7 +204,7 @@ UI.Options.AddTab({
 
     ctx:Keybind({
       label = L["Mouse Look Keybind"],
-      desc = L["Tap to toggle Mouse Look. Hold to unlock the cursor temporarily."],
+      desc = L["Tap to toggle Mouse Look, hold to free the cursor."],
       get = function()
         return (GetBindingKey("Combat Mode - Mouse Look"))
       end,
@@ -210,7 +219,11 @@ UI.Options.AddTab({
     if IsMacClient() then
       ctx:Keybind({
         label = L["Reset Mouse Look"],
-        desc = L["Recover a stuck cursor after switching windows on macOS. Re-grabs and releases Mouse Look to clear a capture the game left stuck while running in the background."],
+        desc = L["Fixes a stuck cursor on macOS."],
+        helpTooltip = {
+          title = L["Reset Mouse Look"],
+          text = L["Switching windows can leave the game holding your cursor. This key grabs and releases Mouse Look to free it."],
+        },
         get = function()
           return (GetBindingKey("Combat Mode - Reset Mouse Look"))
         end,
@@ -223,7 +236,7 @@ UI.Options.AddTab({
     end
     ctx:Dropdown({
       label = L["Initial Mouse Look State"],
-      desc = L["The initial state Mouse Look starts in after a loading screen."],
+      desc = L["Mouse Look's state after a loading screen."],
       values = START_STATE_VALUES,
       order = START_STATE_ORDER,
       get = function()
@@ -233,19 +246,61 @@ UI.Options.AddTab({
         CM.DB.global.mouseLookStartState = value
       end,
     })
-    ctx:Toggle({
-      label = L["Close Windows With Mouse Look"],
-      desc = L["Automatically close all open windows when toggling Mouse Look on."],
-      get = function()
-        return CM.DB.global.closeWindowsOnMouseLook
-      end,
+    ctx:Dropdown({
+      label = L["When Mouse Look Toggles"],
+      desc = L["Extra actions when Mouse Look turns on or off."],
+      helpTooltip = {
+        title = L["When Mouse Look Toggles"],
+        stacked = true,
+        lines = {
+          {
+            label = EXTRA_VALUES.closeWindows,
+            value = L["Closes every open window when Mouse Look turns on."],
+          },
+          {
+            label = EXTRA_VALUES.sheath,
+            value = L["Sheaths your weapons together with Mouse Look."],
+          },
+          {
+            label = EXTRA_VALUES.pulse,
+            value = L["Flashes the cursor when Mouse Look turns off."],
+          },
+        },
+      },
+      multi = true,
+      values = EXTRA_VALUES,
+      order = EXTRA_ORDER,
+      isOn = ExtraOn,
+      toggle = ToggleExtra,
+      summary = ExtrasSummary,
+      get = ExtrasSummary,
+    })
+    ctx:Dropdown({
+      label = L["Tooltips In Mouse Look"],
+      keywords = "hide tooltips tooltip modifier",
+      desc = L["Tooltip visibility while in Mouse Look."],
+      values = TOOLTIP_MODE_VALUES,
+      order = TOOLTIP_MODE_ORDER,
+      get = TooltipMode,
       set = function(value)
-        CM.DB.global.closeWindowsOnMouseLook = value
+        if value == "show" then
+          CM.DB.global.hideTooltip = false
+        else
+          CM.DB.global.hideTooltip = true
+          CM.DB.global.tooltipModifier = value
+        end
+      end,
+      disabled = function()
+        return not CM.IsCrosshairEnabled()
       end,
     })
+
+    ctx:Gap()
+    ctx:Header(L["INTERACTION"])
+    ctx:Description(L["Choose how the Interact key behaves on the unit under your crosshair."])
     ctx:Keybind({
       label = L["Interact Keybind"],
-      desc = L["Tap to interact with the unit chosen below. Hold on a player to open their context menu."],
+      desc = L["Tap to interact."],
       helpTooltip = {
         title = L["Interact Keybind"],
         stacked = true,
@@ -256,7 +311,7 @@ UI.Options.AddTab({
           },
           {
             label = L["NPCs and objects"],
-            value = L["Interacts as normal with the unit chosen in Interact Unit."],
+            value = L["Interacts as normal with what you chose in Interact With."],
           },
         },
       },
@@ -268,8 +323,23 @@ UI.Options.AddTab({
       end,
     })
     ctx:Dropdown({
-      label = L["Interact Unit"],
-      desc = L["Which unit will be interacted with when the key is pressed."],
+      label = L["Interact With"],
+      keywords = "interact unit crosshair soft target",
+      desc = L["What the Interact Key acts on."],
+      helpTooltip = {
+        title = L["Interact With"],
+        stacked = true,
+        lines = {
+          {
+            label = INTERACT_UNIT_VALUES.mouseover,
+            value = L["Only what is right under your crosshair. More accurate, but you have to aim at it."],
+          },
+          {
+            label = INTERACT_UNIT_VALUES.target,
+            value = L["Your target, or what the game picks in front of you if you have none. More forgiving, no precise aim needed."],
+          },
+        },
+      },
       values = INTERACT_UNIT_VALUES,
       order = INTERACT_UNIT_ORDER,
       get = function()
@@ -284,14 +354,14 @@ UI.Options.AddTab({
       end,
     })
     ctx:Toggle({
-      label = L["Disable Player Interaction"],
-      desc = L["Disables interaction with players from the Interact Key."],
+      label = L["Hold For Player Menu"],
+      desc = L["Hold the Interact Key on a player for their menu."],
       get = function()
-        return not CM.IsPlayerMenuEnabled()
+        return CM.IsPlayerMenuEnabled()
       end,
       set = function(value)
-        CM.DB.global.disablePlayerInteract = value
-        if value then
+        CM.DB.global.disablePlayerInteract = not value
+        if not value then
           CM.DisarmPlayerMenu()
         end
         if CM.ApplyCrosshairAssistedHighlightOptions then
@@ -299,246 +369,66 @@ UI.Options.AddTab({
         end
       end,
     })
-    ctx:Keybind({
-      label = L["Flip Camera Keybind"],
-      desc = L["Tap to flip the camera 180° around your character. Hold to flip it only while the key is held."],
-      get = function()
-        return (GetBindingKey("Combat Mode - Flip Camera"))
-      end,
-      set = function(key)
-        CM.TryApplyBindingChange(L["flip camera keybinding"], function()
-          CM.AssignNamedKeybind("Combat Mode - Flip Camera", key)
-        end)
-      end,
-    })
 
     ctx:Gap()
-    ctx:Header(L["CAMERA FEATURES"])
-    ctx:Description(L["Curated camera adjustments for a more action-focused experience."])
-
-    ctx:Toggle({
-      label = L["Motion Sickness Protection"],
-      desc = L["Prevents Action Combat Mode from overriding Blizzard's Motion Sickness settings."],
-      -- Delegated with the rest of the camera: SteadyCam has the same option.
-      watermarkWhenDisabled = CameraFeatureWatermark,
-      disabled = function()
-        return CM.SteadyCam
-      end,
-      get = function()
-        return RespectMotionSicknessOn()
-      end,
-      set = function(value)
-        CM.DB.global.respectMotionSickness = value
-        if CM.ApplyMotionSicknessProtectionState then
-          CM.ApplyMotionSicknessProtectionState()
-        end
-      end,
-    })
-    ctx:Slider({
-      label = L["Turn Speed"],
-      desc = L["Controls how quickly the camera turns while using Mouse Look."],
-      min = 10,
-      max = 180,
-      step = 10,
-      default = 100,
-      watermarkWhenDisabled = CameraFeatureWatermark,
-      get = function()
-        return CM.DB.global.mouseLookSpeed
-      end,
-      set = function(value)
-        CM.DB.global.mouseLookSpeed = value
-        CM.SetMouseLookSpeed()
-      end,
-      disabled = function()
-        return CM.CameraOwner ~= nil
-      end,
-    })
-    ctx:Slider({
-      label = L["Minimum Zoom"],
-      desc = L["Stops the camera from zooming in closer than this distance. 0 turns it off."],
-      charSpecific = true,
-      min = 0,
-      max = 10,
-      step = 0.5,
-      default = 3,
-      get = function()
-        return CM.DB.char.minCameraZoom or 3
-      end,
-      set = function(value)
-        CM.DB.char.minCameraZoom = value
-        CM.ApplyMinCameraZoom()
-      end,
-    })
-    ctx:Toggle({
-      label = L["Dynamic Pitch"],
-      desc = L["Dynamically tilt the camera up and down as you move it."],
-      watermarkWhenDisabled = CameraFeatureWatermark,
-      get = function()
-        return CM.DB.global.dynamicPitch ~= false
-      end,
-      set = function(value)
-        CM.DB.global.dynamicPitch = value
-        if CM.SetDynamicPitch then
-          CM.SetDynamicPitch()
-        end
-      end,
-      disabled = CameraFeatureDisabled,
-    })
-    ctx:Slider({
-      label = L["Pitch Strength"],
-      desc = L["How far Dynamic Pitch tilts the camera. Lower values keep your character higher on screen. Flying tilts further and scales with this."],
-      min = CM.Constants.MouseLookCameraPitchStrengthMin,
-      max = CM.Constants.MouseLookCameraPitchStrengthMax,
-      step = 0.05,
-      default = CM.Constants.MouseLookCameraPitchDefault,
-      watermarkWhenDisabled = CameraFeatureWatermark,
-      get = function()
-        local value = CM.DB.global.dynamicPitchStrength
-        if type(value) ~= "number" then
-          return CM.Constants.MouseLookCameraPitchDefault
-        end
-        return value
-      end,
-      set = function(value)
-        CM.DB.global.dynamicPitchStrength = value
-        if CM.SetDynamicPitch then
-          CM.SetDynamicPitch()
-        end
-      end,
-      disabled = CameraFeatureDisabled,
-    })
-    ctx:Slider({
-      label = L["Shoulder Offset"],
-      desc = L["Camera's horizontal position relative to the character."],
-      charSpecific = true,
-      min = -15,
-      max = 15,
-      step = 0.1,
-      default = 1.2,
-      watermarkWhenDisabled = CameraFeatureWatermark,
-      get = function()
-        return CM.DB.char.shoulderOffset or 1.2
-      end,
-      set = function(value)
-        CM.DB.char.shoulderOffset = value
-        if CM.SetShoulderOffset then
-          CM.SetShoulderOffset()
-        end
-      end,
-      disabled = CameraFeatureDisabled,
-    })
-    ctx:Toggle({
-      label = L["Disable Offset With Mouselook"],
-      desc = L["Shoulder Offset eases to 0 when disabling Mouse Look."]
-        .. "\n"
-        .. L["When off, Shoulder Offset stays constant at all times."],
-      -- Still editable with DynamicCam (unlock→0 / restore path); SteadyCam and MS
-      -- Protection lock it.
-      watermarkWhenDisabled = function()
-        if RespectMotionSicknessOn() then
-          return L["Disabled while Motion Sickness Protection is on"]
-        end
-        return CameraOwnerWatermark()
-      end,
-      get = function()
-        return CM.DB.global.shoulderFollowsMouseLook == true
-      end,
-      set = function(value)
-        CM.DB.global.shoulderFollowsMouseLook = value
-        if CM.SetShoulderOffset then
-          CM.SetShoulderOffset()
-        end
-      end,
-      disabled = function()
-        return CM.SteadyCam or RespectMotionSicknessOn()
-      end,
-    })
-    ctx:Keybind({
-      label = L["Swap Shoulder Keybind"],
-      desc = L["Press to mirror Shoulder Offset to the other side of your character."],
-      get = function()
-        return (GetBindingKey("Combat Mode - Swap Shoulder"))
-      end,
-      set = function(key)
-        CM.TryApplyBindingChange(L["swap shoulder keybinding"], function()
-          CM.AssignNamedKeybind("Combat Mode - Swap Shoulder", key)
-        end)
-      end,
-    })
-
-    ctx:Gap()
-    ctx:Header(L["ADDITIONAL FEATURES"])
-    ctx:Description(L["Extra functionalities tied to Mouse Look behaviour."])
-
-    ctx:Toggle({
-      label = L["Cursor Pulse"],
-      desc = L["Flash the cursor when Mouse Look is turned off."],
-      get = function()
-        return CM.DB.global.pulseCursor
-      end,
-      set = function(value)
-        CM.DB.global.pulseCursor = value
-      end,
-    })
-    ctx:Toggle({
-      label = L["Hide Tooltips"],
-      desc = L["Hide tooltips while Mouse Look is on, unless the key below is held."],
-      get = function()
-        return CM.DB.global.hideTooltip
-      end,
-      set = function(value)
-        CM.DB.global.hideTooltip = value
-      end,
-      disabled = function()
-        return not CM.IsCrosshairEnabled()
-      end,
-    })
+    ctx:Header(L["AUTO UNLOCK"])
+    ctx:Description(L["Frees your cursor automatically."])
     ctx:Dropdown({
-      label = L["Show Tooltips With"],
-      desc = L["Hold this key to show tooltips while Mouse Look is on."],
-      values = TOOLTIP_MODIFIER_VALUES,
-      order = TOOLTIP_MODIFIER_ORDER,
-      get = function()
-        return CM.DB.global.tooltipModifier or "ALT"
-      end,
-      set = function(value)
-        CM.DB.global.tooltipModifier = value
-      end,
-      disabled = function()
-        return not CM.DB.global.hideTooltip or not CM.IsCrosshairEnabled()
-      end,
-    })
-    ctx:Toggle({
-      label = L["Auto Sheath"],
-      desc = L["Sheath weapons automatically with Mouse Look."],
-      get = function()
-        return CM.DB.global.sheathWeaponsWithMouselook
-      end,
-      set = function(value)
-        CM.DB.global.sheathWeaponsWithMouselook = value
-      end,
-    })
-    ctx:Dropdown({
-      label = L["Vignette Shows When"],
-      desc = L["Darkens the edges of the screen while the checked situations are true."],
+      label = L["Unlock When"],
+      keywords = "auto unlock auto cursor unlock ping chat panels",
+      desc = L["Release the cursor automatically in these situations."],
+      helpTooltip = {
+        title = L["Unlock When"],
+        stacked = true,
+        lines = {
+          {
+            label = UNLOCK_VALUES.panels,
+            value = L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."],
+          },
+          {
+            label = UNLOCK_VALUES.ping,
+            value = L["Releases the cursor while a Ping key is held, so you can aim a ping freely."],
+          },
+          {
+            label = UNLOCK_VALUES.chat,
+            value = L["Releases the cursor while you type in chat."],
+          },
+        },
+      },
       multi = true,
-      values = VIGNETTE_CONDITION_VALUES,
-      order = VIGNETTE_CONDITION_ORDER,
-      isOn = VignetteConditionOn,
-      toggle = ToggleVignetteCondition,
-      summary = VignetteConditionsSummary,
-      get = VignetteConditionsSummary,
+      values = UNLOCK_VALUES,
+      order = UNLOCK_ORDER,
+      isOn = UnlockOn,
+      toggle = ToggleUnlock,
+      summary = UnlockSummary,
+      get = UnlockSummary,
     })
-    ctx:Dropdown({
-      label = L["Vignette Match"],
-      desc = L["Any: one checked situation is enough. All: every checked situation must be true at once."],
-      values = VIGNETTE_MATCH_VALUES,
-      order = VIGNETTE_MATCH_ORDER,
+    ctx:MountMultiSelect({
+      label = L["Unlock Mounts"],
+      desc = L["While riding one of these mounts, the cursor stays unlocked."],
       get = function()
-        return CM.DB.global.vignetteMatch == "all" and "all" or "any"
+        return CM.DB.global.mountsToUnlock
       end,
       set = function(value)
-        CM.SetVignetteMatch(value)
+        CM.DB.global.mountsToUnlock = value
+      end,
+    })
+    ctx:Gap()
+    ctx:FrameMultiSelect({
+      label = L["Extra Windows"],
+      desc = L["Other windows that free your cursor while open."],
+      get = function()
+        return tconcat(CM.DB.global.watchlist or {}, ", ")
+      end,
+      set = function(input)
+        CM.DB.global.watchlist = {}
+        for value in gmatch(input, "[^,]+") do
+          value = value:gsub("^%s*(.-)%s*$", "%1")
+          tinsert(CM.DB.global.watchlist, value)
+        end
+      end,
+      disabled = function()
+        return CM.DB.global.frameWatching ~= true
       end,
     })
   end,
