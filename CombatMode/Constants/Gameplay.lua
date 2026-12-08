@@ -13,7 +13,8 @@
 --      locked), their Support Mode twins that only take friendly units
 --      (CM_ToggleFocusSupport / CM_SwitchFocusSupport / CM_CycleFocus{Friend,Roster}[All]{Next,Prev}),
 --      CM_StartAttack / CM_PetAttack (hostile /tar
---      then /startattack or /petattack; hides raw Blizzard STARTATTACK / PETATTACK)
+--      then /startattack or /petattack; hides raw Blizzard STARTATTACK / PETATTACK),
+--      CM_LockAndAttack (lock the enemy under the crosshair, then /startattack)
 --    • BLIZZARD_EVENTS groups: UNLOCK/LOCK/FREELOOK_RECONCILE/REMATCH, FRIENDLY_TARGETING,
 --      SELECTION_CIRCLE,
 --      UNCATEGORIZED, REFRESH_BINDINGS (bars/vehicles/CVAR_UPDATE), FOCUS_LOCK,
@@ -100,6 +101,11 @@ CM.Constants.Macros = {
   -- Click-cast Start Attack / Pet Attack: hostile under the reticle, then swing.
   CM_StartAttack = "/tar [@focus,harm];[nomounted,@mouseover,harm,nodead][nomounted,@anyenemy]\n/startattack",
   CM_PetAttack = "/tar [@focus,harm];[nomounted,@mouseover,harm,nodead][nomounted,@anyenemy]\n/petattack",
+  -- Click-cast Lock and Attack: the enemy under the crosshair takes the lock (even over a living
+  -- one), else the lock, else your enemy target or the game's pick (@anyenemy, which Strict
+  -- Crosshair removes); then swing. Never unlocks, and a friendly or dead unit under the
+  -- crosshair is ignored. A dead enemy target is cleared so it can't block the game's pick.
+  CM_LockAndAttack = "/clearfocus [@focus,dead]\n/cleartarget [dead,harm]\n/tar [@mouseover,harm,nodead][@focus,harm,nodead][@anyenemy]\n/focus [harm,nodead]\n/startattack [harm,nodead]",
 }
 
 -- Blizzard bindings that Combat Mode replaces in Click Casting with a macro of its own (keyed by
@@ -424,6 +430,7 @@ CM.Constants.OverrideActions = {
   CLEARTARGET = "|cff69ccf0Clear Target|r",
   CLEARFOCUS = "|cff69ccf0Clear Focus|r",
   STARTATTACK = "|cff69ccf0Start Attack|r",
+  LOCKANDATTACK = "|cff69ccf0Lock and Attack|r",
   PETATTACK = "|cff69ccf0Pet Attack|r",
   TOGGLEFOCUSENEMY = "|cff69ccf0Toggle Focus Enemy|r",
   MACRO = "|cff69ccf0Run MACRO|r",

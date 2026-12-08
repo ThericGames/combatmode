@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The **Support Mode** tab now previews the Support crosshair and vignette.
 - Your cursor is now freed for DialogueUI's quest window and OPie rings.
 - **Vignette Shows When** has a **Support Mode** choice: uncheck it to hide the vignette while that mode is on.
+- **Click Casting** has a **Lock and Attack** action: one press moves **Target Lock** to the enemy under your crosshair and starts Auto Attack. It follows **Reticle Targeting Behavior**: **Standard** can pick a nearby enemy, **Strict Crosshair** won't. In **Support Mode** it only attacks, so your ally stays locked.
 
 ### Changed
 
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Strict Crosshair** no longer blocks spells cast around you, such as War Stomp or Thunder Clap.
 - The help tooltip for **Start Auto Attack With Abilities** now shows up.
+- Switching **Account-Wide Binds** no longer leaves a click doing its old action when that click is turned off in the other set.
 
 ## [5.6.0] - 2026-12-05
 

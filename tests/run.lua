@@ -24,6 +24,7 @@ local SPECS = {
   "spec_strict_crosshair",
   "spec_start_attack",
   "spec_cycle_acquire",
+  "spec_lock_attack",
 }
 local CLIENTS = {
   { name = "retail", pattern = "## Interface:%s*(%d+)" },

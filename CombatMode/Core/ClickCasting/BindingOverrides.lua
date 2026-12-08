@@ -581,22 +581,27 @@ local ACTION_MACRO_TEXTS = {
   CLEARFOCUS = CM.Constants.Macros.CM_ClearFocus,
   STARTATTACK = CM.Constants.Macros.CM_StartAttack,
   PETATTACK = CM.Constants.Macros.CM_PetAttack,
+  LOCKANDATTACK = CM.Constants.Macros.CM_LockAndAttack,
 }
 -- Toggle Focus click-cast actions follow Target Lock Behavior (Toggle / Switch Target).
 local FOCUS_ACTION_MACRO_KEYS = {
   TOGGLEFOCUSENEMY = { toggle = "CM_ToggleFocusEnemy", switch = "CM_SwitchFocusEnemy" },
 }
--- Second return: the Support Mode text (Toggle Focus actions lock friendly units there), or nil.
+-- Second return: the Support Mode text, or nil for the same one in both modes. Toggle Focus
+-- actions lock friendly units there; Lock and Attack only attacks, so the ally lock stays.
 local function ActionMacroText(value)
   local focus = FOCUS_ACTION_MACRO_KEYS[value]
   if focus then
     local behavior = CM.DB.char.targetLockBehavior == "switch" and "switch" or "toggle"
     return CM.Constants.Macros[focus[behavior]], SupportFocusMacroText()
   end
-  -- Start Attack / Pet Attack target like a preline does, so Strict Crosshair covers them too.
+  -- The attack actions target like a preline does, so Strict Crosshair covers them too.
   local text = ACTION_MACRO_TEXTS[value]
   if CM.IsStrictCrosshairActive() then
-    return CM.ApplyStrictCrosshair(text)
+    text = CM.ApplyStrictCrosshair(text)
+  end
+  if value == "LOCKANDATTACK" then
+    return text, (ActionMacroText("STARTATTACK"))
   end
   return text
 end
@@ -604,12 +609,19 @@ for value, text in pairs(CM.Constants.BlizzardActionMacros) do
   ACTION_MACRO_TEXTS[value] = text
 end
 
+-- Keys holding one of our Mouse Look overrides, so a slot that is off clears only what we set
+-- (switching Account-Wide Binds can turn off a slot that was on).
+local OverriddenKeys = {}
+
 function CM.SetNewBinding(buttonSettings)
+  local key, value = buttonSettings.key, buttonSettings.value
   if not buttonSettings.enabled then
+    if OverriddenKeys[key] then
+      CM.ResetBindingOverride(buttonSettings)
+    end
     return
   end
 
-  local key, value = buttonSettings.key, buttonSettings.value
   local valueToUse
   if value == "MACRO" then
     valueToUse = "MACRO " .. buttonSettings.macroName
@@ -648,6 +660,7 @@ function CM.SetNewBinding(buttonSettings)
     end
   end
   SetMouselookOverrideBinding(key, valueToUse)
+  OverriddenKeys[key] = valueToUse ~= nil or nil
 end
 
 function CM.OverrideDefaultButtons()
@@ -658,6 +671,7 @@ end
 
 function CM.ResetBindingOverride(buttonSettings)
   SetMouselookOverrideBinding(buttonSettings.key, nil)
+  OverriddenKeys[buttonSettings.key] = nil
   CM.DebugPrint(buttonSettings.key .. "'s override binding is now cleared")
 end
 
