@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Many groups of checkboxes are now single dropdowns, and **Interact Unit** is now called **Interact With**.
 - Several options have clearer names and shorter descriptions, and **Disable Player Interaction** is now **Hold For Player Menu**, on by default.
 - Crosshair textures and **Reaction Colors** are now behind the cog beside **Enable Crosshair**.
-- An accidental double press of the Mouse Look key no longer unlocks and re-locks your cursor.
+- An accidental double press of the **Mouse Look**, **Flip Camera** or **Swap Shoulder** key no longer undoes the first press.
 
 ### Removed
 

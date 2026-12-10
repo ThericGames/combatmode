@@ -934,7 +934,16 @@ function CM.SwapShoulder()
   shoulderCurrent = -live
 end
 
+local SWAP_DOUBLE_PRESS = 0.2 -- matches CURSOR_MODE_DOUBLE_PRESS in FreeLookController
+local lastSwapPress = 0 -- GetTime() of the last accepted key press
+
 function _G.CombatMode_SwapShoulder()
+  -- A double press would swap and straight away swap back: keep the first press's result.
+  local now = GetTime()
+  if now - lastSwapPress < SWAP_DOUBLE_PRESS then
+    return
+  end
+  lastSwapPress = now
   CM.SwapShoulder()
 end
 

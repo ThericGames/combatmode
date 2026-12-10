@@ -8,7 +8,7 @@
 --  Architecture / how it works:
 --    • CombatMode_FlipCameraKey("down") records the press time and calls FlipCameraYaw(180);
 --      "up" flips back only when the key was held past the hold threshold (0.3s, same as the
---      Mouse Look key).
+--      Mouse Look key). A key-down within 0.2s of the previous one is dropped (double press).
 --    • FlipCameraYaw is Blizzard's own camera call (what the default Flip Camera binding runs);
 --      it is wrapped in pcall so a client without it just does nothing.
 --  Does not: Own the options control (UI/Options/Tabs/TabGeneral.lua), Mouse Look state, or any
@@ -28,7 +28,10 @@ local pcall = _G.pcall
 local HOLD_THRESHOLD = 0.3 -- seconds; matches CURSOR_MODE_HOLD_THRESHOLD in FreeLookController
 local FLIP_DEGREES = 180
 
+local DOUBLE_PRESS = 0.2 -- matches CURSOR_MODE_DOUBLE_PRESS in FreeLookController
+
 local pressedAt
+local lastDown = 0 -- GetTime() of the last accepted key-down
 
 local function Flip()
   if FlipCameraYaw then
@@ -38,7 +41,13 @@ end
 
 function _G.CombatMode_FlipCameraKey(keystate)
   if keystate == "down" then
-    pressedAt = GetTime()
+    -- A double press would flip and straight away flip back. Its release finds no press time.
+    local now = GetTime()
+    if now - lastDown < DOUBLE_PRESS then
+      return
+    end
+    lastDown = now
+    pressedAt = now
     Flip()
   elseif keystate == "up" then
     if not pressedAt then
