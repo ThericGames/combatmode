@@ -1393,13 +1393,6 @@ local function Highlight(aim, n)
   -- Paint() re-runs this on every cooldown / usable event: tick only when the aim moved.
   local moved = aim ~= lastAim
   lastAim = aim
-  if not first and moved and aim >= 1 then
-    local now = GetTime()
-    if now - lastAimSound >= AIM_SOUND_GAP then
-      lastAimSound = now
-      PlayRadialSound("aim")
-    end
-  end
   local party = source == SOURCES.party
   -- Party Wheel: the centre is "you" only after the cursor left it (CM.PartyWheelLeftCentre); until
   -- then a centre release casts on your friendly target, so the spell icon stays.
@@ -1408,6 +1401,14 @@ local function Highlight(aim, n)
     radialLeftCentre = true
   end
   local center = aim < 1 and ((party and source.LeftCentre()) or (not party and radialLeftCentre))
+  -- Slices tick when aimed; so does the Party Wheel's centre, a target too (you), as it turns on.
+  if not first and ((moved and aim >= 1) or (party and center and centerGoal == 0)) then
+    local now = GetTime()
+    if now - lastAimSound >= AIM_SOUND_GAP then
+      lastAimSound = now
+      PlayRadialSound("aim")
+    end
+  end
   centerGoal = center and 1 or 0
   if first then
     ApplyCenter(centerGoal)
