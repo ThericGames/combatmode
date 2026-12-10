@@ -838,8 +838,8 @@ L["Group order, including pets"] = "隊伍順序，包括寵物"
 L["Cycle Lock Order"] = "循環鎖定順序"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "它僅在滑鼠視角開啟時顯示，顏色會隨瞄準的對象變化。{施法回饋}會讓它在你施法時產生反應。\n\n{啟用準星}旁的齒輪可更改紋理和{反應顏色}。\n\n目標鎖定期間它會變成固定的圓點，輔助模式則使用專屬紋理。"
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "瞄準玩家一秒後，{互動提示}會顯示該玩家；按住互動鍵可開啟其選單。\n\n只要那裡勾選了{NPC和物件}，暴雪內建的互動圖示就會被隱藏，避免重複顯示。"
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "瞄準玩家一秒後，{互動提示}會顯示該玩家；按住互動鍵可開啟其選單。\n\n當此處的{NPC}和{物件}都勾選時，暴雪內建的互動圖示會隱藏，避免重複顯示。"
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "循環會跳過離線成員和位於其他區域的成員。\n• {循環範圍}會把你自己和寵物加入循環\n• {攻擊後保留友方}會在你施放有害法術後保留友方\n• {友方 HUD}還會顯示生命值和職責\n\n在輔助模式下，除非開啟{優先準星目標}，否則你選擇的友方優先於準星下的目標。"
 
@@ -865,8 +865,12 @@ L["Shows a unit frame for the selected group member."] = "顯示所選隊友的�
 L["Where the Ally HUD sits relative to the crosshair."] = "友方 HUD 相對於準星的位置。"
 L["Shows a prompt when you aim at something interactable."] =
   "瞄準可互動目標時顯示提示。"
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "對準星下的NPC和物件顯示提示，並隱藏暴雪內建的互動圖示。"
+L["NPCs"] = "NPC"
+L["Objects"] = "物件"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "對商人、任務給予者、屍體和其他生物顯示提示。"
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "對草藥、礦石、寶箱、郵箱和其他物件顯示提示。"
 L["Release the cursor automatically in these situations."] =
   "在這些情況下自動釋放游標。"
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =

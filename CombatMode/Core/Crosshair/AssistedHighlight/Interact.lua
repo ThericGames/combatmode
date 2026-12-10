@@ -5,7 +5,7 @@
 --  interact key text, and unable-cursor range state for the interaction mode of the
 --  Combat Assist HUD (Assist.lua).
 --  Architecture / how it works:
---    • CM.AssistedHighlightInteract: HasTarget, GetUnitName, IsSecretValue,
+--    • CM.AssistedHighlightInteract: HasTarget, HasWantedTarget, GetUnitName, IsSecretValue,
 --      ApplyCursorTexture, GetInteractKeyText.
 --    • HasTarget uses UnitExists / issecretvalue-aware GUID presence (no GUID ~= nil).
 --    • ApplyCursorTexture stamps the softinteract cursor art onto the host icon and
@@ -85,6 +85,22 @@ function Interact.HasTarget()
     return false
   end
   return isObj and true or false
+end
+
+--- A soft-interact target of a kind checked in Interaction Prompts (NPCs / Objects). A secret
+--- answer can't be sorted, so it shows.
+function Interact.HasWantedTarget()
+  if not Interact.HasTarget() then
+    return false
+  end
+  local isObj = UnitIsGameObject and UnitIsGameObject("softinteract")
+  if Interact.IsSecretValue(isObj) then
+    return true
+  end
+  if isObj then
+    return CM.IsInteractionHUDObjectsEnabled()
+  end
+  return CM.IsInteractionHUDNPCsEnabled()
 end
 
 local function UsableName(name)

@@ -202,9 +202,19 @@ function CM.GetCrosshairScale()
 end
 
 -- SavedVariables may store Forever-style 1/0; match "Show Interaction HUD" / DatabaseDefaults.
-function CM.IsInteractionHUDEnabled()
+function CM.IsInteractionHUDNPCsEnabled()
   local v = CM.DB and CM.DB.global and CM.DB.global.interactionHUD
   return CM.DbBool(v, CM.Constants.DatabaseDefaults.global.interactionHUD)
+end
+
+function CM.IsInteractionHUDObjectsEnabled()
+  local v = CM.DB and CM.DB.global and CM.DB.global.interactionHUDObjects
+  return CM.DbBool(v, CM.Constants.DatabaseDefaults.global.interactionHUDObjects)
+end
+
+--- The soft-interact prompt is on for NPCs, objects or both (the player prompt is separate).
+function CM.IsInteractionHUDEnabled()
+  return CM.IsInteractionHUDNPCsEnabled() or CM.IsInteractionHUDObjectsEnabled()
 end
 
 function CM.IsInteractionHUDPlayersEnabled()

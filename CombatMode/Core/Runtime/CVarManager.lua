@@ -79,6 +79,22 @@ local ICON_CVAR_SET = {}
 for _, iconName in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
   ICON_CVAR_SET[iconName] = true
 end
+
+--- Whether the interaction prompt stands in for this Blizzard soft-target icon. The interact-target
+--- icon covers NPCs and objects alike, so it goes only when both prompts are on.
+local function IsIconReplaced(name)
+  if not CM.IsCrosshairEnabled() then
+    return false
+  end
+  local npcs, objects = CM.IsInteractionHUDNPCsEnabled(), CM.IsInteractionHUDObjectsEnabled()
+  if name == "SoftTargetIconFriend" then
+    return npcs
+  elseif name == "SoftTargetIconGameObject" then
+    return objects
+  end
+  return npcs and objects
+end
+
 local cameraSpeedDipPending = false
 local cameraSpeedDipRestore = {} -- CVar name -> value to restore, valid while pending
 
@@ -268,11 +284,9 @@ function CM.GetEffectiveReticleTargetingCVarValues()
   -- Friend / Interact / GameObject soft-target icons: hidden only while the Interactable
   -- Indicator is on (the Interaction HUD shows them). Otherwise leave the player's own values
   -- alone, unless they set an explicit override in the CVar editor.
-  if not (CM.IsCrosshairEnabled() and CM.IsInteractionHUDEnabled()) then
-    for _, cvar in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
-      if overrides[cvar] == nil then
-        resolved[cvar] = nil
-      end
+  for _, cvar in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
+    if overrides[cvar] == nil and not IsIconReplaced(cvar) then
+      resolved[cvar] = nil
     end
   end
 
@@ -552,7 +566,13 @@ function CM.ConfigInteractionHUDSoftTarget()
   if not t then
     return
   end
-  CM.SetCVars(t)
+  local values = {}
+  for name, value in pairs(t) do
+    if not ICON_CVAR_SET[name] or IsIconReplaced(name) then
+      values[name] = value
+    end
+  end
+  CM.SetCVars(values)
   CM.DebugPrint("Interaction HUD SoftTarget CVars applied")
 end
 
@@ -561,18 +581,17 @@ end
 --- Call after the indicator or crosshair toggles; the full presets handle it on Rematch.
 function CM.SyncInteractionHUDIconCVars()
   local names = CM.Constants.InteractionHUDIconCVarNames
-  local hudOn = CM.IsCrosshairEnabled() and CM.IsInteractionHUDEnabled()
   local reticleOn = CM.DB and CM.DB.char and CM.DB.char.reticleTargeting
   local effective = reticleOn and CM.GetEffectiveReticleTargetingCVarValues() or nil
   local snap = CM.DB and CM.DB.global and CM.DB.global.priorCVarSnapshot
   local hudValues = CM.Constants.InteractionHUDSoftTargetCVarValues
 
-  CM.DebugPrint("Icon CVar sync: hudOn=" .. tostring(hudOn) .. " reticleOn=" .. tostring(reticleOn))
+  CM.DebugPrint("Icon CVar sync: reticleOn=" .. tostring(reticleOn))
   for _, name in ipairs(names) do
     local target
     if effective and effective[name] ~= nil then
       target = effective[name]
-    elseif hudOn then
+    elseif IsIconReplaced(name) then
       target = hudValues[name]
     else
       target = SnapshotIsPopulated(snap) and snap[name] or nil

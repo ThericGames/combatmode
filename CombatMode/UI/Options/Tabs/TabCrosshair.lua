@@ -10,7 +10,8 @@
 --  Architecture / how it works:
 --    • DB.global: crosshair*, crosshairScale, crosshairReactionColors,
 --      crosshairSituationalCondition, crosshairSituationalAppearance,
---      interactionHUD, interactionHUDPlayers, assistedHighlightMode / Side / Scale / Padding
+--      interactionHUD (NPCs), interactionHUDObjects, interactionHUDPlayers,
+--      assistedHighlightMode / Side / Scale / Padding
 --      (Padding slider labeled Distance).
 --    • set() → DisplayCrosshair / CreateCrosshair / CancelCrosshairCastFeedback /
 --      ApplyCrosshairAssistedHighlightOptions / UpdateCrosshairAssistedHighlight.
@@ -33,7 +34,11 @@ end
 
 local function AssistOff()
   return CrosshairOff()
-    or not (CM.GetAssistedHighlightMode() ~= "hidden" or CM.DB.global.interactionHUD)
+    or not (
+      CM.GetAssistedHighlightMode() ~= "hidden"
+      or CM.IsInteractionHUDEnabled()
+      or CM.IsInteractionHUDPlayersEnabled()
+    )
 end
 
 local function RefreshAssist()
@@ -45,32 +50,33 @@ local function RefreshAssist()
   end
 end
 
--- Interaction Prompts checklist: objects / NPCs = interactionHUD, players = interactionHUDPlayers.
+-- Interaction Prompts checklist: NPCs / objects / players, each with its own DB.global flag.
 local PROMPT_VALUES = {
-  objects = L["NPCs and objects"],
+  npcs = L["NPCs"],
+  objects = L["Objects"],
   players = L["Players"],
 }
-local PROMPT_ORDER = { "objects", "players" }
+local PROMPT_ORDER = { "npcs", "objects", "players" }
+local PROMPT_KEYS = {
+  npcs = "interactionHUD",
+  objects = "interactionHUDObjects",
+  players = "interactionHUDPlayers",
+}
 
 local function PromptOn(id)
-  if id == "objects" then
-    return CM.DB.global.interactionHUD == true
-  end
-  return CM.IsInteractionHUDPlayersEnabled() == true
+  local key = PROMPT_KEYS[id]
+  return CM.DbBool(CM.DB.global[key], CM.Constants.DatabaseDefaults.global[key])
 end
 
 local function TogglePrompt(id)
-  if id == "players" then
-    CM.DB.global.interactionHUDPlayers = not PromptOn("players")
-    RefreshAssist()
-    return
+  local value = not PromptOn(id)
+  CM.DB.global[PROMPT_KEYS[id]] = value
+  if id ~= "players" then
+    if value and CM.IsCrosshairEnabled() and not CM.DB.char.reticleTargeting then
+      CM.ConfigInteractionHUDSoftTarget()
+    end
+    CM.SyncInteractionHUDIconCVars()
   end
-  local value = not PromptOn("objects")
-  CM.DB.global.interactionHUD = value
-  if value and CM.IsCrosshairEnabled() and not CM.DB.char.reticleTargeting then
-    CM.ConfigInteractionHUDSoftTarget()
-  end
-  CM.SyncInteractionHUDIconCVars()
   RefreshAssist()
 end
 
@@ -207,8 +213,12 @@ UI.Options.AddTab({
         stacked = true,
         lines = {
           {
+            label = PROMPT_VALUES.npcs,
+            value = L["Shows the prompt for vendors, quest givers, corpses and other creatures."],
+          },
+          {
             label = PROMPT_VALUES.objects,
-            value = L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."],
+            value = L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."],
           },
           {
             label = PROMPT_VALUES.players,

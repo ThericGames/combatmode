@@ -116,8 +116,9 @@ CM.Constants.DatabaseDefaults = {
     crosshairTargetLockId = CM.Constants.CrosshairIdleDefaultId, -- texture while Target Lock holds
     crosshairSupportId = CM.Constants.CrosshairSupportDefaultId, -- texture in Support Mode
     crosshairScale = 1.0,
-    -- crosshair HUD: interaction mode toggle (layout is shared with combat assist)
-    interactionHUD = true,
+    -- crosshair HUD: interaction prompt for NPCs / world objects (layout is shared with combat assist)
+    interactionHUD = true, -- NPCs and other creatures
+    interactionHUDObjects = true,
     -- Interactable Indicator also prompts for other players (portrait + name) after a short aim
     interactionHUDPlayers = true,
     -- On = the Interact key never opens a player's context menu, so it stays native everywhere

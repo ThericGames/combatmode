@@ -365,6 +365,11 @@ function CM.InitDatabase()
   local savedAppearance = savedGlobal.crosshairAppearance
   local savedSituational = savedGlobal.crosshairSituationalAppearance
 
+  -- 5.6.1: Interaction Prompts split NPCs from objects; objects start from the old shared toggle.
+  if savedGlobal.interactionHUDObjects == nil then
+    savedGlobal.interactionHUDObjects = savedGlobal.interactionHUD
+  end
+
   sv.global = MergeDefaults(sv.global or {}, defaults.global or {})
   NormalizeBools(sv.global, defaults.global or {})
   if savedAppearance ~= nil then

@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Click Casting** has a **Lock and Attack** action: one press moves **Target Lock** to the enemy under your crosshair and starts Auto Attack. It follows **Reticle Targeting Behavior**: **Standard** can pick a nearby enemy, **Strict Crosshair** won't. In **Support Mode** it only attacks, so your ally stays locked.
 - The **Party Wheel** now shows a threat glow on each member, with new role icons.
 - Scroll on a **Party Wheel** member to switch between them and their pet, or in the centre to switch between you and yours.
+- **Interaction Prompts** now lets you pick **NPCs** and **Objects** separately.
 
 ### Changed
 

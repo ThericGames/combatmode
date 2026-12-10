@@ -860,8 +860,8 @@ L["Group order, including pets"] = "Orden del grupo, incluidas mascotas"
 L["Cycle Lock Order"] = "Orden de alternar fijación"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "Solo se muestra con Mouse Look activo, y su color sigue a lo que apuntas. {Respuesta al lanzar} hace que reaccione al lanzar hechizos.\n\nEl engranaje junto a {Activar mira} cambia sus texturas y {Colores de reacción}.\n\nCon Fijar objetivo activo se convierte en un punto fijo, y el Modo de apoyo usa su propia textura."
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "Apunta a un jugador durante un segundo y las {Indicaciones de interacción} lo muestran; mantén Interactuar para abrir su menú.\n\nMientras {PNJ y objetos} esté marcado ahí, los iconos de interacción de Blizzard se ocultan para que no los veas dos veces."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "Apunta a un jugador durante un segundo y las {Indicaciones de interacción} lo muestran; mantén Interactuar para abrir su menú.\n\nMientras {PNJ} y {Objetos} estén marcados ahí, los iconos de interacción de Blizzard se ocultan, para no verlos dos veces."
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "El ciclo omite a los miembros desconectados y a los de otra zona.\n• {Alternar entre} añade al ciclo a ti y a las mascotas\n• {Mantener aliado tras daño} conserva al aliado tras lanzar un hechizo dañino\n• {HUD de aliados} también muestra la salud y el rol\n\nEn el Modo de apoyo, el aliado que elegiste tiene prioridad sobre el que está bajo tu mira salvo que {Priorizar el objetivo de la mira} esté activado."
 
@@ -889,8 +889,12 @@ L["Where the Ally HUD sits relative to the crosshair."] =
   "Dónde se sitúa el HUD de aliados respecto a la mira."
 L["Shows a prompt when you aim at something interactable."] =
   "Muestra un aviso al apuntar a algo interactivo."
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "Muestra la indicación para PNJ y objetos bajo la mira y oculta los iconos de interacción de Blizzard."
+L["NPCs"] = "PNJ"
+L["Objects"] = "Objetos"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "Muestra el aviso para vendedores, dadores de misiones, cadáveres y otras criaturas."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "Muestra el aviso para hierbas, minerales, cofres, buzones y otros objetos."
 L["Release the cursor automatically in these situations."] =
   "Libera el cursor automáticamente en estas situaciones."
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =

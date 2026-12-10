@@ -936,7 +936,7 @@ local function UpdatePreview()
       )
       return
     end
-    if CM.IsInteractionHUDEnabled() then
+    if CM.IsInteractionHUDEnabled() or CM.IsInteractionHUDPlayersEnabled() then
       CM.ApplyCrosshairAssistedHighlightOptions()
       ShowInteractContent(true)
       return
@@ -1008,8 +1008,7 @@ function CM.UpdateCrosshairAssistedHighlight()
   -- Another player under the crosshair: prompt only once the aim has rested on them (the key
   -- does nothing in combat, so no prompt there either).
   if
-    CM.IsInteractionHUDEnabled()
-    and CM.IsInteractionHUDPlayersEnabled()
+    CM.IsInteractionHUDPlayersEnabled()
     and CM.IsPlayerMenuEnabled()
     and PassesCrosshairGate()
     and not InCombatLockdown()
@@ -1026,7 +1025,7 @@ function CM.UpdateCrosshairAssistedHighlight()
     end
   end
 
-  if CM.IsInteractionHUDEnabled() and PassesCrosshairGate() and Interact.HasTarget() then
+  if PassesCrosshairGate() and Interact.HasWantedTarget() then
     CM.ApplyCrosshairAssistedHighlightOptions()
     ShowInteractContent()
     return

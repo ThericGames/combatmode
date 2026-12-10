@@ -924,8 +924,8 @@ L["Group order, including pets"] = "Порядок группы, включая 
 L["Cycle Lock Order"] = "Порядок смены захвата"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "Он показывается только при включённом Mouse Look, а его цвет следует за целью прицела. {Отклик на применение} заставляет его реагировать при применении заклинаний.\n\nШестерёнка рядом с «{Включить прицел}» меняет текстуры и {Цвета реакции}.\n\nПри активном захвате цели он становится неподвижной точкой, а режим поддержки использует свою текстуру."
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "Наведите прицел на игрока на секунду, и {Подсказки взаимодействия} покажут его; удерживайте клавишу взаимодействия, чтобы открыть его меню.\n\nПока там отмечено {NPC и объекты}, собственные значки взаимодействия Blizzard скрыты, чтобы вы не видели их дважды."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "Наведите прицел на игрока на секунду, и {Подсказки взаимодействия} покажут его; удерживайте клавишу взаимодействия, чтобы открыть его меню.\n\nПока там отмечены и {NPC}, и {Объекты}, значки взаимодействия Blizzard скрыты, чтобы не видеть их дважды."
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "Смена пропускает участников не в сети и находящихся в другой зоне.\n• {Включать в смену} добавляет в цикл вас и питомцев\n• {Сохранять союзника после атаки} оставляет союзника после вредоносного заклинания\n• {HUD союзника} также показывает здоровье и роль\n\nВ режиме поддержки выбранный вами союзник важнее цели под прицелом, если не включено {Приоритет цели под прицелом}."
 
@@ -960,8 +960,12 @@ L["Where the Ally HUD sits relative to the crosshair."] =
   "Положение HUD союзника относительно прицела."
 L["Shows a prompt when you aim at something interactable."] =
   "Подсказка при наведении на интерактивный объект."
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "Показывает подсказку для NPC и объектов под прицелом и скрывает собственные значки взаимодействия Blizzard."
+L["NPCs"] = "NPC"
+L["Objects"] = "Объекты"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "Показывает подсказку для торговцев, квестодателей, трупов и других существ."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "Показывает подсказку для трав, руды, сундуков, почтовых ящиков и других объектов."
 L["Release the cursor automatically in these situations."] =
   "Автоматически освобождает курсор в этих ситуациях."
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =

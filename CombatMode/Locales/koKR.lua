@@ -877,8 +877,8 @@ L["Group order, including pets"] = "파티 순서, 소환수 포함"
 L["Cycle Lock Order"] = "고정 순환 순서"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "마우스 시점이 켜져 있을 때만 표시되며, 색상은 조준한 대상을 따라갑니다. {시전 피드백}은 시전할 때 반응하게 합니다.\n\n{조준점 사용} 옆의 톱니바퀴에서 텍스처와 {반응 색상}을 바꿀 수 있습니다.\n\n대상 고정 중에는 고정된 점으로 바뀌며, 지원 모드는 전용 텍스처를 사용합니다."
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "플레이어를 1초 동안 조준하면 {상호작용 안내}에 표시되며, 상호작용 키를 누르고 있으면 그 플레이어의 메뉴가 열립니다.\n\n거기서 {NPC 및 오브젝트}가 선택되어 있는 동안에는 블리자드 기본 상호작용 아이콘이 숨겨져 두 번 보이지 않습니다."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "플레이어를 1초 동안 조준하면 {상호작용 안내}에 표시되며, 상호작용 키를 누르고 있으면 그 플레이어의 메뉴가 열립니다.\n\n그곳에서 {NPC}와 {사물}이 모두 선택되어 있으면 블리자드의 상호작용 아이콘이 숨겨져 두 번 보이지 않습니다."
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "순환은 오프라인 파티원과 다른 지역에 있는 파티원을 건너뜁니다.\n• {순환 대상}은 자신과 소환수를 순환에 추가합니다\n• {공격 후 아군 유지}는 공격 주문을 시전한 뒤에도 아군을 유지합니다\n• {아군 HUD}는 생명력과 역할도 표시합니다\n\n지원 모드에서는 {조준점 대상 우선}이 켜져 있지 않은 한 직접 고른 아군이 조준점 아래의 대상보다 우선합니다."
 
@@ -909,8 +909,12 @@ L["Where the Ally HUD sits relative to the crosshair."] =
   "조준점을 기준으로 아군 HUD가 놓이는 위치입니다."
 L["Shows a prompt when you aim at something interactable."] =
   "상호작용 가능한 대상을 조준하면 안내를 표시합니다."
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "조준점 아래의 NPC와 오브젝트에 안내를 표시하고 블리자드 기본 상호작용 아이콘을 숨깁니다."
+L["NPCs"] = "NPC"
+L["Objects"] = "사물"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "상인, 퀘스트 제공자, 시체 및 기타 생물에 안내를 표시합니다."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "약초, 광석, 상자, 우편함 및 기타 사물에 안내를 표시합니다."
 L["Release the cursor automatically in these situations."] =
   "다음 상황에서 커서를 자동으로 해제합니다."
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =

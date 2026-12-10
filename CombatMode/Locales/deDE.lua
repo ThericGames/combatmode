@@ -857,8 +857,8 @@ L["Group order, including pets"] = "Gruppenreihenfolge, inklusive Begleiter"
 L["Cycle Lock Order"] = "Reihenfolge Sperre wechseln"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "Es erscheint nur bei aktivem Mausblick, und seine Farbe folgt dem Anvisierten. {Zauber-Rückmeldung} lässt es beim Zaubern reagieren.\n\nDas Zahnrad neben {Fadenkreuz aktivieren} ändert Texturen und {Reaktionsfarben}.\n\nBei aktiver Zielsperre wird es zu einem festen Punkt, und der Unterstützungsmodus nutzt eine eigene Textur."
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "Ziele eine Sekunde lang auf einen Spieler, dann zeigen ihn die {Interaktionshinweise}; Interaktionstaste halten öffnet sein Menü.\n\nSolange dort {NPCs und Objekte} angehakt ist, werden Blizzards eigene Interaktionssymbole ausgeblendet, damit du sie nicht doppelt siehst."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "Ziele eine Sekunde lang auf einen Spieler, dann zeigen ihn die {Interaktionshinweise}; Interaktionstaste halten öffnet sein Menü.\n\nSind dort {NSCs} und {Objekte} beide angehakt, werden Blizzards eigene Interaktionssymbole ausgeblendet, damit du sie nicht doppelt siehst."
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "Der Wechsel überspringt Offline-Mitglieder und solche in einer anderen Zone.\n• {Wechseln durch} fügt dich selbst und Begleiter zum Wechsel hinzu\n• {Verbündeten nach Schaden behalten} behält den Verbündeten, nachdem du einen schädlichen Zauber gewirkt hast\n• {Verbündeten-HUD} zeigt zusätzlich Gesundheit und Rolle\n\nIm Unterstützungsmodus hat der gewählte Verbündete Vorrang vor dem unter deinem Fadenkreuz, außer {Fadenkreuz-Ziel priorisieren} ist aktiv."
 
@@ -887,8 +887,12 @@ L["Where the Ally HUD sits relative to the crosshair."] =
   "Wo das Verbündeten-HUD relativ zum Fadenkreuz sitzt."
 L["Shows a prompt when you aim at something interactable."] =
   "Zeigt einen Hinweis, wenn du Benutzbares anvisierst."
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "Zeigt den Hinweis für NPCs und Objekte unter dem Fadenkreuz und blendet Blizzards eigene Interaktionssymbole aus."
+L["NPCs"] = "NSCs"
+L["Objects"] = "Objekte"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "Zeigt den Hinweis für Händler, Questgeber, Leichen und andere Kreaturen."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "Zeigt den Hinweis für Kräuter, Erze, Truhen, Briefkästen und andere Objekte."
 L["Release the cursor automatically in these situations."] =
   "Gibt den Cursor in diesen Situationen automatisch frei."
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =

@@ -857,8 +857,8 @@ L["Group order, including pets"] = "Ordine del gruppo, inclusi compagni"
 L["Cycle Lock Order"] = "Ordine ciclo blocco"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "Compare solo con Mouse Look attivo e il suo colore segue ciò che miri. {Feedback di lancio} lo fa reagire quando lanci.\n\nL'ingranaggio accanto a {Attiva mirino} cambia le texture e i {Colori di reazione}.\n\nCon il blocco bersaglio attivo diventa un punto fisso, e la modalità supporto usa una texture propria."
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "Mira un giocatore per un secondo e i {Suggerimenti di interazione} lo mostrano; tieni premuto Interagisci per aprire il suo menu.\n\nFinché {PNG e oggetti} è selezionato lì, le icone di interazione di Blizzard sono nascoste, così non le vedi due volte."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "Mira un giocatore per un secondo e i {Suggerimenti di interazione} lo mostrano; tieni premuto Interagisci per aprire il suo menu.\n\nQuando {PNG} e {Oggetti} sono entrambi selezionati lì, le icone di interazione di Blizzard vengono nascoste, per non vederle due volte."
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "Il ciclo salta i membri offline e quelli in un'altra zona.\n• {Cicla tra} aggiunge al ciclo te stesso e i compagni\n• {Mantieni alleato dopo danno} mantiene l'alleato dopo un incantesimo dannoso\n• {HUD alleato} mostra anche salute e ruolo\n\nIn Modalità supporto, l'alleato scelto ha la priorità su quello sotto il mirino, a meno che {Dai priorità al bersaglio del mirino} sia attivo."
 
@@ -886,8 +886,12 @@ L["Where the Ally HUD sits relative to the crosshair."] =
   "Dove si trova l'HUD alleato rispetto al mirino."
 L["Shows a prompt when you aim at something interactable."] =
   "Mostra un avviso se miri qualcosa di interattivo."
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "Mostra il suggerimento per PNG e oggetti sotto il mirino e nasconde le icone di interazione di Blizzard."
+L["NPCs"] = "PNG"
+L["Objects"] = "Oggetti"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "Mostra l'avviso per mercanti, assegnatori di missioni, cadaveri e altre creature."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "Mostra l'avviso per erbe, minerali, forzieri, cassette postali e altri oggetti."
 L["Release the cursor automatically in these situations."] =
   "Rilascia automaticamente il cursore in queste situazioni."
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =

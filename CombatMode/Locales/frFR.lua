@@ -861,8 +861,8 @@ L["Group order, including pets"] = "Ordre du groupe, familiers compris"
 L["Cycle Lock Order"] = "Ordre du cycle de verrouillage"
 L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
   "Il n'apparaît que lorsque Mouse Look est actif, et sa couleur suit ce que vous visez. {Retour visuel d'incantation} le fait réagir quand vous lancez un sort.\n\nL'engrenage à côté de {Activer le réticule} change ses textures et les {Couleurs de réaction}.\n\nQuand le verrouillage de cible est actif, il devient un point fixe, et le mode soutien utilise sa propre texture."
-L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs and objects} is checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "Visez un joueur pendant une seconde et les {Indications d'interaction} l'affichent ; maintenez Interagir pour ouvrir son menu.\n\nTant que {PNJ et objets} est coché à cet endroit, les icônes d'interaction de Blizzard sont masquées pour ne pas les voir en double."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "Visez un joueur pendant une seconde et les {Indications d'interaction} l'affichent ; maintenez Interagir pour ouvrir son menu.\n\nTant que {PNJ} et {Objets} y sont tous deux cochés, les icônes d'interaction de Blizzard sont masquées, pour ne pas les voir en double."
 L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
   "Le cycle ignore les membres hors ligne et ceux d'une autre zone.\n• {Cycler sur} ajoute vous-même et les familiers au cycle\n• {Garder l'allié après une attaque} conserve l'allié après un sort offensif\n• {HUD d'allié} affiche aussi la santé et le rôle\n\nEn Mode soutien, l'allié choisi est prioritaire sur celui sous votre réticule, sauf si {Prioriser la cible du réticule} est activé."
 
@@ -891,8 +891,12 @@ L["Where the Ally HUD sits relative to the crosshair."] =
   "Position du HUD d'allié par rapport au réticule."
 L["Shows a prompt when you aim at something interactable."] =
   "Affiche une invite en visant un élément interactif."
-L["Shows the prompt for NPCs and objects under the crosshair, and hides Blizzard's own interact icons."] =
-  "Affiche l'indication pour les PNJ et objets sous le réticule et masque les icônes d'interaction de Blizzard."
+L["NPCs"] = "PNJ"
+L["Objects"] = "Objets"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "Affiche l'invite pour les marchands, donneurs de quêtes, cadavres et autres créatures."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "Affiche l'invite pour les herbes, minerais, coffres, boîtes aux lettres et autres objets."
 L["Release the cursor automatically in these situations."] =
   "Libère automatiquement le curseur dans ces situations."
 L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =
