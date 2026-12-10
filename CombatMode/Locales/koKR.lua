@@ -193,6 +193,8 @@ L["Switching to or from Off reloads the UI."] =
 L["Click Casting Only"] = "클릭 시전만"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "조준선 대상 지정 로직을 클릭 시전 단축키에만 적용합니다."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "다른 애드온이 행동 단축바를 관리하거나 조준선 대상 지정이 호환성 문제를 일으키면 켜세요. 그러면 단축키는 그대로 둡니다. Bartender4, Dominos, ElvUI를 사용하면 자동으로 켜집니다."
 L["Start Auto Attack With Abilities"] = "기술 사용 시 자동 공격 시작"
 L["Harmful abilities also start auto attack."] =
   "공격 기술을 쓰면 자동 공격도 시작합니다."

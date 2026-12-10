@@ -161,6 +161,8 @@ L["Tab-targeting as the game normally does it."] = true
 L["Switching to or from Off reloads the UI."] = true
 L["Click Casting Only"] = true
 L["Apply reticle targeting logic only to Click Casting binds."] = true
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  true
 L["Start Auto Attack With Abilities"] = true
 L["Harmful abilities also start auto attack."] = true
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =

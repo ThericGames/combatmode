@@ -316,6 +316,10 @@ UI.Options.AddTab({
     ctx:Toggle({
       label = L["Click Casting Only"],
       desc = L["Apply reticle targeting logic only to Click Casting binds."],
+      helpTooltip = {
+        title = L["Click Casting Only"],
+        text = L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."],
+      },
       charSpecific = true,
       confirm = true,
       confirmText = RELOAD_CONFIRM,

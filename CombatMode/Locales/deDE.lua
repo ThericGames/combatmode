@@ -185,6 +185,8 @@ L["Switching to or from Off reloads the UI."] =
 L["Click Casting Only"] = "Nur Klick-Zauber"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Zielerfassung nur für Klick-Zauber-Belegungen anwenden."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "Aktiviere dies, wenn ein anderes Addon deine Aktionsleisten verwaltet oder die Fadenkreuz-Zielerfassung Kompatibilitätsprobleme verursacht: Deine Tastenbelegungen bleiben dann unberührt. Mit Bartender4, Dominos oder ElvUI aktiviert es sich von selbst."
 L["Start Auto Attack With Abilities"] = "Autoangriff mit Fähigkeiten"
 L["Harmful abilities also start auto attack."] =
   "Angriffsfähigkeiten starten auch den Autoangriff."

@@ -185,6 +185,8 @@ L["Switching to or from Off reloads the UI."] =
 L["Click Casting Only"] = "Apenas lançamento por clique"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Usa a Mira de Alvo só nos cliques de lançamento."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "Ative se outro addon gerencia suas barras de ação ou se a Mira de Alvo causar problemas de compatibilidade: assim seus atalhos não são alterados. Com Bartender4, Dominos ou ElvUI, ela é ativada sozinha."
 L["Start Auto Attack With Abilities"] = "Autoataque com habilidades"
 L["Harmful abilities also start auto attack."] = "Habilidades ofensivas iniciam o autoataque."
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =

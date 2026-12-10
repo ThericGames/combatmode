@@ -203,6 +203,8 @@ L["Switching to or from Off reloads the UI."] =
 L["Click Casting Only"] = "Только Click Casting"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Наведение по прицелу только для привязок Click Casting."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "Включите, если панелями команд управляет другой аддон или наведение по прицелу вызывает проблемы совместимости: тогда ваши клавиши не изменяются. С Bartender4, Dominos или ElvUI включается само."
 L["Start Auto Attack With Abilities"] = "Автоатака со способностями"
 L["Harmful abilities also start auto attack."] =
   "Атакующие способности начинают автоатаку."

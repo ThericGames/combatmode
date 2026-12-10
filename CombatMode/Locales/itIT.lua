@@ -186,6 +186,8 @@ L["Switching to or from Off reloads the UI."] =
 L["Click Casting Only"] = "Solo lancio con clic"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "Usa il puntamento solo per i lanci con clic."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "Attiva questa opzione se un altro addon gestisce le barre delle azioni o se il puntamento a mirino causa problemi di compatibilità: i tuoi tasti restano così invariati. Con Bartender4, Dominos o ElvUI si attiva da sola."
 L["Start Auto Attack With Abilities"] = "Attacco automatico con abilità"
 L["Harmful abilities also start auto attack."] = "Le abilità offensive avviano l'autoattacco."
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =

@@ -179,6 +179,8 @@ L["Switching to or from Off reloads the UI."] =
 L["Click Casting Only"] = "仅点击施法"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "仅对点击施法绑定应用准星瞄准逻辑。"
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "如果其他插件管理你的动作条，或准星瞄准导致兼容性问题，请开启此项：你的按键绑定将保持原样。使用 Bartender4、Dominos 或 ElvUI 时会自动开启。"
 L["Start Auto Attack With Abilities"] = "使用技能时开始自动攻击"
 L["Harmful abilities also start auto attack."] = "伤害性技能同时启动自动攻击。"
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
