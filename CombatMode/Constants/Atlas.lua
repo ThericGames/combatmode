@@ -59,6 +59,22 @@ local ATLASES = {
     w = 64,
     h = 64,
   },
+  ["groupfinder-icon-role-micro-dps-c60"] = {
+    file = "groupfinder-icon-role-micro-dps-c60",
+    w = 16,
+    h = 16,
+  },
+  ["groupfinder-icon-role-micro-heal-c60"] = {
+    file = "groupfinder-icon-role-micro-heal-c60",
+    w = 16,
+    h = 16,
+  },
+  ["groupfinder-icon-role-micro-tank-c60"] = {
+    file = "groupfinder-icon-role-micro-tank-c60",
+    w = 16,
+    h = 16,
+  },
+  ["wildbattlepet"] = { file = "wildbattlepet", w = 16, h = 16 },
   ["PetJournal-BattleSlot-Shadow"] = { file = "PetJournal-BattleSlot-Shadow", w = 138, h = 72 },
   ["QuestLog-icon-setting"] = { file = "QuestLog-icon-setting", w = 15, h = 16 },
   ["UF-RogueCP-Slash-Blue"] = { file = "UF-RogueCP-Slash-Blue", w = 258, h = 129 },

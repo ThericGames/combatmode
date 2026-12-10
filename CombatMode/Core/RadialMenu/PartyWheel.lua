@@ -4,10 +4,10 @@
 --  What it does: Holding a bar key whose spell is on the Party Wheel list (char.partyWheelSpells)
 --  opens a wheel of group members; releasing over one casts the spell on them, releasing in the
 --  centre after leaving it casts it on yourself; a quick tap (or never leaving the centre) casts it
---  on your living friendly target (an Ally Cycle pick), else on yourself. Unlisted spells on the
---  same key cast as before. A quick tap shows nothing: the wheel is drawn (and the cursor freed)
---  only once the key has been held for REVEAL_DELAY. In a raid the mouse wheel pages through up
---  to 8 members per page.
+--  on your living friendly target (an Ally Cycle pick), else on yourself. Scrolling on a member who
+--  has a pet swaps the slice between them; in the centre it swaps you and your pet. Unlisted spells
+--  on the same key cast as before. A quick tap shows nothing: the wheel is drawn (and the cursor
+--  freed) after REVEAL_DELAY. In a raid the mouse wheel pages through up to 8 members per page.
 --  Architecture / how it works:
 --    • Frames (all secure): CombatModePartyWheel (SecureHandlerBaseTemplate, the wheel), 8 slice
 --      buttons (type spell + unit), a centre slice CombatModePartyWheelSelf (macro
@@ -22,15 +22,16 @@
 --      so form / page swaps in combat follow) and GetActionInfo; listed spell + group = open the
 --      wheel, else forward the press to the route button (follows ActionButtonUseKeyDown).
 --      Release: AIM (same maths as Secure.lua) → "s<slot>" casts on that unit, centre → "self";
---      only the key that opened the wheel resolves it. One wheel at a time: frame refs "radial"
---      (here) and "party" (on CombatModeRadialWheel) let each key snippet skip while the other is open.
+--      only the key that opened the wheel resolves it.
+--    • One wheel at a time: frame refs "radial" (here) and "party" (on CombatModeRadialWheel) let
+--      each key snippet skip while the other is open. Pets (pp / psel): see domain-radial-menu.md.
 --    • Harmful-only spells (C_Spell.IsSpellHarmful and not IsSpellHelpful) are never listed:
 --      CM.PartyWheelIsEligibleSpell filters the tab's picker and the stored set.
 --    • pw-<spellID> = the slot spell's cast name, "Name(Rank N)" when ranked, so each key casts
 --      its own rank. An All Ranks entry stores the ranks found on action slots 1..180.
 --    • Out-of-combat state, the hold delay and the centre target: see .claude/rules/domain-radial-menu.md (PartyWheel.lua notes).
 --    • Insecure readers for View.lua: CM.IsPartyWheelOpen, CM.PartyWheelLeftCentre,
---      CM.PartyWheelGetFrame, CM.PartyWheelCurrent, CM.PartyWheelAimSlot.
+--      CM.PartyWheelGetFrame, CM.PartyWheelCurrent, CM.PartyWheelCentre, CM.PartyWheelAimSlot.
 --  Does not: Draw (View.lua), bind keys itself (BindingOverrides.lua), or work on left / right
 --  click (Mouse Look override bindings stop with Mouse Look, so their release never reaches it).
 --  Related: Core/RadialMenu/{Secure,View,RadialMenu}.lua, Core/ClickCasting/BindingOverrides.lua,
@@ -54,6 +55,7 @@ local IsInRaid = _G.IsInRaid
 local SecureHandlerSetFrameRef = _G.SecureHandlerSetFrameRef
 local SecureHandlerWrapScript = _G.SecureHandlerWrapScript
 local UIParent = _G.UIParent
+local UnitExists = _G.UnitExists
 local UnitIsUnit = _G.UnitIsUnit
 
 -- Lua stdlib
@@ -85,20 +87,33 @@ local revealTimer
 ---------------------------------------------------------------------------------------
 -- Snippets (restricted environment)
 ---------------------------------------------------------------------------------------
+-- Points slice `i` of page `cur` (`n` slots) at its member, or at their pet while psel<i> is set and
+-- the pet exists; leaves the unit in `u`. Pasted into each snippet (they can't define functions).
+local APPLY_SLICE = [[
+  local b = owner:GetFrameRef("slice" .. i)
+  local u = nil
+  if i <= n then
+    u = owner:GetAttribute("pu" .. cur .. "_" .. i)
+    local pet = owner:GetAttribute("pp" .. cur .. "_" .. i)
+    if owner:GetAttribute("psel" .. i) and pet and UnitExists(pet) then
+      u = pet
+    end
+  end
+  b:SetAttribute("unit", u)
+  b:SetAttribute("spell", u and spell or nil)
+  b:SetAttribute("type", u and "spell" or nil)
+]]
+
+-- Page rcur on every slice, back on the members (psel0 = the centre's own pet pick).
 local APPLY = [[
   local cur = owner:GetAttribute("rcur") or 1
   local n = owner:GetAttribute("pn" .. cur) or 0
   owner:SetAttribute("rcurn", n)
   local spell = owner:GetAttribute("pwspell")
+  owner:SetAttribute("psel0", nil)
   for i = 1, 8 do
-    local b = owner:GetFrameRef("slice" .. i)
-    local u = nil
-    if i <= n then
-      u = owner:GetAttribute("pu" .. cur .. "_" .. i)
-    end
-    b:SetAttribute("unit", u)
-    b:SetAttribute("spell", u and spell or nil)
-    b:SetAttribute("type", u and "spell" or nil)
+    owner:SetAttribute("psel" .. i, nil)
+    ]] .. APPLY_SLICE .. [[
   end
 ]]
 
@@ -224,9 +239,15 @@ local KEY_PRE = [[
   self:SetAttribute("useOnKeyDown", false)
   if slot > 0 then
     local cur = owner:GetAttribute("rcur") or 1
-    local unit = owner:GetAttribute("pu" .. cur .. "_" .. slot)
+    local n = owner:GetAttribute("rcurn") or 0
+    local spell = owner:GetAttribute("pwspell")
+    local i = slot
+    -- Re-point first: a pet picked earlier may be gone by now.
+    ]] .. APPLY_SLICE .. [[
     -- po<k>_<i>: offline when stored (no UnitIsConnected in here); releasing on one just closes.
-    if unit and UnitExists(unit) and not owner:GetAttribute("po" .. cur .. "_" .. slot) then
+    local offline = u == owner:GetAttribute("pu" .. cur .. "_" .. slot)
+      and owner:GetAttribute("po" .. cur .. "_" .. slot)
+    if u and UnitExists(u) and not offline then
       return "s" .. slot, true
     end
     ]] .. HIDE .. [[
@@ -240,6 +261,9 @@ local KEY_PRE = [[
     return false
   end
   local cond = owner:GetAttribute("pwleft") and "[@player] " or "[@target,help,nodead][@player] "
+  if owner:GetAttribute("psel0") and UnitExists("pet") then
+    cond = "[@pet] "
+  end
   owner:GetFrameRef("self"):SetAttribute("macrotext", "/cast " .. cond .. spell)
   return "self", true
 ]]
@@ -255,11 +279,30 @@ local PAGE_PRE = [[
     self:SetAttribute("rseen", nil)
     return false
   end
+  ]] .. AIM .. [[
+  local cur = owner:GetAttribute("rcur") or 1
+  -- On a member with a pet, or in the centre with yours out, the wheel swaps owner and pet.
+  if slot > 0 then
+    local pet = owner:GetAttribute("pp" .. cur .. "_" .. slot)
+    if pet and UnitExists(pet) then
+      local i = slot
+      local spell = owner:GetAttribute("pwspell")
+      owner:SetAttribute("psel" .. i, not owner:GetAttribute("psel" .. i) or nil)
+      ]] .. APPLY_SLICE .. [[
+      owner:CallMethod("PartyWheelCycled", i)
+      return false
+    end
+  elseif mx and UnitExists("pet") then
+    owner:SetAttribute("psel0", not owner:GetAttribute("psel0") or nil)
+    -- Scrolling there picks the centre, so the release casts on the pick, not on your target.
+    owner:SetAttribute("pwleft", true)
+    owner:CallMethod("PartyWheelCycled", 0)
+    return false
+  end
   local total = owner:GetAttribute("ptotal") or 0
   if total < 2 then
     return false
   end
-  local cur = owner:GetAttribute("rcur") or 1
   if button == "UP" then
     cur = cur - 1
   else
@@ -288,6 +331,11 @@ if SecureHandlerWrapScript then
   Wheel:Hide()
   Wheel:SetAttribute("rcur", 1)
   Wheel:SetAttribute("ptotal", 0)
+  Wheel.PartyWheelCycled = function(_, slot)
+    if CM.RadialViewCycled then
+      CM.RadialViewCycled(slot)
+    end
+  end
   Wheel.PartyWheelChanged = function()
     if CM.RadialViewRefresh then
       CM.RadialViewRefresh()
@@ -564,8 +612,32 @@ local function UnitOffline(unit)
   return CM.AllyCycleTarget.IsOffline(unit)
 end
 
---- k, total, entries ({ kind = "unit", unit, spell = name, offline }), title (spell name) for the
---- page showing now.
+-- "party2" -> "partypet2", "raid7" -> "raidpet7".
+local function PetToken(unit)
+  return (unit:gsub("^(%a+)(%d+)$", "%1pet%2"))
+end
+
+-- What option `i` (0 = centre) shows, as APPLY_SLICE decides it: unit, option count, 1 owner / 2 pet.
+local function Shown(owner, pet, i)
+  if not UnitExists(pet) then
+    return owner, 1, 1
+  end
+  if Wheel:GetAttribute("psel" .. i) then
+    return pet, 2, 2
+  end
+  return owner, 2, 1
+end
+
+--- The centre's pick, you or your pet: unit, option count, selected option.
+function CM.PartyWheelCentre()
+  if not Wheel then
+    return "player", 1, 1
+  end
+  return Shown("player", "pet", 0)
+end
+
+--- k, total, entries ({ kind = "unit", unit, spell = name, offline, count, selected }), title (spell
+--- name) for the page showing now. `unit` is the member or their pet, whichever the slice casts on.
 function CM.PartyWheelCurrent()
   if not Wheel then
     return 0, 0, {}, nil
@@ -581,10 +653,19 @@ function CM.PartyWheelCurrent()
   end
   local spell = Wheel:GetAttribute("pwspell")
   local entries = {}
-  for i, unit in ipairs(units) do
+  for i, member in ipairs(units) do
+    local unit, count, selected = Shown(member, PetToken(member), i)
     -- Offline: as stored (what a release does) or live (dropped in combat, store not caught up).
-    local offline = Wheel:GetAttribute("po" .. k .. "_" .. i) == true or UnitOffline(unit)
-    entries[i] = { kind = "unit", unit = unit, spell = spell, offline = offline }
+    local offline = unit == member
+      and (Wheel:GetAttribute("po" .. k .. "_" .. i) == true or UnitOffline(member))
+    entries[i] = {
+      kind = "unit",
+      unit = unit,
+      spell = spell,
+      offline = offline,
+      count = count,
+      selected = selected,
+    }
   end
   -- pwspell holds the cast name (see StoreSpell), so it is the title as is.
   return k, total, entries, spell
@@ -669,6 +750,7 @@ local function StoreImpl()
     for i = 1, LAYOUT.MAX_SLICES do
       local unit = units and units[i] or nil
       Wheel:SetAttribute("pu" .. k .. "_" .. i, unit)
+      Wheel:SetAttribute("pp" .. k .. "_" .. i, unit and PetToken(unit) or nil)
       Wheel:SetAttribute("po" .. k .. "_" .. i, unit and UnitOffline(unit) or nil)
     end
   end

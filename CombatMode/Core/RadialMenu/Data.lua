@@ -760,6 +760,9 @@ local function BuildActionPips(host, over, size)
   return pips
 end
 
+-- The Party Wheel's unit plates draw the same dots above their ring (View.lua).
+CM.RadialBuildActionPips = BuildActionPips
+
 --- Round slot chrome shared by the wheel and the editor: shadow and disc behind, border over
 --- everything. Sets host.icon (circle-masked), host.border, host.SetSlotState("normal" |
 --- "selected" | "disabled") which swaps the disc / border art, host.SetSlotArt, host.SetSlotRing

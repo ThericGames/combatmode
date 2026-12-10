@@ -273,6 +273,7 @@ UnitLevel
 UnitName
 UnitNameUnmodified
 UnitReaction
+UnitThreatSituation
 unpack
 UnregisterStateDriver
 WHITE_FONT_COLOR
