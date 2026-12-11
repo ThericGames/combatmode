@@ -181,7 +181,7 @@ local function Build()
   desc:SetWidth(STAGE_W)
   desc:SetJustifyH("LEFT")
   desc:SetWordWrap(true)
-  desc:SetText(L["Drag the marker where you want it. It snaps to the center lines."])
+  desc:SetText(L["Drag the marker to where you want it to show on your locked target's nameplate."])
   desc:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3])
 
   local stage = CreateFrame("Frame", nil, content, "BackdropTemplate")

@@ -959,7 +959,7 @@ L["Hides Blizzard's focus frame. Your focus and Target Lock are kept."] =
 -- UI/Editors/TargetLockMarkerEditor.lua, Target Lock Marker option
 L["Target Lock Marker"] = "Marcador de fijación"
 L["Marker Position"] = "Posición del marcador"
-L["Drag the marker where you want it. It snaps to the center lines."] =
-  "Arrastra el marcador donde quieras. Se ajusta a las líneas centrales."
+L["Drag the marker to where you want it to show on your locked target's nameplate."] =
+  "Arrastra la marca hasta donde quieras que aparezca en la placa de nombre de tu objetivo fijado."
 L["Locked Target"] = "Objetivo fijado"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"

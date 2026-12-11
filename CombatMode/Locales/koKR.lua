@@ -981,7 +981,7 @@ L["Hides Blizzard's focus frame. Your focus and Target Lock are kept."] =
 -- UI/Editors/TargetLockMarkerEditor.lua, Target Lock Marker option
 L["Target Lock Marker"] = "대상 고정 표시"
 L["Marker Position"] = "표식 위치"
-L["Drag the marker where you want it. It snaps to the center lines."] =
-  "원하는 위치로 표식을 끌어다 놓으세요. 중앙선에 자동으로 맞춰집니다."
+L["Drag the marker to where you want it to show on your locked target's nameplate."] =
+  "고정한 대상의 이름표에서 표시하고 싶은 위치로 징표를 끌어다 놓으세요."
 L["Locked Target"] = "고정된 대상"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
