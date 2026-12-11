@@ -26,6 +26,7 @@ local SPECS = {
   "spec_start_attack",
   "spec_cycle_acquire",
   "spec_lock_attack",
+  "spec_support_hold",
 }
 local CLIENTS = {
   { name = "retail", pattern = "## Interface:%s*(%d+)" },

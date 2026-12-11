@@ -461,6 +461,12 @@ L["The ally under your crosshair comes before your friendly target, such as an A
   "O aliado sob a mira vem antes do seu alvo amigável, como um escolhido pelo ciclo de aliados."
 L["Your selected target comes first."] = "O alvo selecionado vem primeiro."
 L["Tap to toggle Support Mode on or off."] = "Toque para ligar ou desligar o Modo de Suporte."
+L["Hold Support Mode Key"] = "Segurar o atalho do Modo de Suporte"
+L["Support Mode stays on only while you hold its key."] =
+  "O Modo de Suporte só fica ligado enquanto você segura o atalho."
+L["Support Mode turns on when you press the key and off when you release it."] =
+  "O Modo de Suporte liga quando você pressiona o atalho e desliga quando você o solta."
+L["Each press turns Support Mode on or off."] = "Cada toque liga ou desliga o Modo de Suporte."
 L["Support Bar Page"] = "Página da barra de suporte"
 L["The action bar shown in Support Mode."] = "A barra de ação exibida no Modo de Suporte."
 L["Don't Swap"] = "Não trocar"

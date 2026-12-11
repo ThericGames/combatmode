@@ -479,6 +479,13 @@ L["The ally under your crosshair comes before your friendly target, such as an A
   "조준선 아래의 아군이 아군 순환으로 고른 대상 같은 우호 대상보다 우선합니다."
 L["Your selected target comes first."] = "선택한 대상이 우선합니다."
 L["Tap to toggle Support Mode on or off."] = "눌러서 지원 모드를 켜거나 끕니다."
+L["Hold Support Mode Key"] = "지원 모드 단축키 길게 누르기"
+L["Support Mode stays on only while you hold its key."] =
+  "단축키를 누르고 있는 동안에만 지원 모드가 유지됩니다."
+L["Support Mode turns on when you press the key and off when you release it."] =
+  "단축키를 누르면 지원 모드가 켜지고 떼면 꺼집니다."
+L["Each press turns Support Mode on or off."] =
+  "누를 때마다 지원 모드를 켜거나 끕니다."
 L["Support Bar Page"] = "지원 단축바 페이지"
 L["The action bar shown in Support Mode."] =
   "지원 모드에서 표시되는 행동 단축바입니다."
