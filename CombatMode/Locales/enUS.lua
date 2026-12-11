@@ -69,10 +69,20 @@ L["swap shoulder keybinding"] = true
 
 -- TabGeneral.lua: Mouse Look tab
 L["MOUSE LOOK"] = true
-L["CAMERA FEATURES"] = true
-L["ADDITIONAL FEATURES"] = true
-L["Crosshair - More accurate"] = true
-L["Soft Target - More forgiving"] = true
+L["CONTROLS"] = true
+L["ACTION CAMERA"] = true
+L["VIGNETTE"] = true
+L["MOUSE LOOK CONDITIONS"] = true
+L["Keep Mouse Look on or off for as long as a custom Lua condition is true."] = true
+L["Force Lock Condition"] = true
+L["Force Unlock Condition"] = true
+L["SPELL RULES"] = true
+L["MACRO COMPOSER"] = true
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  true
+L["Camera Features"] = true
+L["Crosshair Target"] = true
+L["Soft Target"] = true
 L["Mouse Look is on"] = true
 L["In combat"] = true
 L["Talking to an NPC"] = true
@@ -84,58 +94,42 @@ L["Disabled while Motion Sickness Protection is on"] = true
 L["Lock the cursor to the position of the Crosshair and steer by moving the mouse without holding right-click."] =
   true
 L["Mouse Look Keybind"] = true
-L["Tap to toggle Mouse Look. Hold to unlock the cursor temporarily."] = true
+L["Tap to toggle Mouse Look, hold to free the cursor."] = true
 L["Interact Keybind"] = true
-L["Tap to interact with the unit chosen below. Hold on a player to open their context menu."] = true
+L["Tap to interact."] = true
 L["Players"] = true
 L["Aim at a player for a second and the Assist HUD shows a prompt. Hold the key then to open their context menu."] =
   true
 L["NPCs and objects"] = true
-L["Interacts as normal with the unit chosen in Interact Unit."] = true
-L["Interact Unit"] = true
-L["Which unit will be interacted with when the key is pressed."] = true
+L["Interacts as normal with what you chose in Interact With."] = true
+L["Interact With"] = true
+L["What the Interact Key acts on."] = true
+L["Only what is right under your crosshair. More accurate, but you have to aim at it."] = true
+L["Your target, or what the game picks in front of you if you have none. More forgiving, no precise aim needed."] =
+  true
 L["Flip Camera Keybind"] = true
-L["Tap to flip the camera 180° around your character. Hold to flip it only while the key is held."] =
-  true
-L["Recover a stuck cursor after switching windows on macOS. Re-grabs and releases Mouse Look to clear a capture the game left stuck while running in the background."] =
-  true
-L["Curated camera adjustments for a more action-focused experience."] = true
+L["Tap to flip the camera, or hold to peek behind you."] = true
+L["Fixes a stuck cursor on macOS."] = true
 L["Motion Sickness Protection"] = true
-L["Prevents Action Combat Mode from overriding Blizzard's Motion Sickness settings."] = true
+L["Leaves Blizzard's Motion Sickness settings untouched."] = true
 L["Turn Speed"] = true
-L["Controls how quickly the camera turns while using Mouse Look."] = true
-L["Stops the camera from zooming in closer than this distance. 0 turns it off."] = true
-L["Dynamic Pitch"] = true
-L["Dynamically tilt the camera up and down as you move it."] = true
+L["How fast the camera turns in Mouse Look."] = true
+L["Closest the camera can zoom in. 0 turns it off."] = true
 L["Pitch Strength"] = true
-L["How far Dynamic Pitch tilts the camera. Lower values keep your character higher on screen. Flying tilts further and scales with this."] =
-  true
 L["Shoulder Offset"] = true
-L["Camera's horizontal position relative to the character."] = true
-L["Disable Offset With Mouselook"] = true
-L["Shoulder Offset eases to 0 when disabling Mouse Look."] = true
-L["When off, Shoulder Offset stays constant at all times."] = true
+L["Moves the camera left or right of your character."] = true
 L["Swap Shoulder Keybind"] = true
-L["Press to mirror Shoulder Offset to the other side of your character."] = true
-L["Extra functionalities tied to Mouse Look behaviour."] = true
-L["Cursor Pulse"] = true
-L["Flash the cursor when Mouse Look is turned off."] = true
-L["Hide Tooltips"] = true
-L["Hide tooltips while Mouse Look is on, unless the key below is held."] = true
-L["Show Tooltips With"] = true
-L["Hold this key to show tooltips while Mouse Look is on."] = true
-L["Auto Sheath"] = true
-L["Close Windows With Mouse Look"] = true
-L["Automatically close all open windows when toggling Mouse Look on."] = true
+L["Mirrors Shoulder Offset to the other side."] = true
 L["Remember Last State"] = true
 L["On"] = true
 L["Initial Mouse Look State"] = true
-L["The initial state Mouse Look starts in after a loading screen."] = true
-L["Sheath weapons automatically with Mouse Look."] = true
+L["Mouse Look's state after a loading screen."] = true
 L["Vignette Shows When"] = true
-L["Darkens the edges of the screen while the checked situations are true."] = true
+L["Darkens the screen edges in these situations."] = true
 L["Vignette Match"] = true
-L["Any: one checked situation is enough. All: every checked situation must be true at once."] = true
+L["One situation is enough."] = true
+L["Every checked situation at once."] = true
+L["How the checked situations combine."] = true
 
 -- TabReticleTargeting.lua: Reticle Targeting tab
 L["Any Hard Target"] = true
@@ -152,21 +146,25 @@ L["Drag to a button on your action bars to use."] = true
 L["Right-click to edit"] = true
 L["+%d more in /macro"] = true
 L["Reticle Targeting Macros"] = true
-L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
+L["Your own macros don't get Reticle Targeting. Create them here, then drag them to your bars."] =
   true
 L["Reticle Targeting"] = true
 L["Reticle Targeting Behavior"] = true
 L["RETICLE TARGETING"] = true
+L["TARGETING EDITORS"] = true
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   true
-L["Aim the crosshair at units to pick targets instead of tab-targeting."] = true
+L["Aim at units to target them, instead of Tab."] = true
 L["Standard"] = true
 L["Strict Crosshair"] = true
-L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] = true
+L["Tab-targeting as the game normally does it."] = true
+L["Switching to or from Off reloads the UI."] = true
 L["Click Casting Only"] = true
 L["Apply reticle targeting logic only to Click Casting binds."] = true
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  true
 L["Start Auto Attack With Abilities"] = true
-L["Your harmful abilities also start auto attack on your hostile target."] = true
+L["Harmful abilities also start auto attack."] = true
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
   true
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] = true
@@ -178,8 +176,8 @@ L["Macros you write yourself don't get this targeting. Create them with the Macr
   true
 L["Your custom targeting preline is in use"] = true
 L["Excluded Spells"] = true
-L["Spells to skip the reticle targeting logic."] = true
-L["Cast at Crosshair"] = true
+L["Spells that ignore Reticle Targeting."] = true
+L["Cast At Crosshair"] = true
 L["Ground spells to cast at the crosshair location."] = true
 L["TARGET LOCK"] = true
 L["Lock onto a target to prevent accidental switching, and cycle between units to prioritize specific ones."] =
@@ -189,20 +187,15 @@ L["Warning: Target Lock uses your Focus Target. Anything else that sets your foc
 L["Target Lock Keybind"] = true
 L["Lock the reticle to a target, preventing it from swapping."] = true
 L["Cycle Lock - Next"] = true
-L["Move Target Lock to the next valid nearby target."] = true
+L["Moves Target Lock to the next nearby target."] = true
 L["Cycle Lock - Previous"] = true
-L["Move Target Lock to the previous valid nearby target."] = true
+L["Moves Target Lock to the previous nearby target."] = true
 L["Target Lock Behavior"] = true
 L["What the Target Lock key does when you press it."] = true
 L["Locks your target, or the unit under the crosshair. Tap again to unlock."] = true
 L["Locks the unit under the crosshair, replacing any current lock. Tap with nothing under the crosshair to unlock. Aiming at the unit you already locked keeps the lock."] =
   true
 L["Auto Target Lock"] = true
-L["Target Lock engages automatically when attacking units. In Support Mode it only locks the ally you heal."] =
-  true
-L["Target Lock Marker"] = true
-L["Show a crosshair marker on the nameplate of the locked target."] = true
-L["Focus Locked Target"] = true
 L["Pulls the camera toward your locked target, keeping it in focus. Works on hostile targets only."] =
   true
 L["TARGETING INDICATORS"] = true
@@ -211,10 +204,10 @@ L["Target Outline"] = true
 L["Show an outline effect on your target."] = true
 L["Only available on Retail"] = true
 L["Selection Circle"] = true
-L["Which target gets Blizzard's selection circle underneath their feet."] = true
+L["Which target gets Blizzard's selection circle."] = true
 L["The circle under whatever you have targeted, enemy or friendly."] = true
 L["The circle only under your Target Lock."] = true
-L["Let Blizzard control the behaviour of ObjectSelectionCircle and UnitNameFocused."] = true
+L["Leaves it to the game."] = true
 L["Blizzard picks the soft target from an arc in front of your character model. It does not take the crosshair position or the Shoulder Offset into account."] =
   true
 L["No selection circle."] = true
@@ -222,22 +215,14 @@ L["No selection circle."] = true
 -- TabCrosshair.lua: Crosshair tab
 L["Crosshair"] = true
 L["CROSSHAIR"] = true
+L["SITUATIONAL CROSSHAIR"] = true
 L["A dynamic crosshair that reacts to targets and combat states, enhancing precision and guiding Reticle Targeting."] =
   true
 L["Enable Crosshair"] = true
-L["While in Mouse Look, display a dynamic & reactive crosshair on your screen."] = true
+L["Shows a reactive crosshair while in Mouse Look."] = true
 L["Cast Feedback"] = true
 L["Crosshair provides visual feedback while casting."] = true
-L["Appearance"] = true
-L["Textures utilized by the crosshair for each state. Click one to pick its texture, or start from a preset."] =
-  true
 L["Inactive"] = true
-L["Active"] = true
-L["Mounted"] = true
-L["Disabled"] = true
-L["Reaction Colors"] = true
-L["Edit"] = true
-L["Customize the colors used by the crosshair when targeting different types of units."] = true
 L["Scale"] = true
 L["Scales the size of the crosshair."] = true
 L["Vertical Position"] = true
@@ -246,24 +231,16 @@ L["ASSIST HUD"] = true
 L["A HUD that guides spell rotation when targeting enemies and displays interaction prompts."] =
   true
 L["Next-cast Suggestion"] = true
-L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."] = true
+L["Shows the Assisted Highlight's next spell on your target."] = true
 L["Always"] = true
 L["Only In Combat"] = true
+L["Hold"] = true
 L["Interactable Name"] = true
-L["Interactable Indicator"] = true
-L["Show an indicator while aiming at an interactable unit or object."] = true
-L["Player Interaction Prompt"] = true
-L["Disable Player Interaction"] = true
-L["Disables interaction with players from the Interact Key."] = true
-L["Show an indicator while aiming at a player for one second. Holding the Interact Key opens their context menu."] =
-  true
 L["Position"] = true
 L["Which side of the crosshair the HUD appears on."] = true
 L["Left"] = true
 L["Right"] = true
 L["Scales the size of the HUD."] = true
-L["Distance"] = true
-L["Distance between the HUD and the crosshair."] = true
 
 -- TabClickCasting.lua: Click Casting tab
 L["Action Combat Mode"] = true
@@ -277,6 +254,7 @@ L["Clear Target"] = true
 L["Target Crosshair"] = true
 L["Clear Focus"] = true
 L["Start Attack"] = true
+L["Lock and Attack"] = true
 L["Pet Attack"] = true
 L["Toggle Focus Enemy"] = true
 L["Run MACRO"] = true
@@ -346,20 +324,50 @@ L["You need at least one wheel."] = true
 L["Remove this wheel and all of its slices?"] = true
 L["Add Wheel"] = true
 L["Pick a preset wheel or a blank one."] = true
-L["Each slice holds up to %d actions: click its + to add one, then scroll over the slice to see them.\nClick a slice to replace an action, or drop a spell, item, toy, mount or macro on it.\nDrag a slice to reorder it. Right-click to remove."] =
-  true
+L["Add an action"] = true
+L["Click a slice's + (up to %d per slice)."] = true
+L["See actions"] = true
+L["Scroll over the slice."] = true
+L["Replace"] = true
+L["Click the slice, or drop a spell, item, toy, mount or macro on it."] = true
+L["Reorder"] = true
+L["Drag a slice around the wheel."] = true
+L["Remove"] = true
+L["Right-click."] = true
 L["RADIAL MENU"] = true
 L["Create quick access wheels for spells, items, macros, emotes, and interface shortcuts."] = true
 L["Radial Menu Keybind"] = true
-L["Hold to open the radial menu, aim at a slice, then release to activate it. Scroll to cycle the actions of an aimed slice, or to switch between wheels."] =
-  true
+L["Hold to open, aim, then release."] = true
 L["Radial Menu Style"] = true
 L["Choose the appearance of the Radial Menu wheels."] = true
 L["Radial Menu Scale"] = true
 L["Scales the size of the Radial Menu and Party Wheel."] = true
 L["Party Wheel Spells"] = true
-L["Helpful spells that open a party targeting wheel while their key is held. Flick toward a party member and release to cast on them, or return to the center to cast on yourself. Tap to cast on your friendly target, or yourself if none is selected."] =
+L["Helpful spells that open a party targeting wheel while their key is held."] = true
+L["If you unlock manually, it stays unlocked until the condition turns false and then true again."] =
   true
+L["If you lock manually, it stays locked until the condition turns false and then true again."] =
+  true
+L["Applies when the spell hits the enemy under your crosshair. On by default for healer specs."] =
+  true
+L["Dynamic Pitch tilts the camera as you move it. Lower values tilt less and keep your character higher on screen."] =
+  true
+L["Switching windows can leave the game holding your cursor. This key grabs and releases Mouse Look to free it."] =
+  true
+L["Scroll while aiming at a slice to cycle its actions. Scroll anywhere else to switch wheels."] =
+  true
+L["No target is picked before these spells cast, so they go where the game would normally send them, usually your current target."] =
+  true
+L["One press drops the spell at your crosshair, with no targeting circle to click. Only add ground-targeted spells."] =
+  true
+L["Put your support spells on this page. Leaving Support Mode returns you to Page 1."] = true
+L["Your normal nameplate settings come back when you leave Support Mode."] = true
+L["Flick and release"] = true
+L["Casts on that party member."] = true
+L["Return to center"] = true
+L["Casts on yourself."] = true
+L["Tap"] = true
+L["Casts on your friendly target, or yourself if none is selected."] = true
 L["Edit the slices of each wheel, rename wheels and add or remove wheels."] = true
 
 -- TabAllyCycle.lua: Ally Cycle tab
@@ -373,24 +381,12 @@ L["Ally Cycle - Next"] = true
 L["Target the next group member."] = true
 L["Ally Cycle - Previous"] = true
 L["Target the previous group member."] = true
-L["Skip Self"] = true
-L["Also Cycle Through"] = true
-L["Adds pets after the group members: your own pet, and the pets of everyone else in your party or raid."] =
-  true
 L["Your Pet"] = true
-L["Party Pets"] = true
-L["Skip yourself when cycling through group members."] = true
 L["Keep Ally After Harm"] = true
-L["After a harmful spell targets the reticle enemy, restore the previous ally. On by default for Healer specs until changed."] =
-  true
+L["Re-targets your ally after a harmful spell."] = true
 L["Disabled while Auto Target Lock is on"] = true
-L["ALLY HUD"] = true
-L["A HUD displaying the group member Ally Cycle has selected."] = true
-L["Ally HUD"] = true
-L["Show a unit frame for the currently selected group member."] = true
-L["Where the Ally HUD sits relative to the crosshair."] = true
+L["Show Ally HUD"] = true
 L["Scales the size of the Ally HUD."] = true
-L["Distance between the Ally HUD and the crosshair."] = true
 
 -- Support Mode: keybind label, notices and options tab (SupportMode.lua, TabSupportMode.lua)
 L["Support Mode"] = true
@@ -402,83 +398,54 @@ L["A support-focused mode that, when active, switches your main action bar to th
   true
 L["Support Mode Keybind"] = true
 L["Self-Cast Keybind"] = true
-L["Hold to cast your click-cast helpful spells on yourself. Your target and Target Lock don't change."] =
-  true
+L["Hold to cast helpful click-casts on yourself."] = true
+L["Your target and Target Lock don't change."] = true
 L["Prioritize Crosshair Target"] = true
-L["Auto Lock Allies"] = true
-L["Let Auto Target Lock lock the allies you heal. Manual Target Lock works either way."] = true
-L["Cycle NPCs and Pets"] = true
-L["Cycle Lock also includes nearby NPCs and pets. While off, friendly pet nameplates are hidden."] =
+L["Favors the ally under your crosshair."] = true
+L["The ally under your crosshair comes before your friendly target, such as an Ally Cycle pick."] =
   true
-L["Cycle in Group Order"] = true
-L["Cycle Lock follows your party or raid order instead of the nearest ally. The first press locks the first member (Next) or the last (Previous)."] =
-  true
-L["Prioritizes the ally under your crosshair over other friendly targets (e.g. Ally Cycle). Disable to prioritize your selected target instead."] =
-  true
+L["Your selected target comes first."] = true
 L["Tap to toggle Support Mode on or off."] = true
 L["Support Bar Page"] = true
-L["The main action bar page shown while Support Mode is on. Place support abilities here. Exiting Support Mode returns to Page 1."] =
-  true
+L["The action bar shown in Support Mode."] = true
 L["Don't Swap"] = true
 L["Page %d"] = true
 L["Requires Reticle Targeting"] = true
 L["Support"] = true
-L["Tint Vignette"] = true
-L["While Support Mode is active, the Vignette adopts the Support crosshair color. It only appears when the Vignette is enabled."] =
-  true
-L["Nameplate Behavior"] = true
-L["Choose which nameplates appear while in Support Mode. Normal settings are restored when exiting Support Mode."] =
-  true
+L["Nameplates"] = true
+L["Which nameplates show in Support Mode."] = true
 L["Don't Change"] = true
 L["Friendly Only"] = true
 L["Friendly and Enemy"] = true
 L["Hide All"] = true
 
--- TabAutoCursorUnlock.lua: Auto Unlock tab
+-- TabGeneral.lua: Auto Unlock section
 L["Auto Unlock"] = true
-L["Enable Auto Unlock"] = true
 L["AUTO UNLOCK"] = true
-L["Automatically pauses Mouse Look when windows open and resumes it when they close."] = true
-L["Release the cursor when UI panels open."] = true
-L["Unlock Mounts"] = true
-L["Mounts that force a cursor unlock while mounted."] = true
-L["Extra Frames"] = true
-L["Extra frame names that trigger an auto unlock. Type to search Blizzard and addon frames, or use the inspect button to click a window on screen."] =
+L["INTERACTION"] = true
+L["Choose how the Interact key behaves on the unit under your crosshair."] = true
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
   true
+L["Unlock Mounts"] = true
+L["While riding one of these mounts, the cursor stays unlocked."] = true
+L["Extra Windows"] = true
+L["Other windows that free your cursor while open."] = true
 
 -- TabAdvanced.lua: Advanced tab
 L["Advanced"] = true
 L["SOUNDS"] = true
 L["Control the sound cues used by some of the other features."] = true
-L["Mouse Look Sounds"] = true
-L["Play a cue when Mouse Look turns on and off."] = true
-L["Target Lock Sounds"] = true
-L["Play cues when a Target Lock is set, cleared or cycled."] = true
-L["Radial Menu Sounds"] = true
-L["Play cues when interacting with Radial Menu wheels."] = true
-L["Ally Cycle Sounds"] = true
-L["Play a cue when Ally Cycle moves to another ally."] = true
-L["FORCE LOCK"] = true
-L["An advanced option that keeps Mouse Look enabled for as long as a custom Lua condition is true."] =
-  true
-L["Custom Condition"] = true
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain locked."] = true
+L["Lua code that keeps Mouse Look on while true."] = true
 L["Lock Once"] = true
-L["Force Mouse Look to lock only when the condition first becomes true. A manual unlock remains in effect until the condition becomes false and then true again."] =
-  true
-L["FORCE UNLOCK"] = true
-L["The opposite of Force Lock: keeps Mouse Look off for as long as a custom Lua condition is true."] =
-  true
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain unlocked."] = true
+L["Acts only when the condition first turns true."] = true
+L["Lua code that keeps Mouse Look off while true."] = true
 L["Unlock Once"] = true
-L["Force Mouse Look to unlock only when the condition first becomes true. A manual lock remains in effect until the condition becomes false and then true again."] =
-  true
 L["Swaps the crosshair's appearance for as long as a custom Lua condition is true."] = true
+L["Edit"] = true
 L["Situational Appearance"] = true
-L["Textures utilized by the crosshair while the Situational Condition returns true."] = true
+L["Crosshair textures used while that condition is true."] = true
 L["Situational Condition"] = true
-L["Custom Lua code that, while evaluating to true, forces the crosshair to use its Situational Appearance."] =
-  true
+L["Lua code that switches to the Situational Appearance while true."] = true
 L["Modify Action Combat Mode's default Reticle Targeting CVars and Targeting Macro Prelines."] =
   true
 L["Warning: editing these values could break Reticle Targeting and Target Lock."] = true
@@ -509,23 +476,17 @@ L["Turning Reticle Targeting on or off reloads the UI."] = true
 L["Needs Reticle Targeting."] = true
 L["How the keys behave:\n• {Tap} the Mouse Look key to turn it on or off\n• {Hold} it to free your cursor for as long as you hold\n• {Tap} the Interact key to interact with what you aim at\n• {Hold} it on a player to open their menu"] =
   true
-L["It only shows while Mouse Look is on, and its color follows what you aim at ({Reaction Colors}). {Cast Feedback} makes it react as you cast.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
-  true
-L["Aim at a player for a second and the {Player Interaction Prompt} appears; hold Interact to open their menu.\n\nWhile the {Interactable Indicator} is on, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  true
 L["Composed macros update automatically whenever you change your targeting options.\n\nKeep in mind that macros are limited to 255 characters."] =
   true
-L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own (the ally you heal, in Support Mode)"] =
+L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate; the cog beside {Target Lock Marker} moves it\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own; {Enemies + allies (Support Mode)} also locks the ally you heal there"] =
   true
 L["The wheel shows 8 members per page with portrait, health and role; {scroll} to change page. Dead, offline and out-of-range members are dimmed, and offline ones can't be picked.\n\nSpells that aren't in this list cast as usual. {Esc} or {right-click} closes the wheel without casting."] =
   true
-L["The cycle skips offline members and those in another zone.\n• {Skip Self} leaves you out of the cycle\n• {Also Cycle Through} adds pets\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
+L["{Unlock When} picks what frees your cursor: open windows, a held Ping key or typing in chat.\n\nTwo lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Windows}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
   true
-L["Two lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Frames}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
+L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplates} picks which nameplates show. It all works in combat."] =
   true
-L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplate Behavior} picks which nameplates show. It all works in combat."] =
-  true
-L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need the {Reticle Targeting Macros} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock} locks the enemy you attack so the reticle stops swapping"] =
+L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need a macro from the {Macro Composer} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock}, on the Target Lock tab, locks the enemy you attack so the reticle stops swapping"] =
   true
 L["Normally a ground-targeted spell cast through Reticle Targeting will temporarily disable Mouse Look so you can place it manually. Spells listed here are automatically cast on the ground at your crosshair location instead.\n\nSpells like {Blizzard}, {Heroic Leap} or {Death and Decay} are typical examples. If a ground spell still stops Mouse Look so you can place it, add it here."] =
   true
@@ -542,7 +503,7 @@ L["Target enemies just by aiming at them, and drop ground-targeted spells and Ao
   true
 L["Ground-targeted spells that should be cast at the crosshair location.\n\nType a {spell name or ID} to add it."] =
   true
-L["{!Action buttons that are macros cannot inherit Reticle Targeting on their own.}\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
+L["Action buttons that are macros cannot inherit Reticle Targeting on their own.\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
   true
 L["Lock onto a target with one tap so the reticle stops swapping. While locked, the cycle keys jump to nearby enemies, or to nearby allies in Support Mode.\n\n{Target Lock Behavior} decides whether tapping again unlocks ({Toggle}) or moves the lock to whatever is under the crosshair ({Switch Target}).\n\nSet your keys."] =
   true
@@ -627,8 +588,9 @@ L["Save Macro"] = true
 L["Preline must be %d characters or fewer (room for /click under the 255 macro limit)."] = true
 L["Inactive — Auto Target Lock is OFF"] = true
 L["Inactive — Auto Target Lock is ON"] = true
-L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line.\n• Use %s to reload and pick up edits."] =
+L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line."] =
   true
+L["Use %s to reload and pick up edits."] = true
 L["Apply Changes"] = true
 L["Hostile"] = true
 L["NPC"] = true
@@ -660,7 +622,8 @@ L["Use the normal crosshair in Support Mode"] = true
 L["Support Mode keeps your Inactive and Active textures."] = true
 L["While Support Mode is on, in place of Inactive and Active"] = true
 L["Brings back the texture you had before hiding it."] = true
-L["Crosshair Textures"] = true
+L["Crosshair Appearance"] = true
+L["Reaction Colors"] = true
 L["Select a state, then pick a texture below, or apply a preset for a curated appearance."] = true
 L["INACTIVE"] = true
 L["ACTIVE"] = true
@@ -771,13 +734,107 @@ L["Macro “%s” no longer fits with the current preline; edit it from Reticle 
 L["Click to print URL to chat"] = true
 
 -- Auto Unlock: optional cursor aiming for native Ping.
-L["Unlock for Ping"] = true
-L["Release the cursor to aim while a Ping key is held."] = true
 
 -- Target Lock: optional Blizzard focus frame hiding.
-L["Hide Focus Frame"] = true
-L["Hide Blizzard's focus frame. Your focus and Target Lock are kept."] = true
 
 -- Auto Unlock: chat input.
-L["Unlock for Chat"] = true
-L["Release the cursor while typing in chat."] = true
+
+-- Options consolidation: merged checklists and dropdowns.
+L["Play Sounds For"] = true
+L["Yourself"] = true
+L["Other Players' Pets"] = true
+L["Cycle Through"] = true
+L["UI panels open"] = true
+L["Ping key held"] = true
+L["Typing in chat"] = true
+L["Unlock When"] = true
+L["Interaction Prompts"] = true
+L["Always shown"] = true
+L["Hidden, hold %s to show"] = true
+L["Close windows when toggled on"] = true
+L["Sheath weapons"] = true
+L["Pulse cursor when toggled off"] = true
+L["When Mouse Look Toggles"] = true
+L["Tooltips In Mouse Look"] = true
+L["Tooltip visibility while in Mouse Look."] = true
+L["Enemies"] = true
+L["Enemies + allies (Support Mode)"] = true
+L["Nearest players"] = true
+L["Nearest, including NPCs and pets"] = true
+L["Group order"] = true
+L["Group order, including pets"] = true
+L["Cycle Lock Order"] = true
+L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
+  true
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  true
+L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
+  true
+
+-- Distance sliders.
+L["Distance"] = true
+L["Distance between the HUD and the crosshair."] = true
+L["Distance between the Ally HUD and the crosshair."] = true
+
+-- Help tooltips for the merged options.
+L["Pick which features play sound cues."] = true
+L["Turning Mouse Look on and off."] = true
+L["Setting, clearing and cycling a Target Lock."] = true
+L["Aiming and picking on Radial Menu wheels."] = true
+L["Ally Cycle moving to another ally."] = true
+L["Who else Ally Cycle can stop on besides your group."] = true
+L["Includes you in the cycle."] = true
+L["Includes your own pet, after the group."] = true
+L["Includes the pets of everyone else in your party or raid, after the group."] = true
+L["Shows a unit frame for the selected group member."] = true
+L["Where the Ally HUD sits relative to the crosshair."] = true
+L["Shows a prompt when you aim at something interactable."] = true
+L["NPCs"] = true
+L["Objects"] = true
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] = true
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] = true
+L["Release the cursor automatically in these situations."] = true
+L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] = true
+L["Releases the cursor while a Ping key is held, so you can aim a ping freely."] = true
+L["Releases the cursor while you type in chat."] = true
+L["How much the camera tilts. 0 keeps it level."] = true
+L["Extra actions when Mouse Look turns on or off."] = true
+L["Closes every open window when Mouse Look turns on."] = true
+L["Sheaths your weapons together with Mouse Look."] = true
+L["Flashes the cursor when Mouse Look turns off."] = true
+L["Locks targets you attack or heal."] = true
+L["Target Lock only engages when you press its key."] = true
+L["Switching between Off and the other options reloads the UI."] = true
+L["Locks the enemy you attack."] = true
+L["Also locks the ally you heal in Support Mode. Harmful casts never auto-lock there."] = true
+L["How the Cycle Lock keys pick the next ally in Support Mode."] = true
+L["The closest players."] = true
+L["While NPCs and pets are left out, friendly pet nameplates are hidden."] = true
+L["The closest friendly units, including NPCs and pets."] = true
+L["Your party or raid order. The first press locks the first member (Next) or the last (Previous)."] =
+  true
+L["Group order, with pets after the group."] = true
+
+-- Options consolidation: While Locked, Apply Shoulder Offset, Player menu.
+L["Hold For Player Menu"] = true
+L["Hold the Interact Key on a player for their menu."] = true
+L["Shows the prompt after aiming at a player for one second."] = true
+L["Apply Shoulder Offset"] = true
+L["Whether the offset stays on when Mouse Look is off."] = true
+L["Shoulder Offset stays constant at all times."] = true
+L["Only In Mouse Look"] = true
+L["Shoulder Offset eases to 0 when Mouse Look turns off."] = true
+L["Pull camera to target"] = true
+L["Hide Blizzard focus frame"] = true
+L["While Locked"] = true
+L["Optional extras that go with Target Lock."] = true
+L["Marks the locked target's nameplate."] = true
+L["Needs Reticle Targeting. Off while Motion Sickness Protection is on."] = true
+L["Hides Blizzard's focus frame. Your focus and Target Lock are kept."] = true
+
+-- UI/Editors/TargetLockMarkerEditor.lua, Target Lock Marker option
+L["Target Lock Marker"] = true
+L["Marker Position"] = true
+L["Drag the marker to where you want it to show on your locked target's nameplate."] = true
+L["Locked Target"] = true
+L["X: %d   Y: %d"] = true

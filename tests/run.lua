@@ -13,6 +13,7 @@ local SPECS = {
   "spec_locale",
   "spec_user_condition",
   "spec_db",
+  "spec_composed_macros",
   "spec_ping_cursor",
   "spec_focus_frame",
   "spec_chat_unlock",
@@ -24,6 +25,7 @@ local SPECS = {
   "spec_strict_crosshair",
   "spec_start_attack",
   "spec_cycle_acquire",
+  "spec_lock_attack",
 }
 local CLIENTS = {
   { name = "retail", pattern = "## Interface:%s*(%d+)" },

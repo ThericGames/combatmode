@@ -30,7 +30,7 @@
 --  Related: Constants/CVars.lua, Constants/DatabaseDefaults.lua,
 --  Core/FreeLook/FreeLookController.lua, Core/Crosshair/Crosshair.lua,
 --  Core/Crosshair/AssistedHighlight/Assist.lua, UI/Editors/ReticleCVarEditorData.lua,
---  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabGeneral.lua
+--  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabCamera.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L
@@ -79,6 +79,22 @@ local ICON_CVAR_SET = {}
 for _, iconName in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
   ICON_CVAR_SET[iconName] = true
 end
+
+--- Whether the interaction prompt stands in for this Blizzard soft-target icon. The interact-target
+--- icon covers NPCs and objects alike, so it goes only when both prompts are on.
+local function IsIconReplaced(name)
+  if not CM.IsCrosshairEnabled() then
+    return false
+  end
+  local npcs, objects = CM.IsInteractionHUDNPCsEnabled(), CM.IsInteractionHUDObjectsEnabled()
+  if name == "SoftTargetIconFriend" then
+    return npcs
+  elseif name == "SoftTargetIconGameObject" then
+    return objects
+  end
+  return npcs and objects
+end
+
 local cameraSpeedDipPending = false
 local cameraSpeedDipRestore = {} -- CVar name -> value to restore, valid while pending
 
@@ -268,11 +284,9 @@ function CM.GetEffectiveReticleTargetingCVarValues()
   -- Friend / Interact / GameObject soft-target icons: hidden only while the Interactable
   -- Indicator is on (the Interaction HUD shows them). Otherwise leave the player's own values
   -- alone, unless they set an explicit override in the CVar editor.
-  if not (CM.IsCrosshairEnabled() and CM.IsInteractionHUDEnabled()) then
-    for _, cvar in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
-      if overrides[cvar] == nil then
-        resolved[cvar] = nil
-      end
+  for _, cvar in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
+    if overrides[cvar] == nil and not IsIconReplaced(cvar) then
+      resolved[cvar] = nil
     end
   end
 
@@ -552,7 +566,13 @@ function CM.ConfigInteractionHUDSoftTarget()
   if not t then
     return
   end
-  CM.SetCVars(t)
+  local values = {}
+  for name, value in pairs(t) do
+    if not ICON_CVAR_SET[name] or IsIconReplaced(name) then
+      values[name] = value
+    end
+  end
+  CM.SetCVars(values)
   CM.DebugPrint("Interaction HUD SoftTarget CVars applied")
 end
 
@@ -561,18 +581,17 @@ end
 --- Call after the indicator or crosshair toggles; the full presets handle it on Rematch.
 function CM.SyncInteractionHUDIconCVars()
   local names = CM.Constants.InteractionHUDIconCVarNames
-  local hudOn = CM.IsCrosshairEnabled() and CM.IsInteractionHUDEnabled()
   local reticleOn = CM.DB and CM.DB.char and CM.DB.char.reticleTargeting
   local effective = reticleOn and CM.GetEffectiveReticleTargetingCVarValues() or nil
   local snap = CM.DB and CM.DB.global and CM.DB.global.priorCVarSnapshot
   local hudValues = CM.Constants.InteractionHUDSoftTargetCVarValues
 
-  CM.DebugPrint("Icon CVar sync: hudOn=" .. tostring(hudOn) .. " reticleOn=" .. tostring(reticleOn))
+  CM.DebugPrint("Icon CVar sync: reticleOn=" .. tostring(reticleOn))
   for _, name in ipairs(names) do
     local target
     if effective and effective[name] ~= nil then
       target = effective[name]
-    elseif hudOn then
+    elseif IsIconReplaced(name) then
       target = hudValues[name]
     else
       target = SnapshotIsPopulated(snap) and snap[name] or nil
@@ -590,7 +609,8 @@ function CM.SyncInteractionHUDIconCVars()
 end
 
 --- One-shot migration from Action Camera situation profiles / legacy flat keys
---- into flat Mouse Look camera prefs (char.shoulderOffset, global.dynamicPitch).
+--- into flat Mouse Look camera prefs (char.shoulderOffset; a turned-off Dynamic Pitch becomes
+--- dynamicPitchStrength 0).
 function CM.MigrateMouseLookCameraDB()
   local g = CM.DB and CM.DB.global
   local c = CM.DB and CM.DB.char
@@ -609,13 +629,12 @@ function CM.MigrateMouseLookCameraDB()
     c.shoulderOffset = shoulder
   end
 
-  if g.dynamicPitch == nil then
-    if g.actionCameraDynamicPitch ~= nil then
-      g.dynamicPitch = g.actionCameraDynamicPitch ~= false
-    else
-      g.dynamicPitch = true
-    end
+  -- Dynamic Pitch toggle removed (pitch is always on: other camera features need it). Someone
+  -- who had it off keeps a level camera through Pitch Strength 0.
+  if g.dynamicPitch == false or (g.dynamicPitch == nil and g.actionCameraDynamicPitch == false) then
+    g.dynamicPitchStrength = 0
   end
+  g.dynamicPitch = nil
 
   -- Stop reading obsolete Action Camera keys (leave them nil so they do not linger).
   g.actionCamera = nil
@@ -671,7 +690,7 @@ end
 --- Motion Sickness Protection: do not drive ActionCam feature CVars / leave MS alone.
 local function RespectMotionSickness()
   -- Delegated: SteadyCam's own Motion Sickness Protection decides (it also gates
-  -- Focus Locked Target here).
+  -- Pull camera to target (While Locked) here).
   if CM.SteadyCam then
     local api = _G.SteadyCamAPI
     return api ~= nil and api.RespectsMotionSickness ~= nil and api.RespectsMotionSickness() == true
@@ -915,7 +934,16 @@ function CM.SwapShoulder()
   shoulderCurrent = -live
 end
 
+local SWAP_DOUBLE_PRESS = 0.2 -- matches CURSOR_MODE_DOUBLE_PRESS in FreeLookController
+local lastSwapPress = 0 -- GetTime() of the last accepted key press
+
 function _G.CombatMode_SwapShoulder()
+  -- A double press would swap and straight away swap back: keep the first press's result.
+  local now = GetTime()
+  if now - lastSwapPress < SWAP_DOUBLE_PRESS then
+    return
+  end
+  lastSwapPress = now
   CM.SwapShoulder()
 end
 
@@ -967,8 +995,8 @@ local function NeedActionCamMotionSicknessOff()
     return false
   end
   local g = CM.DB and CM.DB.global
-  if g and g.dynamicPitch ~= false then
-    return true
+  if g then
+    return true -- pitch is always on, so ActionCam stays owned by the addon
   end
   if g and g.autofocusLockedTarget == true and UnitExists and UnitExists("focus") == true then
     return true
@@ -1039,10 +1067,7 @@ function CM.SetDynamicPitch()
   if CM.CameraOwner then
     return
   end
-  local wantPitch = CM.DB
-    and CM.DB.global
-    and CM.DB.global.dynamicPitch ~= false
-    and not RespectMotionSickness()
+  local wantPitch = CM.DB and CM.DB.global and not RespectMotionSickness()
   if wantPitch then
     ApplyDynamicPitchPads()
   end
@@ -1415,7 +1440,7 @@ end
 --- Friendly minion nameplates (SUPPORT_PET_PLATE) as a standing game setting (the maintainer's
 --- design: set it when the option changes and on load, never on the mode swap, so nothing has
 --- to wait for combat to end). Hidden ("0") while Support Mode is in use on this character
---- (CM.IsSupportModeEnabled), the Nameplate Behavior dropdown is not "keep" and Cycle NPCs and
+--- (CM.IsSupportModeEnabled), the Nameplates dropdown is not "keep" and Cycle NPCs and
 --- Pets (char.supportModeCycleNPCs) is off: the Cycle Lock keys skip those units, and a
 --- nameplate on them was reported as confusing. That holds outside the mode too.
 ---  • Hidden once: the value found is remembered in supportModeSavedPetNameplates (also "0",

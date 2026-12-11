@@ -10,9 +10,9 @@
 --      step by opts.step (dim until hover) and stop at min/max.
 --    • Dropdown menus match the select's laid-out width. opts.itemInfo(id) -> { icon|atlas, detail, detailColor }
 --      adds a round icon and a dim right-hand tag to menu rows and the closed select; values/order
---      may be functions (re-read on open). opts.helpTooltip (dropdowns and keybinds) adds Blizzard's round "i"
---      badge left of the select (control.widgetLeftInset keeps the layout room) that shows
---      the tooltip on hover. ESC closes the open menu only (its own keyboard handler), not the window.
+--      may be functions (re-read on open). opts.helpTooltip (toggles, sliders, dropdowns, keybinds) adds a "?"
+--      badge left of the control (control.widgetLeftInset keeps the layout room) that shows
+--      the tooltip on hover. Toggles also take opts.cog = { tooltip, func }: a cog badge, with any "?" left of it. ESC closes the open menu only (its own keyboard handler), not the window.
 --    • Text inputs: multiline opts.lockedPrefix (string|function) pins dim,
 --      non-editable text above the editable area in the same well (Macro Composer preline);
 --      opts.lockedWidthHint sizes its wrapped height; opts.textFrac overrides the
@@ -26,7 +26,7 @@
 --  UI/Options/SpellMultiSelect.lua, UI/Options/OptionsPanel.lua,
 --  UI/Options/Tabs/TabGeneral.lua, UI/Options/Tabs/TabCrosshair.lua,
 --  UI/Options/Tabs/TabClickCasting.lua
---  MakeButton `layout = "row"` — title left, action pill right (e.g. Reaction Colors).
+--  MakeButton `layout = "row"` — title left, action pill right (e.g. Appearance).
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local L = CM.L
@@ -202,7 +202,7 @@ local function AttachBrandedHeader(dialog, width, height)
 end
 
 --- Pill button matching UI.MakeButton, minus the layout row wrapper. `variant` is a UI.StyleControl
---- variant ("primary" / "danger"); nil is the neutral look.
+--- variant ("primary" / "accent" / "danger"); nil is the neutral look.
 local function CreateDialogButton(parent, label, variant)
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(CONFIRM_BTN_W, CONFIRM_BTN_H)
@@ -376,6 +376,9 @@ local function ShowDialog(text, single, onAccept, onClose, reload)
   local dialog = confirmDialog
 
   dialog.message:SetText(UI.StripColors(text) or "")
+  -- A confirm that reloads the UI says so in red.
+  local textColor = reload and C.warning or C.text
+  dialog.message:SetTextColor(textColor[1], textColor[2], textColor[3])
   dialog.onAccept = onAccept
   dialog.onClose = onClose
 
@@ -426,7 +429,7 @@ end
 --- Themed replacement for Blizzard's StaticPopup confirm: a branded modal window whose
 --- body text is stripped of color markup like every other option string.
 --- `reload = true` marks a confirm whose accepted action reloads the UI: ReloadUI is protected for
---- addon code, so the Yes button is covered by a secure "/reload" button and the handler (which
+--- addon code, so the message is drawn red and the Yes button is covered by a secure "/reload" button and the handler (which
 --- should call CM.ReloadUI) runs in its PreClick.
 function UI.Confirm(text, onAccept, reload)
   ShowDialog(text, false, onAccept, nil, reload)
@@ -1003,8 +1006,7 @@ end
 --- `opts.charSpecific` places a blue © to the right of the title (bool or function).
 --- `opts.newFeatureFlag` places the Alliance "NEW" badge to the right of the title.
 --- `control.widgetH` / `control.widgetFill` / `control.textFrac` behave as elsewhere
---- (multiline inputs use textFrac 0.40 so the box gets ~60%). `control.widgetMinW` keeps the
---- widget column at least that wide, narrowing the text column when needed.
+--- (multiline inputs use textFrac 0.40 so the box gets ~60%).
 local function AttachOptionText(control, row, opts, widgetH)
   -- Horizontal row padding; the narrow sidebar footer passes a smaller `padX`.
   local padX = opts.padX or ROW_PAD_X
@@ -1204,11 +1206,6 @@ local function AttachOptionText(control, row, opts, widgetH)
 
       local function MeasureText(lead)
         local textW = max(floor(width * textFrac) - padX - lead, 40)
-        -- A widget that can't get narrower (the crosshair tile row) takes its room from the text.
-        if control.widgetMinW then
-          local room = width - (2 * padX) - lead - CONTROL_GAP - leftInset - control.widgetMinW
-          textW = max(min(textW, room), 40)
-        end
         row.label:SetWidth(textW)
         local labelH = row.label:GetStringHeight()
         local textH = labelH
@@ -1367,6 +1364,60 @@ end
 local TOGGLE_KNOB_PAD = 3
 local TOGGLE_ANIM_DURATION = 0.14
 
+-- Badges hanging left of a widget: the "?" help badge and a toggle's cog.
+local HELP_BADGE_SIZE = 20
+local HELP_BADGE_GAP = 6
+
+--- Round cog badge left of `anchor` that runs `cog.func` (a toggle's extra settings), with
+--- `cog.tooltip` on hover, and reserves its room on the control.
+local function AddCogButton(control, row, anchor, cog)
+  local button = CreateFrame("Button", nil, row)
+  button:SetSize(HELP_BADGE_SIZE, HELP_BADGE_SIZE)
+  button:SetPoint("RIGHT", anchor, "LEFT", -HELP_BADGE_GAP, 0)
+  local badge = CreateGlyphBadge(button, HELP_BADGE_SIZE, "")
+  local icon = button:CreateTexture(nil, "OVERLAY")
+  CM.SetAtlas(icon, "QuestLog-icon-setting", false)
+  icon:SetSize(12, 13)
+  icon:SetPoint("CENTER")
+  button:SetScript("OnEnter", function()
+    badge:SetHover(true)
+  end)
+  button:SetScript("OnLeave", function()
+    badge:SetHover(false)
+  end)
+  button:SetScript("OnClick", cog.func)
+  UI.AttachTooltip(button, cog.tooltip, "ANCHOR_RIGHT")
+  control.widgetLeftInset = HELP_BADGE_SIZE + HELP_BADGE_GAP
+  return button
+end
+
+--- Round "?" badge that shows `tooltip` (see UI.ShowTooltip) on hover. The caller places it.
+function UI.CreateHelpBadge(parent, tooltip)
+  local helpBtn = CreateFrame("Button", nil, parent)
+  helpBtn:SetSize(HELP_BADGE_SIZE, HELP_BADGE_SIZE)
+  local help = CreateImageBadge(helpBtn, CM.Constants.HelpBadge)
+  helpBtn:SetScript("OnEnter", function()
+    help:SetHover(true)
+  end)
+  helpBtn:SetScript("OnLeave", function()
+    help:SetHover(false)
+  end)
+  UI.AttachTooltip(helpBtn, tooltip, "ANCHOR_RIGHT")
+  return helpBtn
+end
+
+--- The help badge left of a control's `anchor`, reserving its room on the control (beside a
+--- cog's, when `anchor` is one). Returns the badge button, or nil without a tooltip.
+local function AddHelpBadge(control, row, anchor, tooltip)
+  if not tooltip then
+    return nil
+  end
+  local helpBtn = UI.CreateHelpBadge(row, tooltip)
+  helpBtn:SetPoint("RIGHT", anchor, "LEFT", -HELP_BADGE_GAP, 0)
+  control.widgetLeftInset = (control.widgetLeftInset or 0) + HELP_BADGE_SIZE + HELP_BADGE_GAP
+  return helpBtn
+end
+
 local function Lerp(a, b, t)
   return a + (b - a) * t
 end
@@ -1418,6 +1469,8 @@ function UI.MakeToggle(parent, opts)
     widgetH = TOGGLE_TRACK_H,
     widgetW = TOGGLE_TRACK_W,
   }
+  local cogButton = opts.cog and AddCogButton(control, row, track, opts.cog)
+  local helpButton = AddHelpBadge(control, row, cogButton or track, opts.helpTooltip)
   local displayT -- nil until first Refresh; 0 = off, 1 = on
   local animFrom, animTo, animElapsed
 
@@ -1481,10 +1534,12 @@ function UI.MakeToggle(parent, opts)
     SetDescAlpha(control, a)
     ClearHoverIfDisabled(row, disabled)
     row:SetEnabled(not disabled)
-    if disabled then
-      track:Hide()
-    else
-      track:Show()
+    track:SetShown(not disabled)
+    if cogButton then
+      cogButton:SetShown(not disabled)
+    end
+    if helpButton then
+      helpButton:SetShown(not disabled)
     end
     -- Only stamp when watermarkWhenDisabled resolves to a non-empty string so composite
     -- disabled() reasons (e.g. Reticle Targeting off) can grey the row without a false
@@ -1647,6 +1702,7 @@ function UI.MakeSlider(parent, opts)
     widgetH = 22,
     widgetFill = true,
   }
+  local helpButton = AddHelpBadge(control, row, host, opts.helpTooltip)
   local suppress = false
   local displayValue
   local committedValue
@@ -1899,6 +1955,9 @@ function UI.MakeSlider(parent, opts)
     ClearHoverIfDisabled(row, disabled)
     -- Like the toggle, the whole slider (track, knob, − / +) is hidden while disabled.
     host:SetShown(not disabled)
+    if helpButton then
+      helpButton:SetShown(not disabled)
+    end
     SyncStamp(control, opts, disabled)
   end
 
@@ -1940,29 +1999,6 @@ local function ApplyEntryIcon(tex, e)
     tex:SetTexture(e.icon)
     tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   end
-end
-
-local HELP_BADGE_SIZE = 20
-local HELP_BADGE_GAP = 6
-
---- Round "i" badge left of `button` that shows `tooltip` (see UI.ShowTooltip) on hover, and
---- reserves its room on the control. No-op without a tooltip.
-local function AddHelpBadge(control, row, button, tooltip)
-  if not tooltip then
-    return
-  end
-  local helpBtn = CreateFrame("Button", nil, row)
-  helpBtn:SetSize(HELP_BADGE_SIZE, HELP_BADGE_SIZE)
-  helpBtn:SetPoint("RIGHT", button, "LEFT", -HELP_BADGE_GAP, 0)
-  local help = CreateImageBadge(helpBtn, CM.Constants.HelpBadge)
-  helpBtn:SetScript("OnEnter", function()
-    help:SetHover(true)
-  end)
-  helpBtn:SetScript("OnLeave", function()
-    help:SetHover(false)
-  end)
-  UI.AttachTooltip(helpBtn, tooltip, "ANCHOR_RIGHT")
-  control.widgetLeftInset = HELP_BADGE_SIZE + HELP_BADGE_GAP
 end
 
 --- `opts.multi` turns it into a checklist: `opts.isOn(id)`, `opts.toggle(id)` and `opts.summary()`
@@ -2066,6 +2102,7 @@ function UI.MakeDropdown(parent, opts)
   -- value and a flipped arrow) and the list grows out of it, so it reads as the select expanding.
   local HEADER_H = UI.Sizes.control
   local MENU_PAD = 4
+  local MENU_MAX_W = 520
   local BAR_GUTTER = 10
   local FILTER_MIN = 12
   local MAX_ROWS = 12
@@ -2227,7 +2264,23 @@ function UI.MakeDropdown(parent, opts)
     -- Only reserve the scrollbar gutter when the list actually overflows.
     local needsBar = shown > MAX_ROWS
     local gutter = needsBar and BAR_GUTTER or 0
-    local menuW = menu:GetWidth()
+    -- Grow past the select's width when a label would be clipped (the menu opens over the
+    -- select, so it widens to the right).
+    local needW = 0
+    for i = 1, shown do
+      local item = menu.items[i]
+      local left = 8
+      if opts.multi then
+        left = 26
+      elseif item.icon:IsShown() then
+        left = 12 + PILL_ICON_SIZE
+      end
+      local right = item.detail:IsShown() and (item.detail:GetStringWidth() + 16) or 8
+      needW = max(needW, left + item.text:GetStringWidth() + right)
+    end
+    local menuW =
+      min(max(menu.baseWidth or menu:GetWidth(), needW + (2 * MENU_PAD) + gutter), MENU_MAX_W)
+    menu:SetWidth(menuW)
     local scrollW = menuW - (2 * MENU_PAD) - gutter
     local visibleRows = needsBar and MAX_ROWS or max(shown, 1)
     local listH = visibleRows * ITEM_H
@@ -2383,6 +2436,7 @@ function UI.MakeDropdown(parent, opts)
       width = button:GetWidth() or 0
     end
 
+    menu.baseWidth = width
     menu:SetWidth(width)
 
     -- headerLabel == false opens a plain list with no header row.
@@ -3224,130 +3278,7 @@ local function MakeOptionRowButton(parent, opts)
   return control
 end
 
----------------------------------------------------------------------------------------
---                                 TEXTURE PAIR                                      --
----------------------------------------------------------------------------------------
---- `layout = "row"` + `tiles = { { slot, caption, tint }, ... }` + `previews = function()
---- return { [slot] = texturePath, ... } end`: title left, a framed tile per entry on the right
---- (crosshair states, tinted with the reaction colors, captioned underneath). Each tile is a
---- button: `opts.func(slot)`. A slot whose path is empty (hidden) shows "Hidden" instead of a texture.
-local TILE = 44
-local TILE_GLYPH = 32
-local TILE_GAP = 8
-local TILE_CAPTION_H = 14
-local function MakeTexturePairRow(parent, opts)
-  local row = CreateFrame("Frame", nil, parent)
-  row:SetHeight(ROW_H)
-  AddRowLabel(row, opts.label)
-
-  local tileCount = #opts.tiles
-  local holderW = (tileCount * TILE) + ((tileCount - 1) * TILE_GAP)
-  local holderH = TILE + 4 + TILE_CAPTION_H
-  local holder = CreateFrame("Frame", nil, row)
-  holder:SetSize(holderW, holderH)
-
-  local tiles = {}
-  local function MakeTile(slot, caption, tintState)
-    local button = CreateFrame("Button", nil, holder)
-    button:SetSize(TILE, TILE)
-    button:EnableMouse(true)
-    UI.StyleControl(button)
-    local glyph = button:CreateTexture(nil, "ARTWORK")
-    glyph:SetSize(TILE_GLYPH, TILE_GLYPH)
-    glyph:SetPoint("CENTER")
-    local label = UI.CreateFontString(holder, "OVERLAY", UI.Fonts.desc, "GameFontHighlightSmall")
-    label:SetPoint("TOP", button, "BOTTOM", 0, -4)
-    label:SetText(caption)
-    label:SetTextColor(C.textDim[1], C.textDim[2], C.textDim[3])
-    local hiddenText =
-      UI.CreateFontString(button, "OVERLAY", UI.Fonts.desc - 1, "GameFontHighlightSmall")
-    hiddenText:SetPoint("CENTER")
-    hiddenText:SetText(L["Hidden"])
-    hiddenText:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
-    button:SetScript("OnEnter", function(self)
-      if not IsDisabled(opts) then
-        self:cmControlHover(true)
-      end
-    end)
-    button:SetScript("OnLeave", function(self)
-      self:cmControlHover(false)
-    end)
-    button:SetScript("OnClick", function()
-      if not IsDisabled(opts) and opts.func then
-        opts.func(slot)
-      end
-    end)
-    tiles[slot] = { button = button, glyph = glyph, tint = tintState, hidden = hiddenText }
-  end
-  for _, spec in ipairs(opts.tiles) do
-    MakeTile(spec.slot, spec.caption, spec.tint)
-  end
-
-  -- The holder fills the widget column (same width as a regular button); tiles share it equally.
-  local function LayoutTiles()
-    local width = holder:GetWidth()
-    if not width or width < holderW then
-      width = holderW
-    end
-    local tileW = (width - (tileCount - 1) * TILE_GAP) / tileCount
-    for i, spec in ipairs(opts.tiles) do
-      tiles[spec.slot].button:SetSize(tileW, TILE)
-      tiles[spec.slot].button:ClearAllPoints()
-      tiles[spec.slot].button:SetPoint(
-        "TOPLEFT",
-        holder,
-        "TOPLEFT",
-        (i - 1) * (tileW + TILE_GAP),
-        0
-      )
-    end
-  end
-  holder:SetScript("OnSizeChanged", LayoutTiles)
-  LayoutTiles()
-
-  local control = {
-    frame = row,
-    height = ROW_H,
-    widget = holder,
-    widgetH = holderH,
-    widgetW = holderW,
-    -- Tiles don't shrink below TILE: with many of them the row gives the text column less.
-    widgetMinW = holderW,
-    widgetFill = true,
-  }
-
-  function control.Refresh()
-    local paths = opts.previews()
-    for slot, tile in pairs(tiles) do
-      local path = paths[slot]
-      local isHidden = path == nil or path == ""
-      tile.glyph:SetShown(not isHidden)
-      tile.hidden:SetShown(isHidden)
-      if not isHidden then
-        tile.glyph:SetTexture(path)
-        local c = CM.GetCrosshairReactionColor(tile.tint)
-        tile.glyph:SetVertexColor(c[1], c[2], c[3], 1)
-      end
-    end
-    local disabled = IsDisabled(opts)
-    local a = disabled and DISABLED_A or 1
-    row.label:SetAlpha(a)
-    holder:SetAlpha(a)
-    SetDescAlpha(control, a)
-    ClearHoverIfDisabled(row, disabled)
-  end
-  Register(control)
-  control.Refresh()
-
-  AddRowHover(row, opts, holder)
-  AttachOptionText(control, row, opts, holderH)
-  return control
-end
-
 function UI.MakeButton(parent, opts)
-  if opts.layout == "row" and opts.previews and opts.tiles then
-    return MakeTexturePairRow(parent, opts)
-  end
   if opts.layout == "row" then
     return MakeOptionRowButton(parent, opts)
   end
@@ -3361,8 +3292,8 @@ function UI.MakeButton(parent, opts)
   button:SetHeight(btnH)
   button:SetWidth(btnW)
   button:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
-  -- Standard control surface; opts.danger (Uninstall) is the red danger variant.
-  UI.StyleControl(button, opts.danger and "danger" or nil)
+  -- Standard control surface; opts.danger (Uninstall) is red, opts.accent a main action.
+  UI.StyleControl(button, opts.danger and "danger" or opts.accent and "accent" or nil)
 
   local text = UI.CreateFontString(button, "OVERLAY", UI.Fonts.button, "GameFontNormal")
   text:SetPoint("CENTER")
@@ -3579,7 +3510,7 @@ end
 --  Public wrappers (MakeSpellMultiSelect, MakeMountMultiSelect, MakeFrameMultiSelect) pass the
 --  right resolver.
 --  Related: UI/Options/SpellMultiSelect.lua, UI/Options/MountMultiSelect.lua,
---  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabAutoCursorUnlock.lua
+--  UI/Options/Tabs/TabReticleTargeting.lua, UI/Options/Tabs/TabGeneral.lua
 ---------------------------------------------------------------------------------------
 local PILL_BOX_H = 93
 local PILL_H = 24
@@ -3616,18 +3547,12 @@ function UI.MakePillMultiSelect(parent, opts, resolver)
   -- CreateMultilineEditScroll uses.
   local pillScroll, pillContent, pillBar = UI.CreateScrollFrame(box)
   pillScroll:SetPoint("TOPLEFT", box, "TOPLEFT", 8, -6)
-  -- Boxes with a pick button keep their pills clear of it.
-  -- Same layout as the code box with its "i" icon: the icon sits in the corner and the scrollbar
-  -- starts below it.
-  pillScroll:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", resolver.pickFrame and -26 or -18, 6)
-  pillBar:SetPoint(
-    "TOPRIGHT",
-    box,
-    "TOPRIGHT",
-    resolver.pickFrame and -4 or -6,
-    resolver.pickFrame and -28 or -8
-  )
-  pillBar:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", resolver.pickFrame and -4 or -6, 8)
+  -- Boxes with a corner icon (the pick button or the "?" badge) keep their pills clear of it:
+  -- as in the code box, the icon sits in the corner and the scrollbar starts below it.
+  local cornerIcon = resolver.pickFrame or opts.helpTooltip
+  pillScroll:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", cornerIcon and -26 or -18, 6)
+  pillBar:SetPoint("TOPRIGHT", box, "TOPRIGHT", cornerIcon and -4 or -6, cornerIcon and -28 or -8)
+  pillBar:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", cornerIcon and -4 or -6, 8)
 
   local control = {
     frame = row,
@@ -3965,6 +3890,19 @@ function UI.MakePillMultiSelect(parent, opts, resolver)
       end)
     end)
     UI.AttachTooltip(pickButton, L["Pick a frame on screen"], "ANCHOR_TOP")
+  elseif opts.helpTooltip then
+    local helpBtn = CreateFrame("Button", nil, box)
+    helpBtn:SetSize(HELP_BADGE_SIZE, HELP_BADGE_SIZE)
+    helpBtn:SetPoint("TOPRIGHT", box, "TOPRIGHT", -3, -4)
+    helpBtn:SetFrameLevel(box:GetFrameLevel() + 5)
+    local help = CreateImageBadge(helpBtn, CM.Constants.HelpBadge)
+    helpBtn:SetScript("OnEnter", function()
+      help:SetHover(true)
+    end)
+    helpBtn:SetScript("OnLeave", function()
+      help:SetHover(false)
+    end)
+    UI.AttachTooltip(helpBtn, opts.helpTooltip, "ANCHOR_RIGHT")
   end
 
   local function EnsureSuggestMenu()

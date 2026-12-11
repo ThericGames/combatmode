@@ -13,7 +13,7 @@
 --      seeding the user's mountsToUnlock DB list on first install.
 --  Does not: Evaluate visibility, call MouselookStop, or own ShouldFreeLookBeOff.
 --  Related: Core/FreeLook/AutoCursorUnlock.lua, Core/FreeLook/FreeLookController.lua,
---  UI/Options/Tabs/TabAutoCursorUnlock.lua, Constants/DatabaseDefaults.lua
+--  UI/Options/Tabs/TabGeneral.lua, Constants/DatabaseDefaults.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 
@@ -196,6 +196,7 @@ CM.Constants.FramesToCheck = {
   "Baganator_CategoryViewBackpackViewFrame",
   "CombatModeReticleCVarEditor",
   "CombatModeChangelogFrame",
+  "CombatModeTargetLockMarkerEditor",
   -- Panels found in Blizzard's Forever UI source (missing from the list above).
   "AccountStoreFrame",
   "AlliedRacesFrame",
@@ -261,13 +262,14 @@ CM.Constants.FramesToCheck = {
   "TransmogFrame",
   "WeeklyRewardsFrame",
   "WowTokenDialog",
+  "DUIQuestFrame", -- DialogueUI
 }
 
 -- Default wildcard patterns and known candidates by prefix.
 CM.Constants.WildcardFramesToMatch = { "OPieRT" }
 
 CM.Constants.WildcardFrameCandidates = {
-  OPieRT = { "OPieRT", "OPieRT-1", "OPieRT-2", "OPieRT-3" },
+  OPieRT = { "OPieRT", "OPieRT-1", "OPieRT-2", "OPieRT-3", "OPieVisualElementProxy" },
 }
 
 -- Runtime-discovered wildcard frame names.

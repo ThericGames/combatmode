@@ -14,6 +14,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.6.1] - 2026-12-11
+
+### Added
+
+- **Target Lock Marker** can be moved: click the cog beside it and drag the marker where you want it on the nameplate.
+- When you aim at a player, the Interact key on the Assist HUD shows **Hold** and fills while you hold it.
+- The **Support Mode** tab now previews the Support crosshair and vignette.
+- Your cursor is now freed for DialogueUI's quest window and OPie rings.
+- **Vignette Shows When** has a **Support Mode** choice: uncheck it to hide the vignette while that mode is on.
+- **Click Casting** has a **Lock and Attack** action: one press moves **Target Lock** to the enemy under your crosshair and starts Auto Attack. It follows **Reticle Targeting Behavior**: **Standard** can pick a nearby enemy, **Strict Crosshair** won't. In **Support Mode** it only attacks, so your ally stays locked.
+- The **Party Wheel** now shows a threat glow on each member. It and the **Ally Cycle HUD** have new role icons.
+- The **Party Wheel** now shows incoming heals and shields on each health ring, and a landed heal sends pluses up the portrait.
+- The **Ally Cycle HUD** health bar now shows incoming heals and shields, and a landed heal sends pluses up the bar.
+- Scroll on a **Party Wheel** member to switch between them and their pet, or in the centre to switch between you and yours.
+- **Interaction Prompts** now lets you pick **NPCs** and **Objects** separately.
+
+### Changed
+
+- The options are reorganized: **Target Lock** and **Camera Features** have their own tabs, and Auto Unlock now lives on the **Mouse Look** tab.
+- Many groups of checkboxes are now single dropdowns, and **Interact Unit** is now called **Interact With**.
+- Several options have clearer names and shorter descriptions, and **Disable Player Interaction** is now **Hold For Player Menu**, on by default.
+- Crosshair textures and **Reaction Colors** are now behind the cog beside **Enable Crosshair**.
+- An accidental double press of the **Mouse Look**, **Flip Camera** or **Swap Shoulder** key no longer undoes the first press.
+
+### Removed
+
+- The **Dynamic Pitch** toggle: set **Pitch Strength** to 0 to keep the camera level.
+- The **Tint Vignette** toggle: the Vignette now takes the Support color in Support Mode.
+
+### Fixed
+
+- Pets and other allies whose names the game hides from addons now show their name instead of "...".
+- **Strict Crosshair** no longer blocks spells cast around you, such as War Stomp or Thunder Clap.
+- The help tooltip for **Start Auto Attack With Abilities** now shows up.
+- Switching **Account-Wide Binds** no longer leaves a click doing its old action when that click is turned off in the other set.
+- Characters you hadn't played in a long time keep their own click casting instead of switching to **Account-Wide Binds**. If one already switched, turn that option off on it.
+- A **Macro Composer** macro is no longer overwritten by another character's macro of the same name.
+
 ## [5.6.0] - 2026-12-05
 
 ### Added
@@ -1053,7 +1091,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rapidly toggling OPie rings could leave the cursor stuck and visible while Mouse Look was active.
 - Reloading could leave the cursor visible while still in the Mouse Look state after the loading screen.
 
-[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.6.0...HEAD
+[Unreleased]: https://github.com/ThericGames/combatmode/compare/5.6.1...HEAD
+[5.6.1]: https://github.com/ThericGames/combatmode/compare/5.6.0...5.6.1
 [5.6.0]: https://github.com/ThericGames/combatmode/compare/5.5.5...5.6.0
 [5.5.5]: https://github.com/ThericGames/combatmode/compare/5.5.4...5.5.5
 [5.5.4]: https://github.com/ThericGames/combatmode/compare/5.5.3...5.5.4

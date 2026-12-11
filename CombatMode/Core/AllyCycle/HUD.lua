@@ -14,6 +14,8 @@
 --    • Raid marker / name / role applied from AllyCycleTarget (frame-free data). Dead or
 --      offline targets desaturate the chrome and show "Dead" / "Offline" for the name
 --      (offline: HealthBar keeps the last health, desaturated; UNIT_CONNECTION refreshes).
+--    • Heals and shields repaint on their own unit events; a public UNIT_COMBAT "HEAL" on a
+--      living, online target plays the pluses. A new target resets the bar first.
 --    • OnUpdate is fade / slide / glow / preview only; AnchorCluster is dirty-checked.
 --    • CM.Profile keys: AllyHUD:OnUpdate / Refresh / Layout (HealthBar profiles itself).
 --  Does not: Own cycle bindings, targeting prelines, bar widget, or fade internals.
@@ -27,7 +29,9 @@ local _G = _G
 local CreateFrame = _G.CreateFrame
 
 -- Lua stdlib
+local ipairs = _G.ipairs
 local math = _G.math
+local pcall = _G.pcall
 local tonumber = _G.tonumber
 local type = _G.type
 
@@ -51,12 +55,41 @@ local lastAnchorSide, lastAnchorScale, lastAnchorGap, lastAnchorOy
 local CONFIG_FALLBACK = { showHud = true, hudSide = "BOTTOM", scale = 1, padding = 24 }
 
 -- One stand-in party member per stage: "Ally <index>" in its class colour with its role.
+-- `heal` / `shield` are sample shares of the bar; `landed` plays the pluses on entering.
 local PREVIEW_TOTAL = 4
 local PREVIEW_NAME_FORMAT = "Ally %d"
 local PREVIEW_STAGES = {
-  { pct = 1.0, dead = false, raid = nil, index = 1, dwell = 1.0, class = "PALADIN", role = "TANK" },
-  { pct = 0.7, dead = false, raid = 1, index = 2, dwell = 1.4, class = "DRUID", role = "HEALER" },
-  { pct = 0.2, dead = false, raid = 8, index = 3, dwell = 1.8, class = "MAGE", role = "DAMAGER" },
+  {
+    pct = 1.0,
+    dead = false,
+    raid = nil,
+    index = 1,
+    dwell = 1.0,
+    class = "PALADIN",
+    role = "TANK",
+    shield = 0.25,
+    landed = true,
+  },
+  {
+    pct = 0.7,
+    dead = false,
+    raid = 1,
+    index = 2,
+    dwell = 1.4,
+    class = "DRUID",
+    role = "HEALER",
+    shield = 0.2,
+  },
+  {
+    pct = 0.2,
+    dead = false,
+    raid = 8,
+    index = 3,
+    dwell = 1.8,
+    class = "MAGE",
+    role = "DAMAGER",
+    heal = 0.35,
+  },
   { pct = 0.0, dead = true, raid = nil, index = 4, dwell = 1.2, class = "ROGUE", role = "DAMAGER" },
 }
 local previewStageIndex = 1
@@ -72,7 +105,7 @@ local OFFLINE_TEXT = _G.PLAYER_OFFLINE or "Offline"
 local DEAD_TEXT = _G.DEAD or "Dead"
 
 local LAYOUT = {
-  roleIconSize = 20,
+  roleIconSize = 18,
   nameFontSize = 11,
   nameMaxWidth = 120,
   nameLift = 6,
@@ -179,6 +212,9 @@ function CM.SetAllyCycleOptionsPreview(enabled)
     return
   end
   previewActive = enabled
+  if HealthBar then
+    HealthBar.Reset(healthBar)
+  end
   if enabled then
     previewStageIndex = 1
     previewStageElapsed = 0
@@ -205,11 +241,8 @@ local function UpdateRoleIcon(unit)
   if previewActive then
     atlas = Target.GetRoleAtlasFor(PreviewStage().role)
   elseif Target.IsExtraUnit(unit) then
-    -- Pets have no group role: our own crest takes the role icon's place.
-    roleIcon:SetTexture(CM.Constants.PetCrest)
-    roleIcon:SetTexCoord(0, 1, 0, 1)
-    roleIcon:Show()
-    return
+    -- Pets have no group role: the paw takes the role icon's place, as on the Party Wheel.
+    atlas = Target.PET_ATLAS
   else
     atlas = Target.GetRoleAtlas(unit)
   end
@@ -247,23 +280,27 @@ local function ApplyName(dead)
     return
   end
   local offline = not namePreview and Target.IsOffline(nameUnit)
+  local text -- may be a secret name outside the preview: only hand it to SetText
   if offline then
-    nameFS:SetText(OFFLINE_TEXT)
+    text = OFFLINE_TEXT
   elseif dead then
-    nameFS:SetText(DEAD_TEXT)
+    text = DEAD_TEXT
   elseif namePreview then
-    nameFS:SetText(PREVIEW_NAME_FORMAT:format(PreviewStage().index or 1))
+    text = PREVIEW_NAME_FORMAT:format(PreviewStage().index or 1)
   else
-    nameFS:SetText(Target.GetDisplayName(nameUnit, namePreview))
+    text = Target.GetDisplayName(nameUnit, namePreview)
   end
+  -- A FontString that held a secret name stays secret (so does its width) until ClearText.
+  if nameFS.ClearText then
+    nameFS:ClearText()
+  end
+  nameFS:SetText(text)
   ApplyNameColor(nameUnit, dead or offline)
   -- The preview swaps names / "Dead" between refreshes: re-measure so the name is never clipped.
-  if namePreview then
-    local text = nameFS:GetText()
-    if text ~= previewShownName then
-      previewShownName = text
-      CM.ApplyAllyCycleHUDLayout()
-    end
+  -- Compare what was set, never GetText(): preview texts are always public.
+  if namePreview and text ~= previewShownName then
+    previewShownName = text
+    CM.ApplyAllyCycleHUDLayout()
   end
 end
 
@@ -378,7 +415,14 @@ local function TickPreviewHealth(elapsed)
 
   local nowDead = stage.dead and previewStageElapsed > PREVIEW_LERP_SEC
   -- Its dead chrome callback also swaps the name for "Dead" (ApplyName).
-  HealthBar.ApplyPreview(healthBar, previewDisplayPct, nowDead, ApplyDeadChrome)
+  HealthBar.ApplyPreview(
+    healthBar,
+    previewDisplayPct,
+    nowDead,
+    ApplyDeadChrome,
+    stage.heal,
+    stage.shield
+  )
   previewDead = nowDead
   HealthBar.SyncGlow(healthBar, previewDead)
 
@@ -392,6 +436,9 @@ local function TickPreviewHealth(elapsed)
     local nextStage = PREVIEW_STAGES[previewStageIndex] or PREVIEW_STAGES[1]
     previewIndex = nextStage.index or 1
     previewRaidIndex = nextStage.raid
+    if nextStage.landed then
+      HealthBar.PlayHeal(healthBar)
+    end
     UpdateIndex("player")
     UpdateRaidMarker("player")
     UpdateRoleIcon("player")
@@ -420,7 +467,23 @@ local function OnHudUpdate(self, elapsed)
   CM.Profile("AllyHUD:OnUpdate", OnHudUpdateImpl, self, elapsed)
 end
 
-local function OnHudEvent(_, event, unit)
+local function OnHudEvent(_, event, unit, action)
+  if event == "PLAYER_TARGET_CHANGED" and HealthBar and not previewActive then
+    HealthBar.Reset(healthBar)
+  end
+  if event == "UNIT_COMBAT" then
+    if
+      unit == "target"
+      and cluster:IsShown()
+      and not previewActive
+      and not IsSecret(action)
+      and action == "HEAL"
+      and not (Target.IsDead(unit) or Target.IsOffline(unit))
+    then
+      HealthBar.PlayHeal(healthBar)
+    end
+    return
+  end
   if
     event == "PLAYER_TARGET_CHANGED"
     or event == "PLAYER_ROLES_ASSIGNED"
@@ -442,7 +505,12 @@ local function OnHudEvent(_, event, unit)
     return
   end
   if
-    (event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH")
+    (
+      event == "UNIT_HEALTH"
+      or event == "UNIT_MAXHEALTH"
+      or event == "UNIT_HEAL_PREDICTION"
+      or event == "UNIT_ABSORB_AMOUNT_CHANGED"
+    )
     and unit == "target"
     and cluster
     and cluster:IsShown()
@@ -558,6 +626,14 @@ local function EnsureFrames()
     cluster:RegisterUnitEvent("UNIT_FLAGS", "target", "player")
     cluster:RegisterUnitEvent("UNIT_CONNECTION", "target", "player")
     cluster:RegisterUnitEvent("UNIT_IN_RANGE_UPDATE", "target")
+    -- Not every client flavour has all of these.
+    for _, event in ipairs({
+      "UNIT_HEAL_PREDICTION",
+      "UNIT_ABSORB_AMOUNT_CHANGED",
+      "UNIT_COMBAT",
+    }) do
+      pcall(cluster.RegisterUnitEvent, cluster, event, "target")
+    end
     cluster:SetScript("OnEvent", OnHudEvent)
     cluster:SetScript("OnUpdate", OnHudUpdate)
   end
@@ -656,7 +732,8 @@ local function LayoutChildren()
     markerLift = 4
   end
   raidMarkerFrame:SetPoint("BOTTOM", nameFS, "TOP", 0, markerLift)
-  healthBar:SetPoint("TOP", nameFS, "BOTTOM", 0, -(nameLift + gap))
+  -- Not anchored to the name: a secret name would make the bar's own size secret too.
+  healthBar:SetPoint("TOP", cluster, "TOP", 0, -(nameH + nameLift + gap))
   roleIcon:SetPoint("RIGHT", healthBar, "LEFT", -gap, 0)
   if indexFS then
     indexFS:SetPoint("LEFT", healthBar, "RIGHT", indexGap, 0)
@@ -731,7 +808,15 @@ local function RefreshAllyCycleHUDImpl()
 
   if preview then
     if HealthBar and HealthBar.ApplyPreview then
-      HealthBar.ApplyPreview(healthBar, previewDisplayPct, previewDead, ApplyDeadChrome)
+      local stage = PreviewStage()
+      HealthBar.ApplyPreview(
+        healthBar,
+        previewDisplayPct,
+        previewDead,
+        ApplyDeadChrome,
+        stage.heal,
+        stage.shield
+      )
     end
     ApplyDeadChrome(previewDead)
   elseif HealthBar and HealthBar.Update then

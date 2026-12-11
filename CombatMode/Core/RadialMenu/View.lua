@@ -24,13 +24,15 @@
 --      unit plate: a health ring (radial_health_{bg,fill,ring,half,spark}.tga) as the portrait's
 --      border (SetSlotRing), the role icon on its bottom, the raid marker on its top and the
 --      class-coloured first name under it (AllyCycleTarget.GetDisplayName; "Dead" / "Offline").
+--      A threat glow sits behind the ring (UnitThreatSituation, public status only). Incoming
+--      heals, shields and the landed-heal animation are PlateFX.lua's.
 --    • The ring's fill is two halves behind rotating half-plane masks. Health is secret: angles
 --      come from UnitHealthPercent curves and ease through hidden status bars (SetRotation takes
---      secrets); public health (older clients) eases in Lua. Repainted on that unit's UNIT_HEALTH /
---      UNIT_MAXHEALTH (view-local, while open) and every HEALTH_INTERVAL (range, dead, offline).
---    • Ally HUD parity and the Party Wheel centre: see .claude/rules/domain-radial-menu.md (View.lua notes).
+--      secrets); public health (older clients) eases in Lua. Repainted on that unit's HEALTH_EVENTS
+--      (view-local, while open) and every HEALTH_INTERVAL (range, dead, offline).
+--    • Pets, Ally HUD parity and the Party Wheel centre: see .claude/rules/domain-radial-menu.md (View.lua notes).
 --  Does not: Decide what a slice does, store wheels, or bind keys (Secure.lua / Data.lua).
---  Related: Core/RadialMenu/{Data,Secure,PartyWheel,RadialMenu}.lua,
+--  Related: Core/RadialMenu/{Data,Secure,PartyWheel,PlateFX,RadialMenu}.lua,
 --  Core/AllyCycle/{HealthBar,Target}.lua,
 --  Core/Crosshair/AssistedHighlight/Motion.lua,
 --  Core/Runtime/EventRouter.lua,
@@ -49,6 +51,7 @@ local IsKeyDown = _G.IsKeyDown
 local IsMouseButtonDown = _G.IsMouseButtonDown
 local PlaySound = _G.PlaySound
 local UnitClass = _G.UnitClass
+local UnitThreatSituation = _G.UnitThreatSituation
 local UnitHealth = _G.UnitHealth
 local UnitHealthMax = _G.UnitHealthMax
 local UnitHealthPercent = _G.UnitHealthPercent
@@ -228,16 +231,21 @@ local RING_EASE_SPEED = 8
 local RING_EASE_SETTLE = 0.0005
 local RING_CANVAS_SCALE = 128 / 96 -- the ring TGAs' canvas per RING_SIZE (make-party-ring.py)
 local RING_ROLE_INSET = 5 -- role icon centre, up from the ring's bottom edge
-local PLATE_Y = -1 -- gap between the role icon and the name
-local PLATE_WIDTH = 96 -- name width (adjacent slices of 8 are ~113 px apart)
-local PLATE_NAME_SIZE = 11
-local PLATE_ROLE_SIZE = 20
+local PLATE = {} -- the unit plate's sizes, in one table (200-local limit)
+PLATE.NAME_Y = -1 -- gap between the role icon and the name
+PLATE.NAME_WIDTH = 96 -- name width (adjacent slices of 8 are ~113 px apart)
+PLATE.NAME_SIZE = 11
+PLATE.ROLE_SIZE = 20
+PLATE.PET_RGB = { 241 / 255, 230 / 255, 211 / 255 } -- cream
+PLATE.PIP_RADIUS = RING_SIZE / 2 + 7 -- the pet dots, just clear of the ring and raid marker
 local HEALTH_INTERVAL = 0.2 -- seconds between health repaints while the Party Wheel is open
 local RANGE_ALPHA = 0.4 -- out-of-range members' portrait and plate
 local OFFLINE_TEXT = _G.PLAYER_OFFLINE or "Offline" -- replaces an offline member's name
 local DEAD_TEXT = _G.DEAD or "Dead" -- replaces a dead member's name
-local PLATE_MARKER_SIZE = 18 -- raid marker on the ring's top
-local LOW_GLOW_SIZE = RING_SIZE * 2 -- the slot's selected-glow art at the ring's own glow size
+-- UnitThreatSituation 1 / 2 / 3: gaining, high, tanking.
+local THREAT_COLORS = { { 1, 0.85, 0.15 }, { 1, 0.5, 0.1 }, { 1, 0.12, 0.08 } }
+PLATE.MARKER_SIZE = 18 -- raid marker on the ring's top
+PLATE.GLOW_SIZE = RING_SIZE * 2 -- the slot's selected-glow art at the ring's own glow size
 local healthElapsed = 0
 local lowGlowPhase = 0
 local PaintHealthRing -- defined with the unit plate
@@ -246,8 +254,32 @@ local function Wheel()
   return source.Frame()
 end
 
--- May be secret (UnitInRange): only ever handed to SetAlpha.
+-- "pet", "partypet2", "raidpet7".
+local function IsPetToken(unit)
+  return unit:find("pet", 1, true) ~= nil
+end
+
+-- A member's class colour; pets are cream (their class token is a creature template's).
+local function UnitRGB(unit)
+  if IsPetToken(unit) then
+    return unpack(PLATE.PET_RGB)
+  end
+  return CM.AllyCycleTarget.GetClassRGB(unit)
+end
+
+-- May be secret (UnitInRange): only ever handed to SetAlpha. UnitInRange is unreliable for pets in
+-- combat, so they dim only on a public "no" from the held spell's own range check.
 local function MemberRangeAlpha(unit)
+  if IsPetToken(unit) then
+    local inRange = centerSpell
+      and C_Spell
+      and C_Spell.IsSpellInRange
+      and C_Spell.IsSpellInRange(centerSpell, unit)
+    if issecretvalue and issecretvalue(inRange) then
+      return 1
+    end
+    return inRange == false and RANGE_ALPHA or 1
+  end
   return CM.AllyCycleTarget.GetRangeAlpha(unit, false, RANGE_ALPHA)
 end
 
@@ -275,7 +307,7 @@ end
 -- Portrait: the unit's 2D portrait in a party, its class circle icon in a raid (the portrait
 -- when the class can't be read).
 local function SetMemberPortrait(icon, unit)
-  if IsRaidGroup() and SetClassIcon(icon, select(2, UnitClass(unit))) then
+  if not IsPetToken(unit) and IsRaidGroup() and SetClassIcon(icon, select(2, UnitClass(unit))) then
     return
   end
   icon:SetTexCoord(0, 1, 0, 1)
@@ -722,6 +754,19 @@ local function EasedRingAngles(plate)
   return angles.left, angles.right, angles.spark
 end
 
+-- Threat glow behind the ring, for a public status only (a secret one shows nothing).
+local function PaintThreat(plate, unit, grey)
+  local status = not grey and UnitThreatSituation and UnitThreatSituation(unit)
+  if issecretvalue and issecretvalue(status) then
+    status = nil
+  end
+  local color = status and THREAT_COLORS[status]
+  if color then
+    plate.threatGlow:SetVertexColor(color[1], color[2], color[3], 1)
+  end
+  plate.threatGlow:SetShown(color ~= nil)
+end
+
 --- Reads the unit's health (every HEALTH_INTERVAL) and draws its ring. Health is secret on
 --- Mainline and Forever: the engine eases its angles through the plate's hidden bars. Public health
 --- (older clients) becomes a goal eased in Lua. Either way StepHealthRing moves the ring every
@@ -764,6 +809,8 @@ function PaintHealthRing(slot, unit)
   plate.fillL:SetShown(shown)
   plate.fillR:SetShown(shown)
   plate.spark:SetShown(shown and not plate.offline)
+  CM.RadialPlateFX.PaintArcs(plate, not (dead or plate.offline) and unit or nil)
+  PaintThreat(plate, unit, dead or plate.offline)
   -- Ally HUD parity: the low-HP glow (its curve's alpha may be secret: vertex colour only; the
   -- pulse is its holder frame's alpha, stepped in OnUpdate) and the raid marker.
   local grey = dead or plate.offline
@@ -801,6 +848,9 @@ end
 --- Eases each shown ring toward its goal health (every frame while the Party Wheel is open).
 local function StepHealthRing(slot, elapsed)
   local plate = slot.plate
+  if plate and plate:IsShown() then
+    CM.RadialPlateFX.StepArcs(plate)
+  end
   if plate and plate.easedUnit and plate:IsShown() then
     local left, right, spark = EasedRingAngles(plate)
     plate.maskL:SetRotation(left)
@@ -820,34 +870,59 @@ local function StepHealthRing(slot, elapsed)
   ApplyRingPct(plate, shownPct)
 end
 
---- UNIT_HEALTH / UNIT_MAXHEALTH while the Party Wheel is open: repaints that member's ring at
+--- A HEALTH_EVENTS event while the Party Wheel is open: repaints that member's ring at
 --- once (the HEALTH_INTERVAL loop alone would leave it up to 0.2 s behind). The loop still
 --- refreshes range / dead state.
-local function OnHealthEvent(_, _, unit)
+local function OnHealthEvent(_, event, unit, action)
+  if event == "UNIT_PET" then
+    -- A pet came or went: the dots, and a slice that was on it.
+    CM.RadialViewRefresh()
+    return
+  end
   if type(unit) ~= "string" or (issecretvalue and issecretvalue(unit)) then
     return
   end
-  for i = 1, lastCount do
-    local slot = slots[i]
+  -- UNIT_COMBAT's action only plays the heal animation; its amount is never read.
+  local combat = event == "UNIT_COMBAT"
+  if combat and (CM.Safe.IsSecret(action) or action ~= "HEAL") then
+    return
+  end
+  local function Handle(slot)
     local plate = slot.plate
-    if plate and plate:IsShown() and plate.unit == unit then
+    if not combat then
       PaintHealthRing(slot, unit)
+    elseif not (slot.dead or plate.offline) then
+      CM.RadialPlateFX.PlayHealFX(plate)
     end
   end
-  if centerPlate and unit == "player" then
-    PaintHealthRing(centerSlot, "player")
+  for i = 1, lastCount do
+    local plate = slots[i].plate
+    if plate and plate:IsShown() and plate.unit == unit then
+      Handle(slots[i])
+    end
+  end
+  if centerPlate and unit == centerSlot.plate.unit then
+    Handle(centerSlot)
   end
 end
 
-local HEALTH_EVENTS = { "UNIT_HEALTH", "UNIT_MAXHEALTH" }
+local HEALTH_EVENTS = {
+  "UNIT_HEALTH",
+  "UNIT_MAXHEALTH",
+  "UNIT_THREAT_SITUATION_UPDATE",
+  "UNIT_PET",
+  "UNIT_HEAL_PREDICTION",
+  "UNIT_ABSORB_AMOUNT_CHANGED",
+  "UNIT_COMBAT",
+}
 
 -- Health events are only wanted while the Party Wheel is open.
 local function SetHealthEvents(on)
   for _, event in ipairs(HEALTH_EVENTS) do
     if on then
-      view:RegisterEvent(event)
+      pcall(view.RegisterEvent, view, event) -- not every client flavour has all of them
     else
-      view:UnregisterEvent(event)
+      pcall(view.UnregisterEvent, view, event)
     end
   end
   view:SetScript("OnEvent", on and OnHealthEvent or nil)
@@ -873,8 +948,8 @@ local function BuildRingFrame(plate, sublevel, file)
 end
 
 -- One half of the fill art (u0..u1 of the canvas) with its own rotating half-plane mask.
-local function BuildRingHalf(plate, u0, u1, point)
-  local fill = plate:CreateTexture(nil, "ARTWORK", nil, 1)
+local function BuildRingHalf(plate, u0, u1, point, sublevel)
+  local fill = plate:CreateTexture(nil, "ARTWORK", nil, sublevel or 1)
   SetRingArt(fill, "health_fill.tga")
   fill:SetTexCoord(u0, u1, 0, 1)
   fill:SetPoint("TOP" .. point, plate, "TOP" .. point)
@@ -900,6 +975,17 @@ local function BuildPlate(slot)
   plate:SetPoint("CENTER", slot, "CENTER", 0, 0)
   -- Above the chrome's `over` frame (+6), so the aimed glow sits behind the ring.
   plate:SetFrameLevel(slot:GetFrameLevel() + 7)
+  -- Threat: the same glow art in the status colour, steady. Own frame: the low-HP one pulses.
+  local threatFrame = CreateFrame("Frame", nil, plate)
+  threatFrame:SetAllPoints()
+  threatFrame:SetFrameLevel(plate:GetFrameLevel() - 1)
+  plate.threatGlow = threatFrame:CreateTexture(nil, "BACKGROUND")
+  plate.threatGlow:SetTexture(ART_PATH .. "slot_border_selected.tga")
+  plate.threatGlow:SetDesaturated(true)
+  plate.threatGlow:SetBlendMode("ADD")
+  plate.threatGlow:SetSize(PLATE.GLOW_SIZE, PLATE.GLOW_SIZE)
+  plate.threatGlow:SetPoint("CENTER")
+  plate.threatGlow:Hide()
   -- Low HP: the Ally HUD bar's red pulsing glow, as the slot's glow art around the ring.
   -- A texture's SetAlpha is its vertex alpha, so the pulse goes on a holder frame (as in HealthBar)
   -- and the curve's 0 / 1 (maybe secret) stays in the vertex colour.
@@ -910,13 +996,15 @@ local function BuildPlate(slot)
   plate.lowGlow:SetTexture(ART_PATH .. "slot_border_selected.tga")
   plate.lowGlow:SetDesaturated(true)
   plate.lowGlow:SetBlendMode("ADD")
-  plate.lowGlow:SetSize(LOW_GLOW_SIZE, LOW_GLOW_SIZE)
+  plate.lowGlow:SetSize(PLATE.GLOW_SIZE, PLATE.GLOW_SIZE)
   plate.lowGlow:SetPoint("CENTER")
   plate.lowGlow:Hide()
-  plate.body = BuildRingFrame(plate, 0, "health_bg.tga")
+  -- Layers: body, heal arc, health fill, its spark, shield arc, gold ring, shield spark.
+  plate.body = BuildRingFrame(plate, -1, "health_bg.tga")
   plate.fillL, plate.maskL = BuildRingHalf(plate, 0, 0.5, "LEFT")
   plate.fillR, plate.maskR = BuildRingHalf(plate, 0.5, 1, "RIGHT")
-  plate.ring = BuildRingFrame(plate, 2, "health_ring.tga")
+  CM.RadialPlateFX.BuildArcs(plate, BuildRingHalf, ART_PATH, RING_TOP_OVERSHOOT)
+  plate.ring = BuildRingFrame(plate, 4, "health_ring.tga")
   plate.easeBars, plate.clampBars = {}, {}
   for side, range in pairs(RING_RANGES.line) do
     plate.easeBars[side] = NewRingBar(plate, range)
@@ -926,33 +1014,37 @@ local function BuildPlate(slot)
   end
   -- The spark TGA is the status bar's widgetstatusbar-spark standing across the band's bottom
   -- (where the fill starts), turned with the sweep.
-  plate.spark = plate:CreateTexture(nil, "ARTWORK", nil, 3)
+  plate.spark = plate:CreateTexture(nil, "ARTWORK", nil, 2)
   plate.spark:SetTexture(ART_PATH .. "health_spark.tga", "CLAMP", "CLAMP")
   plate.spark:SetBlendMode("ADD")
   plate.spark:SetAllPoints()
   plate.spark:Hide()
+  CM.RadialPlateFX.BuildHealFX(plate, RING_ICON)
   local top = CreateFrame("Frame", nil, plate)
   top:SetAllPoints()
   top:SetFrameLevel(plate:GetFrameLevel() + 2)
   plate.role = top:CreateTexture(nil, "OVERLAY")
-  plate.role:SetSize(PLATE_ROLE_SIZE, PLATE_ROLE_SIZE)
+  plate.role:SetSize(PLATE.ROLE_SIZE, PLATE.ROLE_SIZE)
   plate.role:SetPoint("CENTER", plate, "CENTER", 0, -RING_SIZE / 2 + RING_ROLE_INSET)
   -- Raid marker on the ring's top, mirroring the role icon at the bottom.
   plate.marker = top:CreateTexture(nil, "OVERLAY")
-  plate.marker:SetSize(PLATE_MARKER_SIZE, PLATE_MARKER_SIZE)
+  plate.marker:SetSize(PLATE.MARKER_SIZE, PLATE.MARKER_SIZE)
   plate.marker:SetPoint("CENTER", plate, "CENTER", 0, RING_SIZE / 2 - RING_ROLE_INSET)
   plate.marker:Hide()
   plate.name = top:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  plate.name:SetPoint("TOP", plate.role, "BOTTOM", 0, PLATE_Y)
-  plate.name:SetWidth(PLATE_WIDTH)
+  plate.name:SetPoint("TOP", plate.role, "BOTTOM", 0, PLATE.NAME_Y)
+  plate.name:SetWidth(PLATE.NAME_WIDTH)
   plate.name:SetJustifyH("CENTER")
   plate.name:SetWordWrap(false)
   if CM.SetFontStringFromTemplate then
-    CM.SetFontStringFromTemplate(plate.name, PLATE_NAME_SIZE, _G.GameFontNormalSmall)
+    CM.SetFontStringFromTemplate(plate.name, PLATE.NAME_SIZE, _G.GameFontNormalSmall)
   end
   if CM.ApplyOutlineSlug then
     CM.ApplyOutlineSlug(plate.name)
   end
+  -- Member / pet dots (mouse wheel), on `top` as the slot's own sit under the plate.
+  plate.pips = CM.RadialBuildActionPips(plate, top, LAYOUT.SLOT)
+  plate.pips.SetRadius(PLATE.PIP_RADIUS / LAYOUT.SLOT)
   slot.plate = plate
   -- Dead or offline (plate.offline, set first by PaintHealthRing): portrait, ring, role and name grey.
   slot.applyDead = function(dead)
@@ -990,9 +1082,15 @@ local function PaintUnitPlate(slot, unit)
   local plate = slot.plate
   plate.displayName = Target.GetDisplayName(unit)
   plate.name:SetText(plate.displayName)
-  plate.r, plate.g, plate.b = Target.GetClassRGB(unit)
+  plate.r, plate.g, plate.b = UnitRGB(unit)
   plate.name:SetTextColor(plate.r, plate.g, plate.b, 1)
-  local atlas = Target.GetRoleAtlas(unit)
+  -- Pets carry the paw where members carry their role.
+  local atlas
+  if IsPetToken(unit) then
+    atlas = Target.PET_ATLAS
+  else
+    atlas = Target.GetRoleAtlas(unit)
+  end
   if atlas then
     CM.SetAtlas(plate.role, atlas)
     plate.role:Show()
@@ -1003,6 +1101,7 @@ local function PaintUnitPlate(slot, unit)
   if plate.unit ~= unit or not plate:IsShown() then
     plate.shownPct = nil
     plate.easedUnit = nil
+    CM.RadialPlateFX.Reset(plate)
   end
   plate.unit = unit
   plate:Show()
@@ -1093,8 +1192,8 @@ local function PaintCenterFx(spell)
 end
 
 --- Party Wheel centre: the spell's icon (with its cooldown) while a slice is aimed; while the
---- cursor rests in the centre, your portrait in the same unit plate as the members' (health
---- ring, role, name). Hidden for the Radial Menu.
+--- cursor rests in the centre, your portrait (or your pet's) in the same unit plate as the members'
+--- (health ring, role, name). Hidden for the Radial Menu.
 local function PaintCenterSlot(aimCentre)
   if not centerSlot then
     return
@@ -1109,11 +1208,15 @@ local function PaintCenterSlot(aimCentre)
   centerSlot.count:SetText("")
   if aimCentre then
     centerSlot.cooldown:Clear()
-    SetMemberPortrait(centerSlot.icon, "player")
+    local unit, count, selected = CM.PartyWheelCentre()
+    SetMemberPortrait(centerSlot.icon, unit)
     centerSlot.icon:SetDesaturated(false)
     centerSlot.SetSlotRing(RING_ICON, RING_SIZE)
     SetInnerShadow(centerSlot, true)
-    PaintUnitPlate(centerSlot, "player")
+    PaintUnitPlate(centerSlot, unit)
+    -- Above the ring: the page dots are under the plate.
+    centerSlot.plate.pips.SetDirection(0, 1)
+    centerSlot.plate.pips.Set(count, selected)
     centerSlot.SetSlotState("selected")
     PaintCenterFx(nil)
   else
@@ -1308,13 +1411,6 @@ local function Highlight(aim, n)
   -- Paint() re-runs this on every cooldown / usable event: tick only when the aim moved.
   local moved = aim ~= lastAim
   lastAim = aim
-  if not first and moved and aim >= 1 then
-    local now = GetTime()
-    if now - lastAimSound >= AIM_SOUND_GAP then
-      lastAimSound = now
-      PlayRadialSound("aim")
-    end
-  end
   local party = source == SOURCES.party
   -- Party Wheel: the centre is "you" only after the cursor left it (CM.PartyWheelLeftCentre); until
   -- then a centre release casts on your friendly target, so the spell icon stays.
@@ -1323,6 +1419,14 @@ local function Highlight(aim, n)
     radialLeftCentre = true
   end
   local center = aim < 1 and ((party and source.LeftCentre()) or (not party and radialLeftCentre))
+  -- Slices tick when aimed; so does the Party Wheel's centre, a target too (you), as it turns on.
+  if not first and ((moved and aim >= 1) or (party and center and centerGoal == 0)) then
+    local now = GetTime()
+    if now - lastAimSound >= AIM_SOUND_GAP then
+      lastAimSound = now
+      PlayRadialSound("aim")
+    end
+  end
   centerGoal = center and 1 or 0
   if first then
     ApplyCenter(centerGoal)
@@ -1356,7 +1460,7 @@ local function Highlight(aim, n)
   if entry and entry.kind == "unit" and CM.AllyCycleTarget then
     -- Party Wheel: the member's class colour (white when the class is hidden), desaturated
     -- (luminance) when they can't be picked. GetClassRGB is public.
-    local r, g, b = CM.AllyCycleTarget.GetClassRGB(entry.unit)
+    local r, g, b = UnitRGB(entry.unit)
     if unusable then
       local l = 0.299 * r + 0.587 * g + 0.114 * b
       r, g, b = l, l, l
@@ -1435,6 +1539,9 @@ local function Paint()
     PlayRadialSound("page")
   end
   lastPage = k
+  -- Party Wheel title = the spell name (PartyWheelCurrent), drawn as the centre slot's icon; set
+  -- before the slices, whose pet plates check its range.
+  centerSpell = source == SOURCES.party and title or nil
   CM.RadialPaintBackground(bg, n, 1)
   CM.RadialPlaceDividers(dividers, view, n, 1)
   bg:Show()
@@ -1446,7 +1553,7 @@ local function Paint()
       local dx, dy = CM.RadialSlotDir(i, n)
       slot.px, slot.py = LAYOUT.ICON_RADIUS * dx, LAYOUT.ICON_RADIUS * dy
       PlaceSlot(slot)
-      -- Radial Menu only: one dot per action of the slice (the Party Wheel has no such slices).
+      -- Radial Menu: one dot per action of the slice (the Party Wheel's pet dots are on its plates).
       local shownAction, actionCount = 1, 0
       if source == SOURCES.radial then
         shownAction, actionCount = CM.RadialSliceOption(i)
@@ -1461,6 +1568,9 @@ local function Paint()
         slot.SetSlotRing(RING_ICON, RING_SIZE)
         SetInnerShadow(slot, true)
         PaintUnitPlate(slot, entry.unit)
+        -- Member / pet dots on the outward side; lower slices mirror them up, off the role and name.
+        slot.plate.pips.SetDirection(dx, dy < -0.35 and -dy or dy)
+        slot.plate.pips.Set(entry.count, entry.selected)
         -- The spell's cooldown shows once, on the centre icon, not on every portrait.
         slot.cooldown:Clear()
       else
@@ -1497,8 +1607,6 @@ local function Paint()
     end
   end
   centerName:SetText(title or "")
-  -- Party Wheel title = the spell name (PartyWheelCurrent), drawn as the centre slot's icon.
-  centerSpell = source == SOURCES.party and title or nil
   PaintPips(k, total)
   Highlight(source.Aim(), n)
 end
@@ -1510,15 +1618,18 @@ function CM.RadialViewRefresh()
   end
 end
 
---- Slice `i` of the open Radial Menu changed action (mouse wheel): tick, pop its icon, repaint.
+--- Slice `i` of the open wheel changed action, or member / pet (mouse wheel; 0 = the Party Wheel's
+--- centre): tick, pop its icon, repaint.
 function CM.RadialViewCycled(i)
-  if source ~= SOURCES.radial or not (view and slots[i] and CM.IsRadialMenuOpen()) then
+  if not (view and CM.IsRadialMenuOpen()) then
     return
   end
   lastAimSound = GetTime()
   PlayRadialSound("aim")
   -- Back to rest size: the hover easing grows the aimed slice again.
-  slots[i].scale = 1
+  if slots[i] then
+    slots[i].scale = 1
+  end
   Paint()
 end
 
@@ -1542,6 +1653,7 @@ function CM.RadialViewShown(kind)
     if slot and slot.plate then
       slot.plate.shownPct = nil
       slot.plate.easedUnit = nil
+      CM.RadialPlateFX.Reset(slot.plate)
     end
   end
   centerFxSpell = nil -- replay the centre FlipBook on every open
@@ -1593,7 +1705,7 @@ function CM.RadialViewShown(kind)
           end
         end
         if centerPlate then
-          PaintHealthRing(centerSlot, "player")
+          PaintHealthRing(centerSlot, centerSlot.plate.unit)
         end
       end
       for i = 1, lastCount do

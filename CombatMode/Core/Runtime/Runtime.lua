@@ -365,6 +365,11 @@ function CM.InitDatabase()
   local savedAppearance = savedGlobal.crosshairAppearance
   local savedSituational = savedGlobal.crosshairSituationalAppearance
 
+  -- 5.6.1: Interaction Prompts split NPCs from objects; objects start from the old shared toggle.
+  if savedGlobal.interactionHUDObjects == nil then
+    savedGlobal.interactionHUDObjects = savedGlobal.interactionHUD
+  end
+
   sv.global = MergeDefaults(sv.global or {}, defaults.global or {})
   NormalizeBools(sv.global, defaults.global or {})
   if savedAppearance ~= nil then
@@ -381,6 +386,16 @@ function CM.InitDatabase()
     sv.char = {}
   end
   local charKey = GetCharKey()
+  -- 5.6.1: Account-Wide Binds became on by default in 5.4.6. AceDB (before 4.0.0) never saved a
+  -- value equal to the default, so a character it knows with no saved toggle had it off.
+  -- Keep this above the migration below, which creates the entry for a new character.
+  local profileKeys = type(sv.profileKeys) == "table" and sv.profileKeys or {}
+  if sv.char[charKey] ~= nil or profileKeys[charKey] ~= nil then
+    sv.char[charKey] = sv.char[charKey] or {}
+    if sv.char[charKey].useGlobalBindings == nil then
+      sv.char[charKey].useGlobalBindings = false
+    end
+  end
   -- Minimum Zoom and the crosshair's Vertical Position became per-character settings: every
   -- character that exists now inherits the old account-wide value once, before the merge fills
   -- in the defaults; characters created later start from the defaults.
@@ -480,6 +495,10 @@ function CM.InitDatabase()
       local on = CM.DbBool(sv.global.vignette, true)
       sv.global.vignetteConditions = on and "mouselook" or ""
       sv.global.vignette = nil
+    end
+    -- 5.6.1: Support Mode joined that list, checked by default; a turned-off vignette stays off.
+    if sv.global.vignetteConditions == "" and sv.global.vignetteInSupportMode == nil then
+      sv.global.vignetteInSupportMode = false
     end
     -- The Interaction HUD merged into the Combat Assist HUD; it shares that HUD's layout.
     sv.global.interactionHUDSide = nil

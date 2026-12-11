@@ -21,16 +21,20 @@
 --      When enabled, the frame stays shown so OnUpdate fires every frame (WoW does
 --      not run OnUpdate on hidden frames) and tweens alpha against camera chrome
 --      — "faded out" is alpha 0, not Hide(). When disabled, the frame is hidden.
---    • SetVignetteConditions(csv) / SetVignetteMatch(mode) update DB and re-apply from options.
+--    • SetVignette{Conditions,Match,InSupportMode} update DB and re-apply from options.
+--    • global.vignetteInSupportMode (the list's "Support Mode" choice, not part of the CSV): off =
+--      hidden while Support Mode is on. On = the conditions apply there too, and with none checked
+--      the vignette shows in Support Mode only.
 --    • Support Mode tint (CM.RefreshVignetteTint): the art is black, which a vertex color can't
 --      tint, so a white copy (Constants.VignetteTint) sits above it in the "support" crosshair
---      reaction color. While Support Mode is on and char.supportModeTintVignette is set, the two
---      cross-fade (tintBlend) and the tint breathes softly (TINT_BREATH_*); both follow the same conditions and alpha, so the tint only shows
---      when the vignette does.
+--      reaction color. In Support Mode the two cross-fade (tintBlend) and the tint breathes softly
+--      (TINT_BREATH_*), sharing the vignette's alpha.
+--    • The Support Mode tab preview (IsSupportModeOptionsPreviewActive) shows it, tinted, while
+--      that choice is on.
 --  Does not: Own any UI chrome, options tab wiring, or event handlers.
---  Related: Core/Runtime/Bootstrap.lua, UI/Options/Tabs/{TabGeneral,TabSupportMode}.lua,
+--  Related: Core/Runtime/Bootstrap.lua, UI/Options/Tabs/{TabCamera,TabSupportMode}.lua,
 --  Constants/{DatabaseDefaults,Assets}.lua, Core/FreeLook/FreeLookController.lua,
---  Core/ClickCasting/SupportMode.lua, UI/Editors/CrosshairColorsEditor.lua
+--  Core/ClickCasting/SupportMode.lua, UI/Editors/CrosshairTextureEditor.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local _G = _G
@@ -116,11 +120,24 @@ local function SelectedConditions()
   return parsedList
 end
 
---- True when the vignette should be visible: nothing selected = never; "any" = at least one
---- selected condition holds; "all" = every selected condition holds.
+--- Whether Support Mode is on, or its options tab is previewing it.
+local function InSupportMode()
+  return CM.IsSupportModeAppearance ~= nil and CM.IsSupportModeAppearance()
+end
+
+--- True when the vignette should be visible: "any" = at least one selected condition holds;
+--- "all" = every selected condition holds; nothing selected = never, except in Support Mode.
 local function IsChromeActive()
   local list = SelectedConditions()
-  if #list == 0 then
+  if InSupportMode() then
+    if not CM.DB.global.vignetteInSupportMode then
+      return false
+    end
+    -- The Support Mode tab shows it whatever the conditions say.
+    if #list == 0 or CM.IsSupportModeOptionsPreviewActive then
+      return true
+    end
+  elseif #list == 0 then
     return false
   end
   local matchAll = CM.DB.global.vignetteMatch == "all"
@@ -193,18 +210,9 @@ local function VignetteOnUpdate(_, elapsed)
   end
 end
 
---- Whether the vignette should carry the Support Mode color right now.
-local function TintWanted()
-  local char = CM.DB and CM.DB.char
-  if not char or not CM.DbBool(char.supportModeTintVignette, true) then
-    return false
-  end
-  return CM.IsSupportModeActive ~= nil and CM.IsSupportModeActive() and true or false
-end
-
 local function ApplyVignette()
   local g = CM.DB and CM.DB.global
-  vignetteEnabled = g ~= nil and #SelectedConditions() > 0
+  vignetteEnabled = g ~= nil and (#SelectedConditions() > 0 or g.vignetteInSupportMode == true)
   if not vignetteFrame then
     return
   end
@@ -226,10 +234,10 @@ local function ApplyVignette()
   vignetteFrame:SetScript("OnUpdate", VignetteOnUpdate)
 end
 
---- Brings the vignette's color in line with Support Mode and its Tint Vignette option, and
---- re-reads the color. Called when the mode flips (SupportMode.lua, in or out of combat: the
---- frame is not secure), from that option and from the Reaction Colors editor. The cross-fade
---- runs in the vignette's OnUpdate; with the vignette off there is nothing to tint.
+--- Brings the vignette's color in line with Support Mode and re-reads the color. Called when the
+--- mode flips (SupportMode.lua, in or out of combat: the frame is not secure), from the Support
+--- Mode choice of Vignette Shows When and from the Reaction Colors editor. The cross-fade runs in
+--- the vignette's OnUpdate; with the vignette off there is nothing to tint.
 function CM.RefreshVignetteTint()
   if not vignetteFrame then
     return
@@ -237,7 +245,8 @@ function CM.RefreshVignetteTint()
   local color = CM.GetCrosshairReactionColor and CM.GetCrosshairReactionColor("support")
     or TINT_FALLBACK_COLOR
   vignetteTintTexture:SetVertexColor(color[1] or 1, color[2] or 1, color[3] or 1)
-  tintTarget = TintWanted() and 1 or 0
+  -- Unchecked, it fades out dark instead of picking up the color on the way.
+  tintTarget = (CM.DB.global.vignetteInSupportMode and InSupportMode()) and 1 or 0
   if not vignetteEnabled then
     tintBlend = tintTarget
   end
@@ -295,6 +304,13 @@ end
 --- Saves the selected conditions (CSV of mouselook | combat | interaction) and re-applies.
 function CM.SetVignetteConditions(csv)
   CM.DB.global.vignetteConditions = csv or ""
+  ApplyVignette()
+end
+
+--- Saves whether the vignette shows in Support Mode and re-applies.
+function CM.SetVignetteInSupportMode(on)
+  CM.DB.global.vignetteInSupportMode = on == true
+  CM.RefreshVignetteTint()
   ApplyVignette()
 end
 

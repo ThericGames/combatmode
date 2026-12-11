@@ -403,7 +403,7 @@ local function Build()
   local back = UI.CreateDialogButton(balloon, L["Back"])
   UI.FitDialogButton(back, BTN_W)
   back:SetPoint("BOTTOMLEFT", balloon, "BOTTOMLEFT", BALLOON_PAD, BALLOON_PAD)
-  local nextButton = UI.CreateDialogButton(balloon, L["Next"])
+  local nextButton = UI.CreateDialogButton(balloon, L["Next"], "accent")
   UI.FitDialogButton(nextButton, BTN_W + 16)
   nextButton:SetPoint("BOTTOMRIGHT", balloon, "BOTTOMRIGHT", -BALLOON_PAD, BALLOON_PAD)
   -- The last step swaps Next for an accent-coloured Finish button in the same spot.

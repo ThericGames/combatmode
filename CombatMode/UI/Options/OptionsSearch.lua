@@ -9,7 +9,8 @@
 --  flashes it.
 --  Architecture / how it works:
 --    • Index: built on first search from Options.controls. OptionsPanel's ctx tags each
---      searchable control with `control.search` = { label, desc, tab, group, footer }.
+--      searchable control with `control.search` = { label, desc, keywords, tab, group, footer }
+--      (keywords = dropdown value names + the control's `keywords` string, matched like the desc).
 --      Layouts without a search context (editors) are not indexed.
 --    • Matching: each typed word must appear in the label, description, section header or
 --      tab name. Ranking: label starts with the whole query (3) > label contains it (2) >
@@ -131,6 +132,9 @@ local function EnsureIndex()
     local meta = control.search
     if meta and control.frame then
       local desc = meta.desc and gsub(meta.desc, "\n", " ") or ""
+      if meta.keywords then
+        desc = desc .. " " .. meta.keywords
+      end
       tinsert(index, {
         control = control,
         label = meta.label,

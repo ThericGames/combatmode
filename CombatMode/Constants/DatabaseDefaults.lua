@@ -8,17 +8,19 @@
 --  Architecture / how it works:
 --    • global: free-look / crosshair / Interaction HUD / Assisted Combat / reticle /
 --      click-cast bindings / auto-unlock / Mouse Look camera (mouseLookSpeed,
---      dynamicPitch, dynamicPitchStrength, vignette, shoulderFollowsMouseLook, respectMotionSickness,
+--      dynamicPitchStrength (0 = level; pitch itself is always on), vignette, shoulderFollowsMouseLook, respectMotionSickness,
 --      autofocusLockedTarget) / allyCycle / debug.
 --      Crosshair also stores crosshairSituationalCondition + crosshairSituationalAppearance.
 --    • char: reticle targeting, click-cast bindings, useGlobalBindings, shoulderOffset,
 --      minCameraZoom, crosshairY, supportMode* (Support Mode page / nameplates / Vignette tint).
 --    • InitDatabase merges missing keys, then coerces Forever-style 1/0 flags to real
 --      booleans wherever these defaults declare a boolean (CM.DbBool / NormalizeBools).
---    • MigrateMouseLookCameraDB (CVarManager) seeds shoulder/dynamicPitch from legacy
---      Action Camera profile keys once after merge.
+--    • MigrateMouseLookCameraDB (CVarManager) seeds shoulder from legacy
+--      Action Camera profile keys once after merge and turns a saved dynamicPitch = false into
+--      dynamicPitchStrength 0.
 --    • global.composedMacros maps macro name -> the body the Macro Composer wrote after the
---      preline (ComposedMacros.lua auto-rebuilds those macros when the preline changes).
+--      preline (ComposedMacros.lua auto-rebuilds those macros when the preline changes);
+--      char.composedMacros is the same for character macros.
 --    • DefaultBindings seeds button1/2 + shift/ctrl/alt mouse slots and Mouse Look toggle.
 --  Does not: Migrate saved data or apply CVars/bindings at runtime (CVarManager does).
 --  Related: Core/Runtime/Runtime.lua, Core/Runtime/CVarManager.lua,
@@ -92,6 +94,9 @@ CM.Constants.DatabaseDefaults = {
     mouseLookStartState = "keep",
     interactUnit = "target",
     showTargetLockMarker = true,
+    -- Marker offset from the nameplate health bar centre (Marker Position editor).
+    targetLockMarkerX = 0,
+    targetLockMarkerY = 0,
     -- Sounds (Advanced tab): one switch per feature that plays cues.
     soundMouseLook = true,
     soundTargetLock = true,
@@ -112,8 +117,9 @@ CM.Constants.DatabaseDefaults = {
     crosshairTargetLockId = CM.Constants.CrosshairIdleDefaultId, -- texture while Target Lock holds
     crosshairSupportId = CM.Constants.CrosshairSupportDefaultId, -- texture in Support Mode
     crosshairScale = 1.0,
-    -- crosshair HUD: interaction mode toggle (layout is shared with combat assist)
-    interactionHUD = true,
+    -- crosshair HUD: interaction prompt for NPCs / world objects (layout is shared with combat assist)
+    interactionHUD = true, -- NPCs and other creatures
+    interactionHUDObjects = true,
     -- Interactable Indicator also prompts for other players (portrait + name) after a short aim
     interactionHUDPlayers = true,
     -- On = the Interact key never opens a player's context menu, so it stays native everywhere
@@ -148,7 +154,7 @@ return false
     unlockWhileChatting = true,
     -- target lock
     hideFocusFrame = false,
-    -- Icons of the Extra Frames chips, remembered because their frames may not exist yet after a reload.
+    -- Icons of the Extra Windows chips, remembered because their frames may not exist yet after a reload.
     frameIcons = {},
     -- Prefilled with the known vendor mounts on Mainline only; every other client starts empty.
     mountsToUnlock = CM.IsRetailClient and "61447, 122708, 264058, 465235, 457485, 61425" or "",
@@ -163,12 +169,14 @@ return false
     customLockConditionOnce = false,
     -- mouse look camera
     mouseLookSpeed = 100,
-    dynamicPitch = true,
     -- Vignette shows when these are true: CSV of mouselook | combat | interaction ("" = off).
     -- A string, not a table: MergeDefaults would graft default keys onto a saved table.
     vignetteConditions = "mouselook",
     -- "any" = one selected condition is enough, "all" = every selected condition must hold.
     vignetteMatch = "any",
+    -- The "Support Mode" choice of the same list: unchecked hides the vignette while that mode
+    -- is on. Not part of the CSV, so it never counts toward vignetteMatch.
+    vignetteInSupportMode = true,
     -- Ease shoulder with Mouse Look chrome when on (default off = keep configured offset).
     shoulderFollowsMouseLook = false,
     -- When true, never force Motion Sickness ActionCam gates off (Accessibility honored).
@@ -228,6 +236,7 @@ return false
     excludeFromTargetingSpells = "",
     castAtCursorSpells = "",
     -- click casting
+    composedMacros = {},
     useGlobalBindings = true,
     bindings = DefaultBindings,
     -- Support Mode (enable = keybind bound; Core/ClickCasting/SupportMode.lua)
@@ -242,7 +251,6 @@ return false
     supportModeCycleNPCs = false,
     -- Cycle Lock in the mode walks the party / raid in group order (false: the nearest ally)
     supportModeCycleGroupOrder = false,
-    supportModeTintVignette = true, -- the Vignette takes the Support crosshair color while on
     supportModeActive = false, -- session flag: a reload while on returns to page 1
   },
 }

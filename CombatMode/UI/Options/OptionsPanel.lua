@@ -206,9 +206,20 @@ local function NewLayout(content, width, clip)
       local ok, value = pcall(desc)
       desc = ok and value or nil
     end
+    -- Words that only reach this control through a dropdown value (a merged option) or an
+    -- explicit `keywords` string (a retired label) still find it.
+    local words = type(o.keywords) == "string" and o.keywords or ""
+    if type(o.values) == "table" then
+      for _, text in pairs(o.values) do
+        if type(text) == "string" then
+          words = words .. " " .. UI.StripColors(text)
+        end
+      end
+    end
     control.search = {
       label = (self.search.prefix or "") .. label,
       desc = type(desc) == "string" and UI.StripColors(desc) or nil,
+      keywords = words ~= "" and words or nil,
       tab = self.search.tab,
       group = self.search.group,
       footer = self.search.footer,
@@ -981,7 +992,7 @@ local function BuildShell()
   -- Version number as a button: the control surface with a copper outline. Clicking it opens
   -- the changelog (there is no separate changelog button).
   local chip = CreateFrame("Button", nil, titleBar)
-  UI.StyleControl(chip, nil, UI.Radius.control)
+  UI.StyleControl(chip, "accent", UI.Radius.control)
   chip:SetScript("OnEnter", function(self)
     self:cmControlHover(true)
   end)
@@ -993,10 +1004,6 @@ local function BuildShell()
   end)
   UI.AttachTooltip(chip, L["View the changelog"], "ANCHOR_BOTTOM")
   local a = C.accent
-  chip:cmSetBorderGradient(
-    { a[1] * 0.85, a[2] * 0.85, a[3] * 0.85, 1 },
-    { a[1] * 0.5, a[2] * 0.5, a[3] * 0.5, 1 }
-  )
   local version = UI.CreateFontString(chip, "OVERLAY", UI.Fonts.button, "GameFontHighlightSmall")
   version:SetText("v" .. (CM.METADATA["VERSION"] or ""))
   version:SetTextColor(a[1], a[2], a[3])

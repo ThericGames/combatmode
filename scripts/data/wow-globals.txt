@@ -27,7 +27,6 @@ C_AddOns.GetAddOnInfo
 C_AddOns.GetAddOnMetadata
 C_AddOns.GetNumAddOns
 C_AddOns.IsAddOnLoaded
-C_AddOns.LoadAddOn
 C_AssistedCombat
 C_AssistedCombat.GetActionSpell
 C_AssistedCombat.GetNextCastSpell
@@ -92,6 +91,7 @@ C_Timer
 C_Timer.After
 C_Timer.NewTicker
 C_Timer.NewTimer
+C_TooltipInfo
 C_UnitAuras
 C_UnitAuras.GetPlayerAuraBySpellID
 C_XMLUtil
@@ -133,7 +133,6 @@ GameFontHighlightSmall
 GameFontNormal
 GameFontNormalLarge
 GameFontNormalSmall
-GameMenuFrame
 GameTooltip
 GameTooltip_SetDefaultAnchor
 GetActionBarPage
@@ -187,7 +186,6 @@ IsMouseButtonDown
 issecretvalue
 IsShiftKeyDown
 ITEM_QUALITY_COLORS
-LoadAddOn
 loadstring
 math
 MAX_ACCOUNT_MACROS
@@ -206,7 +204,6 @@ pcall
 PickupMacro
 PLAYER_OFFLINE
 PlayerSpellsMicroButton
-PlayerSpellsUtil
 PlaySound
 print
 RAID_TARGET_1
@@ -235,7 +232,6 @@ Settings
 SettingsPanel
 SetUnitCursorTexture
 SHIFT_KEY
-ShowUIPanel
 SlashCmdList
 SOUNDKIT
 SpellIsTargeting
@@ -258,6 +254,8 @@ UnitCastingInfo
 UnitChannelInfo
 UnitClass
 UnitExists
+UnitGetIncomingHeals
+UnitGetTotalAbsorbs
 UnitGroupRolesAssigned
 UnitGUID
 UnitHealth
@@ -277,11 +275,12 @@ UnitLevel
 UnitName
 UnitNameUnmodified
 UnitReaction
+UnitThreatSituation
 unpack
 UnregisterStateDriver
-WeeklyRewardsFrame
 WHITE_FONT_COLOR
 wipe
+WorldFrame
 WOW_PROJECT_ID
 WOW_PROJECT_MAINLINE
 YES

@@ -4,7 +4,7 @@
 --  What it does: Wires the Advanced options tab: force-lock and force-unlock
 --  Lua, the crosshair situational appearance and condition, and buttons that open
 --  the Reticle Targeting CVar editor and Targeting Macro Prelines editor, and
---  the Sounds toggles (one per feature that plays cues).
+--  the Sounds checklist (one entry per feature that plays cues).
 --  Architecture / how it works:
 --    • DB.global: customLockCondition, customLockConditionOnce, customCondition,
 --      customConditionOnce, crosshairSituationalCondition,
@@ -14,7 +14,7 @@
 --    • Force-lock / force-unlock are evaluated by ShouldFreeLookBeOff. The
 --      situational snippet is evaluated by the crosshair; appearance and condition
 --      set() refresh the crosshair. Both are disabled when the crosshair is off.
---    • Situational Appearance is a row (one clickable tile per state, "Hidden" when a state is hidden) that opens
+--    • Situational Appearance is a button row that opens
 --      CM.OpenCrosshairTextureEditor("situational").
 --    • Editor buttons call CM.OpenReticleTargetingCVarEditor and
 --      CM.OpenTargetingMacroPrelinesEditor. Code boxes include a ? that opens
@@ -24,7 +24,7 @@
 --  Related: Core/FreeLook/FreeLookController.lua, Core/FreeLook/AutoCursorUnlock.lua,
 --  Core/Crosshair/Crosshair.lua, Core/Runtime/UserLuaCondition.lua,
 --  UI/Editors/ReticleCVarEditorPanel.lua, UI/Editors/TargetingMacroPrelinesEditor.lua, UI/Editors/CrosshairTextureEditor.lua,
---  UI/Options/Tabs/TabGeneral.lua, UI/Options/Tabs/TabAutoCursorUnlock.lua,
+--  UI/Options/Tabs/TabGeneral.lua,
 --  UI/Options/Tabs/TabCrosshair.lua, UI/Options/Tabs/TabReticleTargeting.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
@@ -37,54 +37,86 @@ local UI = CM.UI
 
 local API_DOCS_URL = "https://warcraft.wiki.gg/wiki/World_of_Warcraft_API"
 
+-- Sounds checklist: each entry keeps its own saved boolean (on unless saved false).
+local SOUND_VALUES = {
+  mouseLook = L["Mouse Look"],
+  targetLock = L["Target Lock"],
+  radialMenu = L["Radial Menu"],
+  allyCycle = L["Ally Cycle"],
+}
+local SOUND_ORDER = { "mouseLook", "targetLock", "radialMenu", "allyCycle" }
+local SOUND_KEYS = {
+  mouseLook = "soundMouseLook",
+  targetLock = "soundTargetLock",
+  radialMenu = "soundRadialMenu",
+  allyCycle = "soundAllyCycle",
+}
+
+local function SoundOn(id)
+  return CM.DB.global[SOUND_KEYS[id]] ~= false
+end
+
+local function ToggleSound(id)
+  CM.DB.global[SOUND_KEYS[id]] = not SoundOn(id)
+end
+
+local function SoundSummary()
+  local names = {}
+  for _, id in ipairs(SOUND_ORDER) do
+    if SoundOn(id) then
+      names[#names + 1] = SOUND_VALUES[id]
+    end
+  end
+  return #names > 0 and table.concat(names, ", ") or L["Off"]
+end
+
 UI.Options.AddTab({
   id = "advanced",
   label = L["Advanced"],
   build = function(ctx)
     ctx:Header({ text = L["SOUNDS"] })
     ctx:Description(L["Control the sound cues used by some of the other features."])
-    for _, sound in ipairs({
-      {
-        key = "soundMouseLook",
-        label = L["Mouse Look Sounds"],
-        desc = L["Play a cue when Mouse Look turns on and off."],
+    ctx:Dropdown({
+      label = L["Play Sounds For"],
+      keywords = "sound cues audio",
+      desc = L["Pick which features play sound cues."],
+      helpTooltip = {
+        title = L["Play Sounds For"],
+        stacked = true,
+        lines = {
+          {
+            label = SOUND_VALUES.mouseLook,
+            value = L["Turning Mouse Look on and off."],
+          },
+          {
+            label = SOUND_VALUES.targetLock,
+            value = L["Setting, clearing and cycling a Target Lock."],
+          },
+          {
+            label = SOUND_VALUES.radialMenu,
+            value = L["Aiming and picking on Radial Menu wheels."],
+          },
+          {
+            label = SOUND_VALUES.allyCycle,
+            value = L["Ally Cycle moving to another ally."],
+          },
+        },
       },
-      {
-        key = "soundTargetLock",
-        label = L["Target Lock Sounds"],
-        desc = L["Play cues when a Target Lock is set, cleared or cycled."],
-      },
-      {
-        key = "soundRadialMenu",
-        label = L["Radial Menu Sounds"],
-        desc = L["Play cues when interacting with Radial Menu wheels."],
-      },
-      {
-        key = "soundAllyCycle",
-        label = L["Ally Cycle Sounds"],
-        desc = L["Play a cue when Ally Cycle moves to another ally."],
-      },
-    }) do
-      ctx:Toggle({
-        label = sound.label,
-        desc = sound.desc,
-        get = function()
-          return CM.DB.global[sound.key] ~= false
-        end,
-        set = function(value)
-          CM.DB.global[sound.key] = value
-        end,
-      })
-    end
+      multi = true,
+      values = SOUND_VALUES,
+      order = SOUND_ORDER,
+      isOn = SoundOn,
+      toggle = ToggleSound,
+      summary = SoundSummary,
+      get = SoundSummary,
+    })
 
     ctx:Gap()
-    ctx:Header({ text = L["FORCE LOCK"] })
-    ctx:Description(
-      L["An advanced option that keeps Mouse Look enabled for as long as a custom Lua condition is true."]
-    )
+    ctx:Header({ text = L["MOUSE LOOK CONDITIONS"] })
+    ctx:Description(L["Keep Mouse Look on or off for as long as a custom Lua condition is true."])
     ctx:TextInput({
-      label = L["Custom Condition"],
-      desc = L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain locked."],
+      label = L["Force Lock Condition"],
+      desc = L["Lua code that keeps Mouse Look on while true."],
       placeholder = [[
 local inCombat = InCombatLockdown and InCombatLockdown()
 if inCombat then
@@ -103,7 +135,11 @@ return false
     })
     ctx:Toggle({
       label = L["Lock Once"],
-      desc = L["Force Mouse Look to lock only when the condition first becomes true. A manual unlock remains in effect until the condition becomes false and then true again."],
+      desc = L["Acts only when the condition first turns true."],
+      helpTooltip = {
+        title = L["Lock Once"],
+        text = L["If you unlock manually, it stays unlocked until the condition turns false and then true again."],
+      },
       get = function()
         return CM.DB.global.customLockConditionOnce == true
       end,
@@ -112,13 +148,9 @@ return false
       end,
     })
     ctx:Gap()
-    ctx:Header(L["FORCE UNLOCK"])
-    ctx:Description(
-      L["The opposite of Force Lock: keeps Mouse Look off for as long as a custom Lua condition is true."]
-    )
     ctx:TextInput({
-      label = L["Custom Condition"],
-      desc = L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain unlocked."],
+      label = L["Force Unlock Condition"],
+      desc = L["Lua code that keeps Mouse Look off while true."],
       placeholder = [[
 local standingStill = GetUnitSpeed and GetUnitSpeed("player") == 0
 local onMount = IsMounted and IsMounted() or false
@@ -138,7 +170,11 @@ return false
     })
     ctx:Toggle({
       label = L["Unlock Once"],
-      desc = L["Force Mouse Look to unlock only when the condition first becomes true. A manual lock remains in effect until the condition becomes false and then true again."],
+      desc = L["Acts only when the condition first turns true."],
+      helpTooltip = {
+        title = L["Unlock Once"],
+        text = L["If you lock manually, it stays locked until the condition turns false and then true again."],
+      },
       get = function()
         return CM.DB.global.customConditionOnce == true
       end,
@@ -148,28 +184,17 @@ return false
     })
 
     ctx:Gap()
-    ctx:Header(L["CROSSHAIR"])
+    ctx:Header(L["SITUATIONAL CROSSHAIR"])
     ctx:Description(
       L["Swaps the crosshair's appearance for as long as a custom Lua condition is true."]
     )
     ctx:Button({
       layout = "row",
       label = L["Situational Appearance"],
-      desc = L["Textures utilized by the crosshair while the Situational Condition returns true."],
-      tiles = {
-        { slot = "base", caption = L["Inactive"], tint = "base" },
-        { slot = "active", caption = L["Active"], tint = "hostile" },
-      },
-      previews = function()
-        local appearance =
-          CM.Constants.NormalizeCrosshairAppearance(CM.DB.global.crosshairSituationalAppearance)
-        if not appearance or appearance.Hidden then
-          return { base = "", active = "" }
-        end
-        return { base = appearance.Base, active = appearance.Active }
-      end,
-      func = function(slot)
-        CM.OpenCrosshairTextureEditor("situational", slot)
+      desc = L["Crosshair textures used while that condition is true."],
+      buttonLabel = L["Edit"],
+      func = function()
+        CM.OpenCrosshairTextureEditor("situational")
       end,
       disabled = function()
         return not CM.IsCrosshairEnabled()
@@ -177,7 +202,7 @@ return false
     })
     ctx:TextInput({
       label = L["Situational Condition"],
-      desc = L["Custom Lua code that, while evaluating to true, forces the crosshair to use its Situational Appearance."],
+      desc = L["Lua code that switches to the Situational Appearance while true."],
       placeholder = [[
 local deadOrGhost = UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")
 if deadOrGhost then
@@ -204,7 +229,7 @@ return false
     })
 
     ctx:Gap()
-    ctx:Header(L["RETICLE TARGETING"])
+    ctx:Header(L["TARGETING EDITORS"])
     ctx:Description({
       text = L["Modify Action Combat Mode's default Reticle Targeting CVars and Targeting Macro Prelines."],
       warning = L["Warning: editing these values could break Reticle Targeting and Target Lock."],

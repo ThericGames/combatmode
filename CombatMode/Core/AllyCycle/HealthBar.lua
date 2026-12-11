@@ -1,9 +1,9 @@
 ---------------------------------------------------------------------------------------
---  Core/AllyCycle/HealthBar.lua — ALLYCYCLE — widgetstatusbar + low-HP glow
+--  Core/AllyCycle/HealthBar.lua — ALLYCYCLE — widgetstatusbar, heals, shields, low-HP glow
 ---------------------------------------------------------------------------------------
 --  What it does: Creates and tints the Ally HUD health bar (widgetstatusbar fill,
---  border, spark, low-HP red glow pulse). Live UNIT_HEALTH updates and options-preview
---  appearance share the same fill/glow curves.
+--  border, spark, low-HP red glow pulse, incoming heals, shield and the landed-heal pluses).
+--  Live updates and options-preview appearance share the same fill/glow curves.
 --  Architecture / how it works:
 --    • CM.AllyCycleHealthBar: Create, Update, ApplyPreview, SyncGlow, TickGlow, GetSize,
 --      GetFillColor (the fill tint for other widgets: the Party Wheel's health ring),
@@ -11,10 +11,15 @@
 --    • Dead: empty bar in the dead colour, desaturated. Offline (AllyCycleTarget.IsOffline): the
 --      last health in that look. Both hide the glow and spark and call the dead chrome.
 --    • UnitHealthPercent + color curves; never compare raw secret health fractions.
---    • Glow pulse is OnUpdate-only; UNIT_HEALTH / MAXHEALTH only retint the bar.
+--    • Glow pulse is OnUpdate-only; unit events only repaint the bar.
+--    • Layers, back to front: bar, spark, clip (heal bar chained to the fill's end, shield bar
+--      filling from the right), border, glow, heal pluses (CM.RadialPlateFX). Heals and shields
+--      may be secret: widget setters only. The same unit glides; Reset snaps the next one.
+--      PlayHeal runs the pluses.
 --    • CM.Profile key: AllyHUD:HealthBar (Update).
 --  Does not: Own cluster layout, fade/slide, or unit identity.
---  Related: Core/AllyCycle/{Target,Motion,HUD}.lua
+--  Related: Core/AllyCycle/{Target,Motion,HUD}.lua, Core/RadialMenu/PlateFX.lua
+--  Source: the UI addon's Widgets/HealthBar.lua.
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local _G = _G
@@ -25,6 +30,8 @@ local CreateFrame = _G.CreateFrame
 local UnitHealth = _G.UnitHealth
 local UnitHealthMax = _G.UnitHealthMax
 local UnitHealthPercent = _G.UnitHealthPercent
+local UnitGetIncomingHeals = _G.UnitGetIncomingHeals
+local UnitGetTotalAbsorbs = _G.UnitGetTotalAbsorbs
 local UnitIsDeadOrGhost = _G.UnitIsDeadOrGhost
 local CreateColorCurve = _G.C_CurveUtil and _G.C_CurveUtil.CreateColorCurve
 local StatusBarInterpolation = _G.Enum and _G.Enum.StatusBarInterpolation
@@ -49,6 +56,8 @@ local HEALTH_BAR = {
   glowPulseMin = 0.35,
   glowPulseMax = 1.0,
   fillWhiteAtlas = "widgetstatusbar-fill-white",
+  heal = { 0.3, 0.68, 0.62, 0.55 }, -- incoming heals
+  shield = { 0.88, 0.92, 0.96, 1 }, -- near white, so it never reads as mana
 }
 
 local PREVIEW_MAX = 100
@@ -58,6 +67,7 @@ local function HB()
   return HEALTH_BAR
 end
 
+local IsSecret = CM.Safe.IsSecret
 local PublicBool = CM.Safe.PublicBool
 local PublicNumber = CM.Safe.PublicNumber
 
@@ -218,6 +228,84 @@ local function PinSparkToFill(bar)
   end
 end
 
+---------------------------------------------------------------------------------------
+-- Incoming heals and shield
+---------------------------------------------------------------------------------------
+
+local function HideOverlays(bar)
+  bar.healBar:Hide()
+  bar.absorbBar:Hide()
+  bar.absorbEdge:Hide()
+end
+
+-- Sets a heal or shield bar. With eased, the engine glides it, from empty if it was hidden.
+-- `value` and `maxValue` may be secret. A public zero hides the bar.
+local function SetOverlay(overlay, value, maxValue, eased)
+  if value == nil or maxValue == nil or (not IsSecret(value) and PublicNumber(value, 0) <= 0) then
+    overlay:Hide()
+    return false
+  end
+  if eased and HB_VALUE_INTERP then
+    if not overlay:IsShown() then
+      overlay:SetValue(0)
+    end
+    overlay:SetMinMaxValues(0, maxValue, HB_VALUE_INTERP)
+    overlay:SetValue(value, HB_VALUE_INTERP)
+  else
+    overlay:SetMinMaxValues(0, maxValue)
+    overlay:SetValue(value)
+  end
+  overlay:Show()
+  return true
+end
+
+local function PaintOverlays(bar, heal, absorb, maxValue, eased)
+  -- As wide as the bar, so heal maps to the same pixels as health; the clip cuts the excess.
+  bar.healBar:SetWidth(HEALTH_BAR.width)
+  SetOverlay(bar.healBar, heal, maxValue, eased)
+  if SetOverlay(bar.absorbBar, absorb, maxValue, eased) then
+    -- Alpha takes secrets and clamps to 0..1, so a secret zero hides the edge.
+    bar.absorbEdge:SetAlpha(absorb)
+    bar.absorbEdge:Show()
+  else
+    bar.absorbEdge:Hide()
+  end
+end
+
+-- A first paint or another unit snaps; the same unit glides.
+local function UpdateOverlays(bar, unit, maxHealth)
+  local heal = UnitGetIncomingHeals and UnitGetIncomingHeals(unit)
+  local absorb = UnitGetTotalAbsorbs and UnitGetTotalAbsorbs(unit)
+  local eased = bar._overlayUnit == unit
+  bar._overlayUnit = unit
+  PaintOverlays(bar, heal, absorb, maxHealth, eased)
+end
+
+local function ClearOverlays(bar)
+  bar._overlayUnit = nil
+  HideOverlays(bar)
+end
+
+--- Another unit is about to be shown: no heal, shield or pluses carry over.
+function HealthBar.Reset(bar)
+  if bar then
+    ClearOverlays(bar)
+    if bar.healFX then
+      CM.RadialPlateFX.StopHealFX(bar)
+    end
+  end
+end
+
+--- The landed-heal pluses, built on the first heal: PlateFX.lua loads after the HUD's first build.
+function HealthBar.PlayHeal(bar)
+  if bar then
+    if not bar.healFX then
+      CM.RadialPlateFX.BuildBarHeal(bar, (HealthBar.GetSize()))
+    end
+    CM.RadialPlateFX.PlayHealFX(bar)
+  end
+end
+
 function HealthBar.GetSize()
   local cfg = HB()
   return cfg.width or 72, cfg.height or 10
@@ -257,8 +345,42 @@ function HealthBar.Create(parent)
     bgH,
     bgX
   )
+  -- Child frames, so each layer draws over the one before it.
+  local baseLevel = bar:GetFrameLevel()
+  local function Layer(level, host)
+    local frame = CreateFrame("Frame", nil, host or bar)
+    frame:SetAllPoints(bar)
+    frame:SetFrameLevel(baseLevel + level)
+    return frame
+  end
+  local sparkHost = Layer(1)
+  local clip = Layer(2)
+  clip:SetClipsChildren(true)
+  local chrome = Layer(3)
+
+  -- Incoming heals, then the shield over them.
+  local function Overlay(color)
+    local overlay = CreateFrame("StatusBar", nil, clip)
+    overlay:SetFrameLevel(clip:GetFrameLevel())
+    overlay:SetMinMaxValues(0, 1)
+    overlay:SetValue(0)
+    local fill = ApplyHealthBarFill(overlay, fillAtlas)
+    overlay:SetStatusBarColor(color[1], color[2], color[3], color[4])
+    overlay:Hide()
+    return overlay, fill
+  end
+  local healBar = Overlay(cfg.heal)
+  healBar:SetWidth(barW)
+  healBar:SetPoint("TOPLEFT", bar._fillTex, "TOPRIGHT")
+  healBar:SetPoint("BOTTOMLEFT", bar._fillTex, "BOTTOMRIGHT")
+  bar.healBar = healBar
+  local absorbBar, absorbFill = Overlay(cfg.shield)
+  absorbBar:SetAllPoints(clip)
+  absorbBar:SetReverseFill(true)
+  bar.absorbBar = absorbBar
+
   local borderLeft, _, borderRight = CreateHealthBarLCR(
-    bar,
+    chrome,
     "OVERLAY",
     1,
     "widgetstatusbar-borderleft",
@@ -269,8 +391,7 @@ function HealthBar.Create(parent)
     borderX
   )
 
-  local glowFrame = CreateFrame("Frame", nil, bar)
-  glowFrame:SetAllPoints(bar)
+  local glowFrame = Layer(4)
   glowFrame:Hide()
   bar.glowFrame = glowFrame
 
@@ -298,7 +419,16 @@ function HealthBar.Create(parent)
   bar.glowCenter = glowCenter
   bar.glowRight = glowRight
 
-  local spark = bar:CreateTexture(nil, "OVERLAY", nil, 2)
+  -- The shield grows right to left: its spark rides the fill's left edge.
+  local absorbEdge = chrome:CreateTexture(nil, "OVERLAY", nil, 3)
+  CM.SetAtlas(absorbEdge, "widgetstatusbar-spark", false)
+  absorbEdge:SetSize(6, barH + 4)
+  absorbEdge:SetBlendMode("ADD")
+  absorbEdge:SetPoint("CENTER", absorbFill, "LEFT")
+  absorbEdge:Hide()
+  bar.absorbEdge = absorbEdge
+
+  local spark = sparkHost:CreateTexture(nil, "OVERLAY", nil, 2)
   CM.SetAtlas(spark, "widgetstatusbar-spark", false)
   spark:SetSize(6, barH + 4)
   spark:SetBlendMode("ADD")
@@ -347,7 +477,8 @@ function HealthBar.TickGlow(bar, elapsed)
   bar.glowFrame:Show()
 end
 
-function HealthBar.ApplyPreview(bar, pct, dead, applyDeadChrome)
+--- `heal` and `shield` are sample shares of the bar (0..1), nil for none.
+function HealthBar.ApplyPreview(bar, pct, dead, applyDeadChrome, heal, shield)
   if not bar then
     return
   end
@@ -361,6 +492,7 @@ function HealthBar.ApplyPreview(bar, pct, dead, applyDeadChrome)
       bar:SetStatusBarColor(COLOR_HB_DEAD:GetRGBA())
     end
     HideBarGlow(bar)
+    ClearOverlays(bar)
     if bar.spark then
       bar.spark:Hide()
     end
@@ -376,6 +508,10 @@ function HealthBar.ApplyPreview(bar, pct, dead, applyDeadChrome)
   if applyDeadChrome then
     applyDeadChrome(false)
   end
+
+  local eased = bar._overlayUnit == "preview"
+  bar._overlayUnit = "preview"
+  PaintOverlays(bar, PREVIEW_MAX * (heal or 0), PREVIEW_MAX * (shield or 0), PREVIEW_MAX, eased)
 
   local health = PREVIEW_MAX * pct
   if HB_VALUE_INTERP and bar._hbHasValue then
@@ -432,6 +568,7 @@ local function UpdateImpl(bar, unit, applyDeadChrome)
       bar:SetStatusBarColor(COLOR_HB_DEAD:GetRGBA())
     end
     HideBarGlow(bar)
+    ClearOverlays(bar)
     if bar.spark then
       bar.spark:Hide()
     end
@@ -459,6 +596,12 @@ local function UpdateImpl(bar, unit, applyDeadChrome)
 
   local health = UnitHealth and UnitHealth(unit, true)
   local maxHealth = UnitHealthMax and UnitHealthMax(unit)
+  -- Before the unchanged-health return: heals and shields change on their own.
+  if offline then
+    ClearOverlays(bar)
+  else
+    UpdateOverlays(bar, unit, maxHealth)
+  end
   local pubH = PublicNumber(health, nil)
   local pubM = PublicNumber(maxHealth, nil)
   if pubH and pubM and pubH == bar._lastH and pubM == bar._lastM then

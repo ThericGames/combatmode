@@ -79,10 +79,21 @@ L["swap shoulder keybinding"] = "어깨 시점 전환 단축키"
 
 -- TabGeneral.lua: Mouse Look tab
 L["MOUSE LOOK"] = "마우스 룩"
-L["CAMERA FEATURES"] = "카메라 기능"
-L["ADDITIONAL FEATURES"] = "추가 기능"
-L["Crosshair - More accurate"] = "조준점 - 더 정확함"
-L["Soft Target - More forgiving"] = "소프트 대상 - 더 관대함"
+L["CONTROLS"] = "조작"
+L["ACTION CAMERA"] = "액션 카메라"
+L["VIGNETTE"] = "비네트"
+L["MOUSE LOOK CONDITIONS"] = "마우스 시점 조건"
+L["Keep Mouse Look on or off for as long as a custom Lua condition is true."] =
+  "사용자 지정 Lua 조건이 참인 동안 마우스 시점을(를) 켜거나 끈 상태로 유지합니다."
+L["Force Lock Condition"] = "강제 잠금 조건"
+L["Force Unlock Condition"] = "강제 잠금 해제 조건"
+L["SPELL RULES"] = "주문 규칙"
+L["MACRO COMPOSER"] = "매크로 작성기"
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "조준선 대상 지정에서 제외하거나, 조준선 위치에 시전하거나, 파티 휠로 조준할 주문을 고릅니다."
+L["Camera Features"] = "카메라 기능"
+L["Crosshair Target"] = "조준점 대상"
+L["Soft Target"] = "자동 대상"
 L["Mouse Look is on"] = "마우스 룩 켜짐"
 L["In combat"] = "전투 중"
 L["Talking to an NPC"] = "NPC와 대화 중"
@@ -95,80 +106,55 @@ L["Disabled while Motion Sickness Protection is on"] =
 L["Lock the cursor to the position of the Crosshair and steer by moving the mouse without holding right-click."] =
   "커서를 조준점 위치에 고정하고, 마우스 오른쪽 버튼을 누르지 않고도 마우스를 움직여 방향을 조종합니다."
 L["Mouse Look Keybind"] = "마우스 룩 단축키"
-L["Tap to toggle Mouse Look. Hold to unlock the cursor temporarily."] =
-  "누르면 마우스 룩을 전환합니다. 길게 누르면 커서를 일시적으로 해제합니다."
+L["Tap to toggle Mouse Look, hold to free the cursor."] =
+  "눌러서 전환, 길게 눌러 커서 해제."
 L["Interact Keybind"] = "상호작용 단축키"
-L["Tap to interact with the unit chosen below. Hold on a player to open their context menu."] =
-  "아래에서 선택한 대상과 상호작용하려면 짧게 누르세요. 플레이어를 조준한 상태에서 길게 누르면 컨텍스트 메뉴가 열립니다."
+L["Tap to interact."] = "누르면 상호작용합니다."
 L["Players"] = "플레이어"
 L["Aim at a player for a second and the Assist HUD shows a prompt. Hold the key then to open their context menu."] =
   "플레이어를 1초 동안 조준하면 보조 HUD에 안내가 표시됩니다. 이때 키를 길게 누르면 해당 플레이어의 컨텍스트 메뉴가 열립니다."
 L["NPCs and objects"] = "NPC 및 오브젝트"
-L["Interacts as normal with the unit chosen in Interact Unit."] =
-  "'상호작용 대상'에서 선택한 대상과 평소처럼 상호작용합니다."
-L["Interact Unit"] = "상호작용 대상"
-L["Which unit will be interacted with when the key is pressed."] =
-  "키를 눌렀을 때 상호작용할 대상입니다."
+L["Interacts as normal with what you chose in Interact With."] =
+  "「상호작용 대상」에서 선택한 대상과 평소처럼 상호작용합니다."
+L["Interact With"] = "상호작용 대상"
+L["What the Interact Key acts on."] = "상호작용 키가 적용되는 대상입니다."
+L["Only what is right under your crosshair. More accurate, but you have to aim at it."] =
+  "조준점 바로 아래의 대상만 해당합니다. 더 정확하지만 직접 조준해야 합니다."
+L["Your target, or what the game picks in front of you if you have none. More forgiving, no precise aim needed."] =
+  "현재 대상, 대상이 없으면 게임이 앞에서 골라 주는 대상입니다. 더 관대하며 정밀한 조준이 필요 없습니다."
 L["Flip Camera Keybind"] = "카메라 뒤집기 단축키"
-L["Tap to flip the camera 180° around your character. Hold to flip it only while the key is held."] =
-  "누르면 카메라를 캐릭터 주위로 180° 뒤집습니다. 길게 누르면 키를 누르고 있는 동안에만 뒤집힙니다."
-L["Recover a stuck cursor after switching windows on macOS. Re-grabs and releases Mouse Look to clear a capture the game left stuck while running in the background."] =
-  "macOS에서 창을 전환한 뒤 커서가 멈춘 경우 복구합니다. 마우스 룩을 다시 잡았다가 해제하여 게임이 백그라운드에서 멈춘 채 남긴 입력 캡처를 해제합니다."
-L["Curated camera adjustments for a more action-focused experience."] =
-  "더 액션 중심의 경험을 위해 엄선한 카메라 조정입니다."
+L["Tap to flip the camera, or hold to peek behind you."] =
+  "누르면 카메라를 뒤집고, 길게 누르면 뒤를 살짝 봅니다."
+L["Fixes a stuck cursor on macOS."] = "macOS에서 멈춘 커서를 해결합니다."
 L["Motion Sickness Protection"] = "멀미 방지"
-L["Prevents Action Combat Mode from overriding Blizzard's Motion Sickness settings."] =
-  "Action Combat Mode가 블리자드의 멀미 설정을 덮어쓰지 않도록 합니다."
+L["Leaves Blizzard's Motion Sickness settings untouched."] =
+  "블리자드의 멀미 방지 설정을 바꾸지 않습니다."
 L["Turn Speed"] = "회전 속도"
-L["Controls how quickly the camera turns while using Mouse Look."] =
-  "마우스 룩 사용 중 카메라가 회전하는 속도를 조절합니다."
-L["Stops the camera from zooming in closer than this distance. 0 turns it off."] =
-  "카메라가 이 거리보다 가까이 확대되지 않도록 합니다. 0이면 꺼집니다."
-L["Dynamic Pitch"] = "동적 기울기"
-L["Dynamically tilt the camera up and down as you move it."] =
-  "카메라를 움직일 때 위아래로 동적으로 기울입니다."
+L["How fast the camera turns in Mouse Look."] =
+  "마우스 시점에서 카메라가 도는 속도입니다."
+L["Closest the camera can zoom in. 0 turns it off."] =
+  "가장 가까운 확대 거리입니다. 0이면 꺼집니다."
 L["Pitch Strength"] = "기울기 강도"
-L["How far Dynamic Pitch tilts the camera. Lower values keep your character higher on screen. Flying tilts further and scales with this."] =
-  "동적 기울기가 카메라를 얼마나 기울일지 정합니다. 값이 낮을수록 캐릭터가 화면에서 더 높게 유지됩니다. 비행 중에는 더 많이 기울며 이 값에 비례합니다."
 L["Shoulder Offset"] = "어깨 시점 오프셋"
-L["Camera's horizontal position relative to the character."] =
-  "캐릭터를 기준으로 한 카메라의 가로 위치입니다."
-L["Disable Offset With Mouselook"] = "마우스 룩 시 오프셋 해제"
-L["Shoulder Offset eases to 0 when disabling Mouse Look."] =
-  "마우스 룩을 끄면 어깨 시점 오프셋이 부드럽게 0으로 돌아갑니다."
-L["When off, Shoulder Offset stays constant at all times."] =
-  "꺼 두면 어깨 시점 오프셋이 항상 일정하게 유지됩니다."
+L["Moves the camera left or right of your character."] =
+  "카메라를 캐릭터의 왼쪽이나 오른쪽으로 옮깁니다."
 L["Swap Shoulder Keybind"] = "어깨 전환 단축키"
-L["Press to mirror Shoulder Offset to the other side of your character."] =
-  "누르면 어깨 시점 오프셋을 캐릭터의 반대편으로 반전시킵니다."
-L["Extra functionalities tied to Mouse Look behaviour."] =
-  "마우스 룩 동작과 연동되는 추가 기능입니다."
-L["Cursor Pulse"] = "커서 점멸"
-L["Flash the cursor when Mouse Look is turned off."] =
-  "마우스 룩이 꺼질 때 커서를 깜빡입니다."
-L["Hide Tooltips"] = "툴팁 숨기기"
-L["Hide tooltips while Mouse Look is on, unless the key below is held."] =
-  "마우스 룩이 켜져 있는 동안 아래 키를 누르고 있지 않으면 툴팁을 숨깁니다."
-L["Show Tooltips With"] = "툴팁 표시 키"
-L["Hold this key to show tooltips while Mouse Look is on."] =
-  "마우스 룩이 켜져 있는 동안 이 키를 누르고 있으면 툴팁이 표시됩니다."
-L["Auto Sheath"] = "자동 무기 집어넣기"
-L["Close Windows With Mouse Look"] = "마우스 룩과 함께 창 닫기"
-L["Automatically close all open windows when toggling Mouse Look on."] =
-  "마우스 룩을 켤 때 열려 있는 모든 창을 자동으로 닫습니다"
+L["Mirrors Shoulder Offset to the other side."] =
+  "어깨 시점 오프셋을 반대편으로 바꿉니다."
 L["Remember Last State"] = "마지막 상태 기억"
 L["On"] = "켜기"
 L["Initial Mouse Look State"] = "마우스 룩 시작 상태"
-L["The initial state Mouse Look starts in after a loading screen."] =
-  "로딩 화면 이후 마우스 룩이 시작하는 상태입니다."
-L["Sheath weapons automatically with Mouse Look."] =
-  "마우스 룩과 함께 무기를 자동으로 집어넣습니다."
+L["Mouse Look's state after a loading screen."] =
+  "로딩 화면 후의 마우스 시점 상태입니다."
 L["Vignette Shows When"] = "비네트 표시 조건"
-L["Darkens the edges of the screen while the checked situations are true."] =
-  "선택한 상황이 참인 동안 화면 가장자리를 어둡게 합니다."
+L["Darkens the screen edges in these situations."] =
+  "다음 상황에서 화면 가장자리를 어둡게 합니다."
 L["Vignette Match"] = "비네트 조건 일치"
-L["Any: one checked situation is enough. All: every checked situation must be true at once."] =
-  "하나라도: 선택한 상황 중 하나면 충분합니다. 모두: 선택한 모든 상황이 동시에 참이어야 합니다."
+L["One situation is enough."] = "한 상황이면 충분합니다."
+L["Every checked situation at once."] =
+  "선택한 모든 상황이 동시에 충족되어야 합니다."
+L["How the checked situations combine."] =
+  "선택한 상황을 어떻게 조합할지 정합니다."
 
 -- TabReticleTargeting.lua: Reticle Targeting tab
 L["Any Hard Target"] = "모든 하드 대상"
@@ -188,25 +174,30 @@ L["Drag to a button on your action bars to use."] =
 L["Right-click to edit"] = "우클릭하여 편집"
 L["+%d more in /macro"] = "/macro에 %d개 더 있음"
 L["Reticle Targeting Macros"] = "조준선 대상 지정 매크로"
-L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
-  "매크로인 행동 버튼은 조준선 대상 지정 로직을 자동으로 상속하지 않습니다. 이 규칙을 따르게 하려면 매크로 작성기로 만든 뒤 단축바로 끌어다 놓으세요."
+L["Your own macros don't get Reticle Targeting. Create them here, then drag them to your bars."] =
+  "직접 만든 매크로에는 조준선 대상 지정이 적용되지 않습니다. 여기에서 만든 뒤 단축바로 끌어다 놓으세요."
 L["Reticle Targeting"] = "조준선 대상 지정"
 L["Reticle Targeting Behavior"] = "조준선 대상 지정 방식"
 L["RETICLE TARGETING"] = "조준선 대상 지정"
+L["TARGETING EDITORS"] = "대상 지정 편집기"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "조준 기반 대상 지정과 지면 지정 주문 및 광역 능력의 정밀한 배치를 가능하게 합니다."
-L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
-  "탭 대상 지정 대신 조준점을 유닛에 맞춰 대상을 선택합니다."
+L["Aim at units to target them, instead of Tab."] =
+  "탭 대신 유닛을 조준해 대상을 선택합니다."
 L["Standard"] = "표준"
 L["Strict Crosshair"] = "엄격한 조준선"
-L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
-  "게임 기본 방식의 탭 대상 지정입니다. 끔으로 바꾸거나 끔에서 바꾸면 UI를 다시 불러옵니다."
+L["Tab-targeting as the game normally does it."] =
+  "게임 기본 방식의 탭 대상 지정입니다."
+L["Switching to or from Off reloads the UI."] =
+  "끔으로 바꾸거나 끔에서 바꾸면 UI를 다시 불러옵니다."
 L["Click Casting Only"] = "클릭 시전만"
 L["Apply reticle targeting logic only to Click Casting binds."] =
   "조준선 대상 지정 로직을 클릭 시전 단축키에만 적용합니다."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "다른 애드온이 행동 단축바를 관리하거나 조준선 대상 지정이 호환성 문제를 일으키면 켜세요. 그러면 단축키는 그대로 둡니다. Bartender4, Dominos, ElvUI를 사용하면 자동으로 켜집니다."
 L["Start Auto Attack With Abilities"] = "기술 사용 시 자동 공격 시작"
-L["Your harmful abilities also start auto attack on your hostile target."] =
-  "공격 기술을 사용하면 적대적 대상에게 자동 공격도 시작합니다."
+L["Harmful abilities also start auto attack."] =
+  "공격 기술을 쓰면 자동 공격도 시작합니다."
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
   "조준점 대상 지정 키로 공격 기술을 사용하면, 기술을 아직 사용할 수 없더라도 자동 공격이 시작됩니다."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
@@ -220,9 +211,9 @@ L["Macros you write yourself don't get this targeting. Create them with the Macr
 L["Your custom targeting preline is in use"] =
   "직접 설정한 대상 지정 선행 구문을 사용 중입니다"
 L["Excluded Spells"] = "제외할 주문"
-L["Spells to skip the reticle targeting logic."] =
-  "조준선 대상 지정 로직을 건너뛸 주문입니다."
-L["Cast at Crosshair"] = "조준점에 시전"
+L["Spells that ignore Reticle Targeting."] =
+  "조준선 대상 지정을 무시하는 주문입니다."
+L["Cast At Crosshair"] = "조준점에 시전"
 L["Ground spells to cast at the crosshair location."] =
   "조준점 위치에 시전할 지면 지정 주문입니다."
 L["TARGET LOCK"] = "대상 고정"
@@ -234,11 +225,11 @@ L["Target Lock Keybind"] = "대상 고정 단축키"
 L["Lock the reticle to a target, preventing it from swapping."] =
   "조준점을 대상에 고정하여 바뀌지 않게 합니다."
 L["Cycle Lock - Next"] = "고정 순환 - 다음"
-L["Move Target Lock to the next valid nearby target."] =
-  "대상 고정을 근처의 다음 유효한 대상으로 옮깁니다."
+L["Moves Target Lock to the next nearby target."] =
+  "대상 고정을 다음 주변 대상으로 옮깁니다."
 L["Cycle Lock - Previous"] = "고정 순환 - 이전"
-L["Move Target Lock to the previous valid nearby target."] =
-  "대상 고정을 근처의 이전 유효한 대상으로 옮깁니다."
+L["Moves Target Lock to the previous nearby target."] =
+  "대상 고정을 이전 주변 대상으로 옮깁니다."
 L["Target Lock Behavior"] = "대상 고정 동작"
 L["What the Target Lock key does when you press it."] =
   "대상 고정 키를 눌렀을 때의 동작입니다."
@@ -247,12 +238,6 @@ L["Locks your target, or the unit under the crosshair. Tap again to unlock."] =
 L["Locks the unit under the crosshair, replacing any current lock. Tap with nothing under the crosshair to unlock. Aiming at the unit you already locked keeps the lock."] =
   "조준점 아래의 유닛을 고정하며 기존 고정을 대체합니다. 조준점 아래에 아무것도 없을 때 누르면 해제됩니다. 이미 고정한 유닛을 조준하면 고정이 유지됩니다."
 L["Auto Target Lock"] = "자동 대상 고정"
-L["Target Lock engages automatically when attacking units. In Support Mode it only locks the ally you heal."] =
-  "유닛을 공격할 때 대상 고정이 자동으로 적용됩니다. 지원 모드에서는 치유하는 아군만 고정합니다."
-L["Target Lock Marker"] = "대상 고정 표시"
-L["Show a crosshair marker on the nameplate of the locked target."] =
-  "고정된 대상의 이름표에 조준점 표시를 보여줍니다."
-L["Focus Locked Target"] = "고정된 대상에 집중"
 L["Pulls the camera toward your locked target, keeping it in focus. Works on hostile targets only."] =
   "카메라를 고정된 대상 쪽으로 당겨 계속 초점을 맞춥니다. 적대적 대상에서만 작동합니다."
 L["TARGETING INDICATORS"] = "대상 표시기"
@@ -262,14 +247,13 @@ L["Target Outline"] = "대상 외곽선"
 L["Show an outline effect on your target."] = "대상에 외곽선 효과를 표시합니다."
 L["Only available on Retail"] = "리테일에서만 사용 가능"
 L["Selection Circle"] = "선택 원"
-L["Which target gets Blizzard's selection circle underneath their feet."] =
-  "어느 대상의 발밑에 블리자드의 선택 원을 표시할지 정합니다."
+L["Which target gets Blizzard's selection circle."] =
+  "블리자드 선택 원을 표시할 대상입니다."
 L["The circle under whatever you have targeted, enemy or friendly."] =
   "적이든 아군이든 지정한 모든 대상의 아래에 표시되는 원입니다."
 L["The circle only under your Target Lock."] =
   "대상 고정 중인 대상의 아래에만 표시되는 원입니다."
-L["Let Blizzard control the behaviour of ObjectSelectionCircle and UnitNameFocused."] =
-  "ObjectSelectionCircle과 UnitNameFocused의 동작을 블리자드가 제어하도록 합니다."
+L["Leaves it to the game."] = "게임에 맡깁니다."
 L["Blizzard picks the soft target from an arc in front of your character model. It does not take the crosshair position or the Shoulder Offset into account."] =
   "블리자드는 캐릭터 모델 앞쪽 호 안에서 소프트 대상을 고릅니다. 조준점 위치나 어깨 시점 오프셋은 고려하지 않습니다."
 L["No selection circle."] = "선택 원이 표시되지 않습니다."
@@ -277,25 +261,16 @@ L["No selection circle."] = "선택 원이 표시되지 않습니다."
 -- TabCrosshair.lua: Crosshair tab
 L["Crosshair"] = "조준점"
 L["CROSSHAIR"] = "조준점"
+L["SITUATIONAL CROSSHAIR"] = "상황별 조준점"
 L["A dynamic crosshair that reacts to targets and combat states, enhancing precision and guiding Reticle Targeting."] =
   "대상과 전투 상태에 반응하는 동적 조준점으로, 정확도를 높이고 조준선 대상 지정을 안내합니다."
 L["Enable Crosshair"] = "조준점 사용"
-L["While in Mouse Look, display a dynamic & reactive crosshair on your screen."] =
-  "마우스 룩 중에 화면에 동적이고 반응하는 조준점을 표시합니다."
+L["Shows a reactive crosshair while in Mouse Look."] =
+  "마우스 시점에서 반응형 조준점을 표시합니다."
 L["Cast Feedback"] = "시전 피드백"
 L["Crosshair provides visual feedback while casting."] =
   "시전하는 동안 조준점이 시각적 피드백을 제공합니다."
-L["Appearance"] = "모양"
-L["Textures utilized by the crosshair for each state. Click one to pick its texture, or start from a preset."] =
-  "각 상태에서 조준점이 사용하는 텍스처입니다. 하나를 클릭하여 텍스처를 고르거나 프리셋으로 시작하세요."
 L["Inactive"] = "비활성"
-L["Active"] = "활성"
-L["Mounted"] = "탈것 탑승"
-L["Disabled"] = "비활성화됨"
-L["Reaction Colors"] = "반응 색상"
-L["Edit"] = "편집"
-L["Customize the colors used by the crosshair when targeting different types of units."] =
-  "서로 다른 종류의 유닛을 조준할 때 조준점이 사용하는 색상을 설정합니다."
 L["Scale"] = "크기"
 L["Scales the size of the crosshair."] = "조준점의 크기를 조절합니다."
 L["Vertical Position"] = "세로 위치"
@@ -305,28 +280,18 @@ L["ASSIST HUD"] = "보조 HUD"
 L["A HUD that guides spell rotation when targeting enemies and displays interaction prompts."] =
   "적을 조준할 때 주문 연계를 안내하고 상호작용 안내를 표시하는 HUD입니다."
 L["Next-cast Suggestion"] = "다음 시전 추천"
-L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."] =
-  "대상을 조준하는 동안 보조 강조의 다음 시전 추천을 표시합니다."
+L["Shows the Assisted Highlight's next spell on your target."] =
+  "조준한 대상에게 지원 강조의 다음 주문을 표시합니다."
 L["Always"] = "항상"
 L["Only In Combat"] = "전투 중에만"
+L["Hold"] = "길게"
 L["Interactable Name"] = "상호작용 대상 이름"
-L["Interactable Indicator"] = "상호작용 표시기"
-L["Show an indicator while aiming at an interactable unit or object."] =
-  "상호작용 가능한 유닛이나 오브젝트를 조준하는 동안 표시기를 보여줍니다."
-L["Player Interaction Prompt"] = "플레이어 상호작용 안내"
-L["Disable Player Interaction"] = "플레이어 상호작용 비활성화"
-L["Disables interaction with players from the Interact Key."] =
-  "플레이어를 조준한 상태에서 상호작용 키를 길게 누르면 해당 플레이어의 메뉴가 열립니다. 다인승 탈것 등에서 키를 기본 동작 그대로 사용하려면 끄세요."
-L["Show an indicator while aiming at a player for one second. Holding the Interact Key opens their context menu."] =
-  "플레이어를 1초 동안 조준하면 표시기를 보여줍니다. 상호작용 키를 길게 누르면 해당 플레이어의 컨텍스트 메뉴가 열립니다."
 L["Position"] = "위치"
 L["Which side of the crosshair the HUD appears on."] =
   "HUD가 조준점의 어느 쪽에 표시될지 정합니다."
 L["Left"] = "왼쪽"
 L["Right"] = "오른쪽"
 L["Scales the size of the HUD."] = "HUD의 크기를 조절합니다."
-L["Distance"] = "거리"
-L["Distance between the HUD and the crosshair."] = "HUD와 조준점 사이의 거리입니다."
 
 -- TabClickCasting.lua: Click Casting tab
 L["Action Combat Mode"] = "Action Combat Mode"
@@ -340,6 +305,7 @@ L["Clear Target"] = "대상 해제"
 L["Target Crosshair"] = "조준점 대상 지정"
 L["Clear Focus"] = "주시 대상 해제"
 L["Start Attack"] = "공격 시작"
+L["Lock and Attack"] = "대상 고정 및 공격"
 L["Pet Attack"] = "소환수 공격"
 L["Toggle Focus Enemy"] = "주시 대상 전환 (적)"
 L["Run MACRO"] = "MACRO 실행"
@@ -418,14 +384,22 @@ L["You need at least one wheel."] = "휠이 최소 한 개 필요합니다."
 L["Remove this wheel and all of its slices?"] = "이 휠과 모든 칸을 제거하시겠습니까?"
 L["Add Wheel"] = "휠 추가"
 L["Pick a preset wheel or a blank one."] = "프리셋 휠 또는 빈 휠을 선택하세요."
-L["Each slice holds up to %d actions: click its + to add one, then scroll over the slice to see them.\nClick a slice to replace an action, or drop a spell, item, toy, mount or macro on it.\nDrag a slice to reorder it. Right-click to remove."] =
-  "각 칸에는 동작을 최대 %d개 담을 수 있습니다. 칸의 +를 클릭해 추가한 뒤, 칸 위에서 마우스 휠로 확인하세요.\n칸을 클릭하면 동작을 교체합니다. 주문, 아이템, 장난감, 탈것, 매크로를 끌어다 놓을 수도 있습니다.\n칸을 끌어 순서를 바꾸고, 우클릭으로 제거합니다."
+L["Add an action"] = "동작 추가"
+L["Click a slice's + (up to %d per slice)."] = "칸의 +를 클릭합니다(칸당 최대 %d개)."
+L["See actions"] = "동작 보기"
+L["Scroll over the slice."] = "칸 위에서 마우스 휠을 굴립니다."
+L["Replace"] = "교체"
+L["Click the slice, or drop a spell, item, toy, mount or macro on it."] =
+  "칸을 클릭하거나 주문, 아이템, 장난감, 탈것, 매크로를 끌어다 놓습니다."
+L["Reorder"] = "순서 변경"
+L["Drag a slice around the wheel."] = "칸을 휠 둘레로 끕니다."
+L["Remove"] = "제거"
+L["Right-click."] = "우클릭합니다."
 L["RADIAL MENU"] = "방사형 메뉴"
 L["Create quick access wheels for spells, items, macros, emotes, and interface shortcuts."] =
   "주문, 아이템, 매크로, 감정 표현, 인터페이스 단축 기능을 위한 빠른 실행 휠을 만듭니다."
 L["Radial Menu Keybind"] = "방사형 메뉴 단축키"
-L["Hold to open the radial menu, aim at a slice, then release to activate it. Scroll to cycle the actions of an aimed slice, or to switch between wheels."] =
-  "누르고 있으면 방사형 메뉴가 열립니다. 칸을 조준한 뒤 떼면 실행됩니다. 마우스 휠로 조준한 칸의 동작을 넘기거나 휠을 전환합니다."
+L["Hold to open, aim, then release."] = "길게 눌러 열고, 조준한 뒤 놓습니다."
 L["Radial Menu Style"] = "방사형 메뉴 스타일"
 L["Choose the appearance of the Radial Menu wheels."] =
   "방사형 메뉴 휠의 모양을 선택합니다."
@@ -433,8 +407,35 @@ L["Radial Menu Scale"] = "방사형 메뉴 크기"
 L["Scales the size of the Radial Menu and Party Wheel."] =
   "방사형 메뉴와 파티 휠의 크기를 조절합니다."
 L["Party Wheel Spells"] = "파티 휠 주문"
-L["Helpful spells that open a party targeting wheel while their key is held. Flick toward a party member and release to cast on them, or return to the center to cast on yourself. Tap to cast on your friendly target, or yourself if none is selected."] =
-  "키를 누르고 있는 동안 파티 대상 지정 휠을 여는 이로운 주문입니다. 파티원 쪽으로 밀고 떼면 그에게 시전하고, 중앙으로 돌아오면 자신에게 시전합니다. 짧게 누르면 우호적 대상에게, 선택된 대상이 없으면 자신에게 시전합니다."
+L["Helpful spells that open a party targeting wheel while their key is held."] =
+  "키를 누르고 있는 동안 파티 대상 지정 휠을 여는 이로운 주문입니다."
+L["If you unlock manually, it stays unlocked until the condition turns false and then true again."] =
+  "수동으로 해제하면 조건이 거짓이 되었다가 다시 참이 될 때까지 해제 상태가 유지됩니다."
+L["If you lock manually, it stays locked until the condition turns false and then true again."] =
+  "수동으로 고정하면 조건이 거짓이 되었다가 다시 참이 될 때까지 고정 상태가 유지됩니다."
+L["Applies when the spell hits the enemy under your crosshair. On by default for healer specs."] =
+  "주문이 조준선 아래의 적에게 적중할 때 적용됩니다. 치유 전문화에서는 기본으로 켜집니다."
+L["Dynamic Pitch tilts the camera as you move it. Lower values tilt less and keep your character higher on screen."] =
+  "동적 기울기는 카메라를 움직일 때 기울입니다. 값이 낮을수록 덜 기울고 캐릭터가 화면 위쪽에 유지됩니다."
+L["Switching windows can leave the game holding your cursor. This key grabs and releases Mouse Look to free it."] =
+  "창을 전환하면 게임이 커서를 계속 붙잡고 있을 수 있습니다. 이 키는 마우스 시점을 켰다 꺼서 커서를 풀어 줍니다."
+L["Scroll while aiming at a slice to cycle its actions. Scroll anywhere else to switch wheels."] =
+  "칸을 조준한 채 휠을 굴리면 그 칸의 동작을 바꿉니다. 그 외에는 휠 메뉴를 전환합니다."
+L["No target is picked before these spells cast, so they go where the game would normally send them, usually your current target."] =
+  "이 주문들은 시전 전에 대상을 고르지 않으므로, 게임이 평소 정하는 곳(대개 현재 대상)에 시전됩니다."
+L["One press drops the spell at your crosshair, with no targeting circle to click. Only add ground-targeted spells."] =
+  "키를 한 번 누르면 대상 지정 원을 클릭할 필요 없이 조준선 위치에 주문이 떨어집니다. 지면 지정 주문만 추가하세요."
+L["Put your support spells on this page. Leaving Support Mode returns you to Page 1."] =
+  "지원 주문을 이 페이지에 배치하세요. 지원 모드를 종료하면 1페이지로 돌아갑니다."
+L["Your normal nameplate settings come back when you leave Support Mode."] =
+  "지원 모드를 종료하면 평소 이름표 설정이 돌아옵니다."
+L["Flick and release"] = "밀고 떼기"
+L["Casts on that party member."] = "해당 파티원에게 시전합니다."
+L["Return to center"] = "중앙으로 돌아오기"
+L["Casts on yourself."] = "자신에게 시전합니다."
+L["Tap"] = "짧게 누르기"
+L["Casts on your friendly target, or yourself if none is selected."] =
+  "우호적 대상에게, 선택된 대상이 없으면 자신에게 시전합니다."
 L["Edit the slices of each wheel, rename wheels and add or remove wheels."] =
   "각 휠의 칸을 편집하고, 휠 이름을 바꾸고, 휠을 추가하거나 제거합니다."
 
@@ -449,30 +450,14 @@ L["Ally Cycle - Next"] = "아군 순환 - 다음"
 L["Target the next group member."] = "다음 파티원을 대상으로 지정합니다."
 L["Ally Cycle - Previous"] = "아군 순환 - 이전"
 L["Target the previous group member."] = "이전 파티원을 대상으로 지정합니다."
-L["Skip Self"] = "자신 건너뛰기"
-L["Also Cycle Through"] = "함께 순환할 대상"
-L["Adds pets after the group members: your own pet, and the pets of everyone else in your party or raid."] =
-  "그룹원 다음에 소환수를 추가합니다: 내 소환수와 파티 또는 공격대 내 다른 모든 사람의 소환수."
 L["Your Pet"] = "내 소환수"
-L["Party Pets"] = "파티 소환수"
-L["Skip yourself when cycling through group members."] =
-  "파티원을 순환할 때 자신을 건너뜁니다."
 L["Keep Ally After Harm"] = "공격 후 아군 유지"
-L["After a harmful spell targets the reticle enemy, restore the previous ally. On by default for Healer specs until changed."] =
-  "해로운 주문이 조준점의 적을 대상으로 한 뒤 이전 아군을 복원합니다. 변경하기 전까지 치유 전문화에서는 기본으로 켜져 있습니다."
+L["Re-targets your ally after a harmful spell."] =
+  "해로운 주문을 쓴 뒤 아군을 다시 대상으로 지정합니다."
 L["Disabled while Auto Target Lock is on"] =
   "자동 대상 고정이 켜져 있는 동안 비활성화됩니다"
-L["ALLY HUD"] = "아군 HUD"
-L["A HUD displaying the group member Ally Cycle has selected."] =
-  "아군 순환이 선택한 파티원을 보여주는 HUD입니다."
-L["Ally HUD"] = "아군 HUD"
-L["Show a unit frame for the currently selected group member."] =
-  "현재 선택된 파티원의 유닛 프레임을 표시합니다."
-L["Where the Ally HUD sits relative to the crosshair."] =
-  "조준점을 기준으로 아군 HUD가 놓이는 위치입니다."
+L["Show Ally HUD"] = "아군 HUD 표시"
 L["Scales the size of the Ally HUD."] = "아군 HUD의 크기를 조절합니다."
-L["Distance between the Ally HUD and the crosshair."] =
-  "아군 HUD와 조준점 사이의 거리입니다."
 
 -- Support Mode: keybind label, notices and options tab (SupportMode.lua, TabSupportMode.lua)
 L["Support Mode"] = "지원 모드"
@@ -484,95 +469,67 @@ L["A support-focused mode that, when active, switches your main action bar to th
   "활성화하면 주 행동 단축바를 선택한 지원 단축바 페이지로 전환하는 지원 중심 모드입니다. 클릭 시전을 사용하면 해당 페이지의 이로운 주문이 조준점 아래의 우호적 대상을 지정할 수 있습니다."
 L["Support Mode Keybind"] = "지원 모드 단축키"
 L["Self-Cast Keybind"] = "자신에게 시전 단축키"
-L["Hold to cast your click-cast helpful spells on yourself. Your target and Target Lock don't change."] =
-  "누르고 있으면 클릭 시전 버튼의 이로운 주문을 자신에게 시전합니다. 대상과 대상 고정은 바뀌지 않습니다."
+L["Hold to cast helpful click-casts on yourself."] =
+  "길게 누르면 클릭 시전 도움 주문을 자신에게 시전합니다."
+L["Your target and Target Lock don't change."] =
+  "대상과 대상 고정은 바뀌지 않습니다."
 L["Prioritize Crosshair Target"] = "조준점 대상 우선"
-L["Auto Lock Allies"] = "아군 자동 고정"
-L["Let Auto Target Lock lock the allies you heal. Manual Target Lock works either way."] =
-  "자동 대상 고정이 치유하는 아군을 고정하도록 합니다. 수동 대상 고정은 어느 쪽이든 작동합니다."
-L["Cycle NPCs and Pets"] = "NPC 및 소환수 순환"
-L["Cycle Lock also includes nearby NPCs and pets. While off, friendly pet nameplates are hidden."] =
-  "고정 순환에 주변 NPC와 소환수도 포함됩니다. 꺼져 있는 동안에는 우호적인 소환수의 이름표가 숨겨집니다."
-L["Cycle in Group Order"] = "파티 순서대로 순환"
-L["Cycle Lock follows your party or raid order instead of the nearest ally. The first press locks the first member (Next) or the last (Previous)."] =
-  "고정 순환이 가장 가까운 아군 대신 파티나 공격대의 순서를 따릅니다. 처음 누르면 다음은 첫 번째 대원을, 이전은 마지막 대원을 고정합니다."
-L["Prioritizes the ally under your crosshair over other friendly targets (e.g. Ally Cycle). Disable to prioritize your selected target instead."] =
-  "다른 우호적 대상(아군 순환으로 고른 대상 등)을 선택해 두었더라도 조준점 아래의 아군에게 주문이 시전됩니다. 끄면 선택한 대상에게 먼저 시전합니다."
+L["Favors the ally under your crosshair."] = "조준선 아래의 아군을 우선합니다."
+L["The ally under your crosshair comes before your friendly target, such as an Ally Cycle pick."] =
+  "조준선 아래의 아군이 아군 순환으로 고른 대상 같은 우호 대상보다 우선합니다."
+L["Your selected target comes first."] = "선택한 대상이 우선합니다."
 L["Tap to toggle Support Mode on or off."] = "눌러서 지원 모드를 켜거나 끕니다."
 L["Support Bar Page"] = "지원 단축바 페이지"
-L["The main action bar page shown while Support Mode is on. Place support abilities here. Exiting Support Mode returns to Page 1."] =
-  "지원 모드가 켜져 있는 동안 표시되는 주 행동 단축바 페이지입니다. 지원 능력을 여기에 두세요. 지원 모드를 끝내면 1페이지로 돌아갑니다."
+L["The action bar shown in Support Mode."] =
+  "지원 모드에서 표시되는 행동 단축바입니다."
 L["Don't Swap"] = "전환 안 함"
 L["Page %d"] = "%d페이지"
 L["Requires Reticle Targeting"] = "조준선 대상 지정 필요"
 L["Support"] = "지원"
-L["Tint Vignette"] = "비네트 색 입히기"
-L["While Support Mode is active, the Vignette adopts the Support crosshair color. It only appears when the Vignette is enabled."] =
-  "지원 모드가 켜져 있는 동안 비네트가 지원 조준점 색을 띱니다. 비네트가 켜져 있을 때만 나타납니다."
-L["Nameplate Behavior"] = "이름표 동작"
-L["Choose which nameplates appear while in Support Mode. Normal settings are restored when exiting Support Mode."] =
-  "지원 모드 중에 표시할 이름표를 선택합니다. 종료하면 기본 설정이 복원됩니다."
+L["Nameplates"] = "이름표"
+L["Which nameplates show in Support Mode."] = "지원 모드에서 표시할 이름표입니다."
 L["Don't Change"] = "변경 안 함"
 L["Friendly Only"] = "우호적 대상만"
 L["Friendly and Enemy"] = "우호적 대상과 적"
 L["Hide All"] = "모두 숨기기"
 
--- TabAutoCursorUnlock.lua: Auto Unlock tab
+-- TabGeneral.lua: Auto Unlock section
 L["Auto Unlock"] = "자동 해제"
-L["Enable Auto Unlock"] = "자동 해제 사용"
 L["AUTO UNLOCK"] = "자동 해제"
-L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
-  "창이 열리면 마우스 룩을 자동으로 일시 중지하고, 닫히면 다시 시작합니다."
-L["Release the cursor when UI panels open."] = "UI 창이 열리면 커서를 해제합니다."
+L["INTERACTION"] = "상호작용"
+L["Choose how the Interact key behaves on the unit under your crosshair."] =
+  "조준점 아래 대상에 상호작용 키가 어떻게 작동할지 선택합니다."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "열린 창, 핑, 채팅, 특정 탈것처럼 필요할 때 커서를 자동으로 풀어 줍니다."
 L["Unlock Mounts"] = "해제할 탈것"
-L["Mounts that force a cursor unlock while mounted."] =
-  "탈것을 타고 있는 동안 커서를 강제로 해제하는 탈것입니다."
-L["Extra Frames"] = "추가 프레임"
-L["Extra frame names that trigger an auto unlock. Type to search Blizzard and addon frames, or use the inspect button to click a window on screen."] =
-  "자동 해제를 일으키는 추가 프레임 이름입니다. 입력해서 블리자드 및 애드온 프레임을 검색하거나, 검사 버튼으로 화면의 창을 클릭하세요."
+L["While riding one of these mounts, the cursor stays unlocked."] =
+  "이 탈것 중 하나를 타고 있는 동안 커서가 해제된 상태로 유지됩니다."
+L["Extra Windows"] = "추가 창"
+L["Other windows that free your cursor while open."] =
+  "열려 있는 동안 커서를 풀어 주는 다른 창입니다."
 
 -- TabAdvanced.lua: Advanced tab
 L["Advanced"] = "고급"
 L["SOUNDS"] = "소리"
 L["Control the sound cues used by some of the other features."] =
   "다른 일부 기능에서 사용하는 효과음을 설정합니다."
-L["Mouse Look Sounds"] = "마우스 룩 소리"
-L["Play a cue when Mouse Look turns on and off."] =
-  "마우스 룩이 켜지고 꺼질 때 효과음을 재생합니다."
-L["Target Lock Sounds"] = "대상 고정 소리"
-L["Play cues when a Target Lock is set, cleared or cycled."] =
-  "대상 고정을 설정하거나 해제하거나 전환할 때 효과음을 재생합니다."
-L["Radial Menu Sounds"] = "방사형 메뉴 소리"
-L["Play cues when interacting with Radial Menu wheels."] =
-  "방사형 메뉴 휠을 조작할 때 효과음을 재생합니다."
-L["Ally Cycle Sounds"] = "아군 순환 소리"
-L["Play a cue when Ally Cycle moves to another ally."] =
-  "아군 순환이 다른 아군으로 넘어갈 때 효과음을 재생합니다."
-L["FORCE LOCK"] = "강제 잠금"
-L["An advanced option that keeps Mouse Look enabled for as long as a custom Lua condition is true."] =
-  "사용자 지정 Lua 조건이 참인 동안 마우스 룩을 계속 켜 두는 고급 옵션입니다."
-L["Custom Condition"] = "사용자 지정 조건"
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain locked."] =
-  "참으로 평가되는 동안 마우스 룩을 잠금 상태로 유지하는 사용자 지정 Lua 코드입니다."
+L["Lua code that keeps Mouse Look on while true."] =
+  "참인 동안 마우스 시점을 켜 두는 Lua 코드입니다."
 L["Lock Once"] = "한 번만 잠금"
-L["Force Mouse Look to lock only when the condition first becomes true. A manual unlock remains in effect until the condition becomes false and then true again."] =
-  "조건이 처음 참이 될 때만 마우스 룩을 잠급니다. 수동으로 해제한 상태는 조건이 거짓이 되었다가 다시 참이 될 때까지 유지됩니다."
-L["FORCE UNLOCK"] = "강제 해제"
-L["The opposite of Force Lock: keeps Mouse Look off for as long as a custom Lua condition is true."] =
-  "강제 잠금의 반대: 사용자 지정 Lua 조건이 참인 동안 마우스 룩을 꺼 둡니다."
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain unlocked."] =
-  "참으로 평가되는 동안 마우스 룩을 해제 상태로 유지하는 사용자 지정 Lua 코드입니다."
+L["Acts only when the condition first turns true."] =
+  "조건이 처음 참이 될 때만 작동합니다."
+L["Lua code that keeps Mouse Look off while true."] =
+  "참인 동안 마우스 시점을 꺼 두는 Lua 코드입니다."
 L["Unlock Once"] = "한 번만 해제"
-L["Force Mouse Look to unlock only when the condition first becomes true. A manual lock remains in effect until the condition becomes false and then true again."] =
-  "조건이 처음 참이 될 때만 마우스 룩을 해제합니다. 수동으로 잠근 상태는 조건이 거짓이 되었다가 다시 참이 될 때까지 유지됩니다."
 L["Swaps the crosshair's appearance for as long as a custom Lua condition is true."] =
   "사용자 지정 Lua 조건이 참인 동안 조준점의 모양을 바꿉니다."
+L["Edit"] = "편집"
 L["Situational Appearance"] = "상황별 모양"
-L["Textures utilized by the crosshair while the Situational Condition returns true."] =
-  "상황별 조건이 참인 동안 조준점이 사용하는 텍스처입니다."
+L["Crosshair textures used while that condition is true."] =
+  "해당 조건이 참일 때 사용하는 조준선 텍스처입니다."
 L["Situational Condition"] = "상황별 조건"
-L["Custom Lua code that, while evaluating to true, forces the crosshair to use its Situational Appearance."] =
-  "참으로 평가되는 동안 조준점이 상황별 모양을 사용하도록 강제하는 사용자 지정 Lua 코드입니다."
+L["Lua code that switches to the Situational Appearance while true."] =
+  "참인 동안 상황별 모양으로 바꾸는 Lua 코드입니다."
 L["Modify Action Combat Mode's default Reticle Targeting CVars and Targeting Macro Prelines."] =
   "Action Combat Mode의 기본 조준선 대상 지정 CVar와 대상 지정 매크로 프리라인을 수정합니다."
 L["Warning: editing these values could break Reticle Targeting and Target Lock."] =
@@ -605,24 +562,18 @@ L["Turning Reticle Targeting on or off reloads the UI."] =
 L["Needs Reticle Targeting."] = "조준선 대상 지정이 필요합니다."
 L["How the keys behave:\n• {Tap} the Mouse Look key to turn it on or off\n• {Hold} it to free your cursor for as long as you hold\n• {Tap} the Interact key to interact with what you aim at\n• {Hold} it on a player to open their menu"] =
   "키 동작은 다음과 같습니다:\n• 마우스 시점 키를 {누르면} 켜거나 끕니다\n• {누르고 있으면} 누르는 동안 커서가 풀립니다\n• 상호작용 키를 {누르면} 조준한 대상과 상호작용합니다\n• 플레이어에게 {누르고 있으면} 해당 메뉴가 열립니다"
-L["It only shows while Mouse Look is on, and its color follows what you aim at ({Reaction Colors}). {Cast Feedback} makes it react as you cast.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
-  "마우스 시점이 켜져 있을 때만 표시되며, 색상은 조준한 대상을 따라갑니다 ({반응 색상}). {시전 피드백}은 시전할 때 반응하게 합니다.\n\n대상 고정 중에는 고정된 점으로 바뀌며, 지원 모드는 전용 텍스처를 사용합니다."
-L["Aim at a player for a second and the {Player Interaction Prompt} appears; hold Interact to open their menu.\n\nWhile the {Interactable Indicator} is on, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "플레이어를 1초간 조준하면 {플레이어 상호작용 안내}가 나타나며, 상호작용 키를 누르고 있으면 해당 메뉴가 열립니다.\n\n{상호작용 표시기}가 켜져 있으면 중복되지 않도록 블리자드의 기본 상호작용 아이콘은 숨겨집니다."
 L["Composed macros update automatically whenever you change your targeting options.\n\nKeep in mind that macros are limited to 255 characters."] =
   "작성기로 만든 매크로는 대상 지정 옵션을 바꿀 때마다 자동으로 갱신됩니다.\n\n매크로는 255자로 제한된다는 점에 유의하세요."
-L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own (the ally you heal, in Support Mode)"] =
-  "대상 고정은 게임의 주시 대상을 사용하므로, 주시 대상을 지정하는 다른 애드온이나 매크로가 방해할 수 있습니다.\n• 조준점이 고정된 점으로 바뀌고, 고정된 이름표를 따라가는 표시가 나타납니다\n• 조준선 대상 지정으로 시전한 주문은 계속 고정된 대상에게 갑니다\n• {자동 대상 고정}은 공격한 적을 스스로 고정합니다 (지원 모드에서는 치유한 아군)"
+L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate; the cog beside {Target Lock Marker} moves it\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own; {Enemies + allies (Support Mode)} also locks the ally you heal there"] =
+  "대상 고정은 게임의 주시 대상을 사용하므로, 주시 대상을 지정하는 다른 애드온이나 매크로가 방해할 수 있습니다.\n• 조준점이 고정된 점으로 바뀌고, 고정된 이름표를 따라가는 표시가 나타납니다. {대상 고정 표시} 옆의 톱니바퀴로 위치를 옮길 수 있습니다\n• 조준선 대상 지정으로 시전한 주문은 계속 고정된 대상에게 갑니다\n• {자동 대상 고정}은 공격한 적을 스스로 고정하며, {적 + 아군 (지원 모드)}을 선택하면 지원 모드에서 치유한 아군도 고정합니다"
 L["The wheel shows 8 members per page with portrait, health and role; {scroll} to change page. Dead, offline and out-of-range members are dimmed, and offline ones can't be picked.\n\nSpells that aren't in this list cast as usual. {Esc} or {right-click} closes the wheel without casting."] =
   "휠은 한 페이지에 8명의 파티원을 초상화, 체력, 역할과 함께 보여 주며, {마우스 휠}로 페이지를 넘깁니다. 죽었거나 오프라인이거나 사거리 밖인 파티원은 흐리게 표시되고, 오프라인 파티원은 선택할 수 없습니다.\n\n이 목록에 없는 주문은 평소처럼 시전됩니다. {Esc} 또는 {우클릭}으로 시전하지 않고 휠을 닫습니다."
-L["The cycle skips offline members and those in another zone.\n• {Skip Self} leaves you out of the cycle\n• {Also Cycle Through} adds pets\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
-  "순환은 오프라인인 파티원과 다른 지역에 있는 파티원을 건너뜁니다.\n• {자신 건너뛰기}는 순환에서 자신을 뺍니다\n• {함께 순환할 대상}은 소환수를 추가합니다\n• {공격 후 아군 유지}는 적대 주문을 시전한 뒤에도 아군을 유지합니다\n• {아군 HUD}는 체력과 역할도 보여 줍니다\n\n지원 모드에서는 {조준점 대상 우선}이 켜져 있지 않으면 선택한 아군이 조준점 아래의 아군보다 우선합니다."
-L["Two lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Frames}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
-  "두 개의 목록에 직접 추가할 수 있습니다:\n• {해제할 탈것}: 상인 역할을 하는 탈것으로, 사용하는 동안 커서가 풀립니다\n• {추가 프레임}: 그 밖의 모든 창. 이름을 입력해 검색하거나 검사 버튼으로 찾으세요\n\n완전히 직접 만든 규칙은 고급 탭에서 Lua 조건으로 설정할 수 있습니다."
-L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplate Behavior} picks which nameplates show. It all works in combat."] =
-  "모드가 켜져 있는 동안 클릭 시전 버튼의 우호 주문은 다음 중 존재하는 첫 번째 대상에게 갑니다:\n• {대상 고정}한 아군\n• 우호 대상({아군 순환}으로 고른 대상 등)\n• 조준점 아래의 아군\n• 정면의 아군\n\n{조준점 대상 우선}은 조준점의 아군을 우호 대상보다 앞에 둡니다. 아군이 없으면 게임의 자신에게 시전 설정이 본인에게 시전할지 결정합니다.\n\n공격 주문은 계속 적을 대상으로 하며, {이름표 동작}으로 표시할 이름표를 고릅니다. 모두 전투 중에도 작동합니다."
-L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need the {Reticle Targeting Macros} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock} locks the enemy you attack so the reticle stops swapping"] =
-  "조준선 대상 지정은 {적}만 고릅니다. 우호 주문은 우호 대상을 유지하므로 아군에게는 {아군 순환}, {지원 모드} 또는 {파티 휠}을 사용하세요.\n\n알아두면 좋은 점:\n• 매크로 버튼의 주문에는 아래의 {조준선 대상 지정 매크로}가 필요합니다\n• {제외할 주문}에 있는 주문은 대상 지정 로직을 건너뜁니다\n• {자동 대상 고정}은 공격하는 적을 고정해 조준선이 바뀌지 않게 합니다"
+L["{Unlock When} picks what frees your cursor: open windows, a held Ping key or typing in chat.\n\nTwo lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Windows}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
+  "{고정 해제 조건}에서 커서를 풀어 주는 상황을 고릅니다: 창 열기, 핑 키 누르고 있기, 대화 입력.\n\n두 개의 목록에 직접 추가할 수 있습니다:\n• {해제할 탈것}: 상인 역할을 하는 탈것으로, 사용하는 동안 커서가 풀립니다\n• {추가 창}: 그 밖의 모든 창. 이름을 입력해 검색하거나 검사 버튼으로 찾으세요\n\n완전히 직접 만든 규칙은 고급 탭에서 Lua 조건으로 설정할 수 있습니다."
+L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplates} picks which nameplates show. It all works in combat."] =
+  "모드가 켜져 있는 동안 클릭 시전 버튼의 우호 주문은 다음 중 존재하는 첫 번째 대상에게 갑니다:\n• {대상 고정}한 아군\n• 우호 대상({아군 순환}으로 고른 대상 등)\n• 조준점 아래의 아군\n• 정면의 아군\n\n{조준점 대상 우선}은 조준점의 아군을 우호 대상보다 앞에 둡니다. 아군이 없으면 게임의 자신에게 시전 설정이 본인에게 시전할지 결정합니다.\n\n공격 주문은 계속 적을 대상으로 하며, {이름표}으로 표시할 이름표를 고릅니다. 모두 전투 중에도 작동합니다."
+L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need a macro from the {Macro Composer} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock}, on the Target Lock tab, locks the enemy you attack so the reticle stops swapping"] =
+  "조준선 대상 지정은 {적}만 고릅니다. 우호 주문은 우호 대상을 유지하므로 아군에게는 {아군 순환}, {지원 모드} 또는 {파티 휠}을 사용하세요.\n\n알아두면 좋은 점:\n• 매크로 버튼의 주문에는 아래 {매크로 작성기}에서 만든 매크로가 필요합니다\n• {제외할 주문}에 있는 주문은 대상 지정 로직을 건너뜁니다\n• 대상 고정 탭의 {자동 대상 고정}은 공격하는 적을 고정해 조준선이 바뀌지 않게 합니다"
 L["Normally a ground-targeted spell cast through Reticle Targeting will temporarily disable Mouse Look so you can place it manually. Spells listed here are automatically cast on the ground at your crosshair location instead.\n\nSpells like {Blizzard}, {Heroic Leap} or {Death and Decay} are typical examples. If a ground spell still stops Mouse Look so you can place it, add it here."] =
   "보통 조준선 대상 지정으로 시전하는 지면 지정 주문은 직접 위치를 정할 수 있도록 마우스 시점을 일시적으로 끕니다. 이 목록의 주문은 대신 조준점 위치의 지면에 자동으로 시전됩니다.\n\n{눈보라}, {영웅의 도약}, {죽음과 부패} 같은 주문이 대표적입니다. 지면 지정 주문이 여전히 마우스 시점을 멈추고 직접 위치를 정하게 한다면 여기에 추가하세요."
 L["Binds only work while Mouse Look is on. With Reticle Targeting on, a bound spell targets the enemy under your crosshair first, and helpful spells keep your friendly target.\n\n{Account-Wide Binds} shares one set of binds between all your characters."] =
@@ -639,8 +590,8 @@ L["Target enemies just by aiming at them, and drop ground-targeted spells and Ao
   "적을 조준하는 것만으로 대상을 지정하고, 지면 지정 주문과 광역 능력을 Tab 대상 지정 없이 조준점이 가리키는 곳에 바로 사용하세요."
 L["Ground-targeted spells that should be cast at the crosshair location.\n\nType a {spell name or ID} to add it."] =
   "조준점 위치에 시전할 지면 지정 주문입니다.\n\n{주문 이름 또는 ID}를 입력해 추가하세요."
-L["{!Action buttons that are macros cannot inherit Reticle Targeting on their own.}\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
-  "{!매크로인 행동 버튼은 조준선 대상 지정을 스스로 적용받을 수 없습니다.}\n\n{+}를 눌러 {매크로 작성기}를 열고 매크로를 작성하면 대상 지정 로직이 자동으로 추가됩니다.\n\n그런 다음 이 목록에서 행동 단축바로 끌어다 놓으세요. 아이콘을 {오른쪽 클릭}하면 편집할 수 있습니다."
+L["Action buttons that are macros cannot inherit Reticle Targeting on their own.\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
+  "매크로인 행동 버튼은 조준선 대상 지정을 스스로 적용받을 수 없습니다.\n\n{+}를 눌러 {매크로 작성기}를 열고 매크로를 작성하면 대상 지정 로직이 자동으로 추가됩니다.\n\n그런 다음 이 목록에서 행동 단축바로 끌어다 놓으세요. 아이콘을 {오른쪽 클릭}하면 편집할 수 있습니다."
 L["Lock onto a target with one tap so the reticle stops swapping. While locked, the cycle keys jump to nearby enemies, or to nearby allies in Support Mode.\n\n{Target Lock Behavior} decides whether tapping again unlocks ({Toggle}) or moves the lock to whatever is under the crosshair ({Switch Target}).\n\nSet your keys."] =
   "한 번 눌러 대상을 고정하면 조준점이 더 이상 대상을 바꾸지 않습니다. 고정 중에는 순환 단축키가 근처 적으로, 지원 모드에서는 근처 아군으로 넘어갑니다.\n\n{대상 고정 동작}은 다시 눌렀을 때 해제할지({전환}) 조준점 아래의 대상으로 고정을 옮길지({대상 교체}) 정합니다.\n\n단축키를 지정하세요."
 L["Turn your mouse clicks into actions while in Mouse Look, such as casting your action bar spells with {Left and Right Click}.\n\nPick what each click does, with or without a {modifier key}."] =
@@ -732,8 +683,10 @@ L["Preline must be %d characters or fewer (room for /click under the 255 macro l
   "사전 줄은 %d자 이하여야 합니다 (매크로 제한 255자 안에서 /click을 위한 공간 확보)."
 L["Inactive — Auto Target Lock is OFF"] = "비활성 — 자동 대상 고정이 꺼져 있음"
 L["Inactive — Auto Target Lock is ON"] = "비활성 — 자동 대상 고정이 켜져 있음"
-L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line.\n• Use %s to reload and pick up edits."] =
-  "조준선 대상 지정이 켜져 있을 때 각 능력 앞에 삽입되는 대상 지정 사전 줄을 사용자 지정합니다.\n\n• 현재 %s 설정에 맞는 사전 줄만 활성화됩니다.\n• 사전 줄당 최대 %s자 — SecureActionButton 매크로는 %s자로 제한되며, 나머지는 마지막 %s 줄을 위해 남겨 둡니다.\n• %s을(를) 사용해 UI를 다시 불러오고 변경 사항을 적용하세요."
+L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line."] =
+  "조준선 대상 지정이 켜져 있을 때 각 능력 앞에 삽입되는 대상 지정 사전 줄을 사용자 지정합니다.\n\n• 현재 %s 설정에 맞는 사전 줄만 활성화됩니다.\n• 사전 줄당 최대 %s자 — SecureActionButton 매크로는 %s자로 제한되며, 나머지는 마지막 %s 줄을 위해 남겨 둡니다."
+L["Use %s to reload and pick up edits."] =
+  "%s을(를) 사용해 UI를 다시 불러오고 변경 사항을 적용하세요."
 L["Apply Changes"] = "변경 사항 적용"
 L["Hostile"] = "적대"
 L["NPC"] = "NPC"
@@ -772,7 +725,8 @@ L["While Support Mode is on, in place of Inactive and Active"] =
   "지원 모드가 켜져 있는 동안 비활성 및 활성 대신 사용"
 L["Brings back the texture you had before hiding it."] =
   "숨기기 전에 사용하던 텍스처를 되돌립니다."
-L["Crosshair Textures"] = "조준점 텍스처"
+L["Crosshair Appearance"] = "조준선 외형"
+L["Reaction Colors"] = "반응 색상"
 L["Select a state, then pick a texture below, or apply a preset for a curated appearance."] =
   "상태를 선택한 뒤 아래에서 텍스처를 고르거나, 프리셋을 적용해 잘 다듬어진 모습을 사용하세요."
 L["INACTIVE"] = "비활성"
@@ -890,16 +844,144 @@ L["Macro “%s” no longer fits with the current preline; edit it from Reticle 
 L["Click to print URL to chat"] = "클릭하여 URL을 대화창에 출력"
 
 -- Auto Unlock: optional cursor aiming for native Ping.
-L["Unlock for Ping"] = "핑 잠금 해제"
-L["Release the cursor to aim while a Ping key is held."] =
-  "핑 키를 누르고 있는 동안 조준할 수 있도록 커서 잠금을 해제합니다."
 
 -- Target Lock: optional Blizzard focus frame hiding.
-L["Hide Focus Frame"] = "주시 대상 창 숨기기"
-L["Hide Blizzard's focus frame. Your focus and Target Lock are kept."] =
-  "블리자드 주시 대상 창을 숨깁니다. 주시 대상과 대상 고정은 유지됩니다."
 
 -- Auto Unlock: chat input.
-L["Unlock for Chat"] = "채팅 잠금 해제"
-L["Release the cursor while typing in chat."] =
-  "채팅을 입력하는 동안 커서 잠금을 해제합니다."
+
+-- Options consolidation: merged checklists and dropdowns.
+L["Play Sounds For"] = "소리 재생 대상"
+L["Yourself"] = "자기 자신"
+L["Other Players' Pets"] = "다른 플레이어의 소환수"
+L["Cycle Through"] = "순환 대상"
+L["UI panels open"] = "UI 창 열림"
+L["Ping key held"] = "핑 키 누름"
+L["Typing in chat"] = "채팅 입력 중"
+L["Unlock When"] = "고정 해제 조건"
+L["Interaction Prompts"] = "상호작용 안내"
+L["Always shown"] = "항상 표시"
+L["Hidden, hold %s to show"] = "숨김, %s 키를 누르면 표시"
+L["Close windows when toggled on"] = "켤 때 창 닫기"
+L["Sheath weapons"] = "무기 집어넣기"
+L["Pulse cursor when toggled off"] = "끌 때 커서 깜빡임"
+L["When Mouse Look Toggles"] = "마우스 시점 전환 시"
+L["Tooltips In Mouse Look"] = "마우스 시점 중 툴팁"
+L["Tooltip visibility while in Mouse Look."] =
+  "마우스 시점에서의 툴팁 표시 방식입니다."
+L["Enemies"] = "적"
+L["Enemies + allies (Support Mode)"] = "적 + 아군 (지원 모드)"
+L["Nearest players"] = "가까운 플레이어"
+L["Nearest, including NPCs and pets"] = "가까운 순, NPC와 소환수 포함"
+L["Group order"] = "파티 순서"
+L["Group order, including pets"] = "파티 순서, 소환수 포함"
+L["Cycle Lock Order"] = "고정 순환 순서"
+L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
+  "마우스 시점이 켜져 있을 때만 표시되며, 색상은 조준한 대상을 따라갑니다. {시전 피드백}은 시전할 때 반응하게 합니다.\n\n{조준점 사용} 옆의 톱니바퀴에서 텍스처와 {반응 색상}을 바꿀 수 있습니다.\n\n대상 고정 중에는 고정된 점으로 바뀌며, 지원 모드는 전용 텍스처를 사용합니다."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "플레이어를 1초 동안 조준하면 {상호작용 안내}에 표시되며, 상호작용 키를 누르고 있으면 그 플레이어의 메뉴가 열립니다.\n\n그곳에서 {NPC}와 {사물}이 모두 선택되어 있으면 블리자드의 상호작용 아이콘이 숨겨져 두 번 보이지 않습니다."
+L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
+  "순환은 오프라인 파티원과 다른 지역에 있는 파티원을 건너뜁니다.\n• {순환 대상}은 자신과 소환수를 순환에 추가합니다\n• {공격 후 아군 유지}는 공격 주문을 시전한 뒤에도 아군을 유지합니다\n• {아군 HUD}는 생명력과 역할도 표시합니다\n\n지원 모드에서는 {조준점 대상 우선}이 켜져 있지 않은 한 직접 고른 아군이 조준점 아래의 대상보다 우선합니다."
+
+-- Distance sliders.
+L["Distance"] = "거리"
+L["Distance between the HUD and the crosshair."] = "HUD와 조준점 사이의 거리입니다."
+L["Distance between the Ally HUD and the crosshair."] =
+  "아군 HUD와 조준점 사이의 거리입니다."
+
+-- Help tooltips for the merged options.
+L["Pick which features play sound cues."] = "소리를 재생할 기능을 고릅니다."
+L["Turning Mouse Look on and off."] = "마우스 시점을 켜고 끌 때."
+L["Setting, clearing and cycling a Target Lock."] =
+  "대상 고정을 걸고, 풀고, 순환할 때."
+L["Aiming and picking on Radial Menu wheels."] =
+  "원형 메뉴 휠에서 조준하고 선택할 때."
+L["Ally Cycle moving to another ally."] = "아군 순환이 다른 아군으로 넘어갈 때."
+L["Who else Ally Cycle can stop on besides your group."] =
+  "파티원 외에 아군 순환이 멈출 수 있는 대상입니다."
+L["Includes you in the cycle."] = "순환에 자신을 포함합니다."
+L["Includes your own pet, after the group."] =
+  "자신의 소환수를 파티원 다음 순서로 포함합니다."
+L["Includes the pets of everyone else in your party or raid, after the group."] =
+  "파티나 공격대 다른 모든 이의 소환수를 파티원 다음 순서로 포함합니다."
+L["Shows a unit frame for the selected group member."] =
+  "선택한 파티원의 유닛 프레임을 표시합니다."
+L["Where the Ally HUD sits relative to the crosshair."] =
+  "조준점을 기준으로 아군 HUD가 놓이는 위치입니다."
+L["Shows a prompt when you aim at something interactable."] =
+  "상호작용 가능한 대상을 조준하면 안내를 표시합니다."
+L["NPCs"] = "NPC"
+L["Objects"] = "사물"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "상인, 퀘스트 제공자, 시체 및 기타 생물에 안내를 표시합니다."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "약초, 광석, 상자, 우편함 및 기타 사물에 안내를 표시합니다."
+L["Release the cursor automatically in these situations."] =
+  "다음 상황에서 커서를 자동으로 해제합니다."
+L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =
+  "게임 창이 열려 있는 동안 커서를 해제하고, 창이 닫히면 마우스 시점을 다시 시작합니다."
+L["Releases the cursor while a Ping key is held, so you can aim a ping freely."] =
+  "핑 키를 누르는 동안 커서를 해제하여 핑을 자유롭게 조준할 수 있습니다."
+L["Releases the cursor while you type in chat."] =
+  "채팅을 입력하는 동안 커서를 해제합니다."
+L["How much the camera tilts. 0 keeps it level."] =
+  "카메라가 기울어지는 정도입니다. 0이면 수평을 유지합니다."
+L["Extra actions when Mouse Look turns on or off."] =
+  "마우스 시점을 켜거나 끌 때의 추가 동작입니다."
+L["Closes every open window when Mouse Look turns on."] =
+  "마우스 시점이 켜질 때 열려 있는 모든 창을 닫습니다."
+L["Sheaths your weapons together with Mouse Look."] =
+  "마우스 시점과 함께 무기를 집어넣습니다."
+L["Flashes the cursor when Mouse Look turns off."] =
+  "마우스 시점이 꺼질 때 커서를 깜빡입니다."
+L["Locks targets you attack or heal."] = "공격하거나 치유하는 대상을 고정합니다."
+L["Target Lock only engages when you press its key."] =
+  "대상 고정은 해당 키를 눌렀을 때만 걸립니다."
+L["Switching between Off and the other options reloads the UI."] =
+  "꺼짐과 다른 옵션 사이를 바꾸면 UI를 다시 불러옵니다."
+L["Locks the enemy you attack."] = "공격하는 적을 고정합니다."
+L["Also locks the ally you heal in Support Mode. Harmful casts never auto-lock there."] =
+  "지원 모드에서 치유하는 아군도 고정합니다. 그곳에서는 공격 시전으로 자동 고정되지 않습니다."
+L["How the Cycle Lock keys pick the next ally in Support Mode."] =
+  "고정 순환 키가 다음 아군을 고르는 방식입니다."
+L["The closest players."] = "가장 가까운 플레이어."
+L["While NPCs and pets are left out, friendly pet nameplates are hidden."] =
+  "NPC와 소환수가 제외되어 있는 동안에는 우호적인 소환수의 이름표가 숨겨집니다."
+L["The closest friendly units, including NPCs and pets."] =
+  "가장 가까운 우호 대상. NPC와 소환수 포함."
+L["Your party or raid order. The first press locks the first member (Next) or the last (Previous)."] =
+  "파티 또는 공격대 순서입니다. 처음 누르면 첫 번째 대상(다음) 또는 마지막 대상(이전)을 고정합니다."
+L["Group order, with pets after the group."] =
+  "파티 순서이며, 소환수는 파티원 다음입니다."
+
+-- Options consolidation: While Locked, Apply Shoulder Offset, Player menu.
+L["Hold For Player Menu"] = "길게 눌러 플레이어 메뉴 열기"
+L["Hold the Interact Key on a player for their menu."] =
+  "플레이어에게 상호작용 키를 길게 눌러 메뉴를 엽니다."
+L["Shows the prompt after aiming at a player for one second."] =
+  "플레이어를 1초 동안 조준하면 안내가 표시됩니다."
+L["Apply Shoulder Offset"] = "어깨 시점 오프셋 적용"
+L["Whether the offset stays on when Mouse Look is off."] =
+  "마우스 시점이 꺼져 있을 때도 오프셋을 유지할지 정합니다."
+L["Shoulder Offset stays constant at all times."] =
+  "어깨 시점 오프셋이 항상 일정하게 유지됩니다."
+L["Only In Mouse Look"] = "마우스 시점에서만"
+L["Shoulder Offset eases to 0 when Mouse Look turns off."] =
+  "마우스 시점이 꺼지면 어깨 시점 오프셋이 서서히 0으로 돌아갑니다."
+L["Pull camera to target"] = "카메라를 대상으로 이동"
+L["Hide Blizzard focus frame"] = "블리자드 주시 대상 창 숨기기"
+L["While Locked"] = "대상 고정 중"
+L["Optional extras that go with Target Lock."] =
+  "대상 고정과 함께 쓰는 선택 기능입니다."
+L["Marks the locked target's nameplate."] = "고정한 대상의 이름표를 표시합니다."
+L["Needs Reticle Targeting. Off while Motion Sickness Protection is on."] =
+  "조준선 대상 지정이 필요합니다. 멀미 방지가 켜져 있는 동안 비활성화됨"
+L["Hides Blizzard's focus frame. Your focus and Target Lock are kept."] =
+  "블리자드 주시 대상 창을 숨깁니다. 주시 대상과 대상 고정은 유지됩니다."
+
+-- UI/Editors/TargetLockMarkerEditor.lua, Target Lock Marker option
+L["Target Lock Marker"] = "대상 고정 표시"
+L["Marker Position"] = "표식 위치"
+L["Drag the marker to where you want it to show on your locked target's nameplate."] =
+  "고정한 대상의 이름표에서 표시하고 싶은 위치로 징표를 끌어다 놓으세요."
+L["Locked Target"] = "고정된 대상"
+L["X: %d   Y: %d"] = "X: %d   Y: %d"

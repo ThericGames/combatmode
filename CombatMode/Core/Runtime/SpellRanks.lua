@@ -2,7 +2,7 @@
 --  Core/Runtime/SpellRanks.lua — RUNTIME — spell ranks and spell ID lists
 ---------------------------------------------------------------------------------------
 --  What it does: Publishes CM.SpellRanks: a spell's rank text, its cast name with that rank,
---  and the reader for the spell list CSVs (Excluded Spells, Cast at Crosshair, Party Wheel).
+--  and the reader for the spell list CSVs (Excluded Spells, Cast At Crosshair, Party Wheel).
 --  Architecture / how it works:
 --    • List tokens: "774" is that spell ID only (one rank on Forever / Classic); "*774" (All
 --      Ranks) is every spell with the same name as 774. An ID, not a name, is stored, so a

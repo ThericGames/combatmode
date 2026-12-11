@@ -1,12 +1,13 @@
 ---------------------------------------------------------------------------------------
 --  UI/Options/Tabs/TabAllyCycle.lua — OPTIONS TAB — Ally Cycle + HUD
 ---------------------------------------------------------------------------------------
---  What it does: Up/Down keybinds, Skip Self, Keep Ally After Harm, and Ally HUD
---  show/side/scale/distance. Unbound keys disable.
+--  What it does: Up/Down keybinds, the Cycle Through checklist, Keep Ally After Harm, and the
+--  Ally HUD show/position/scale/distance. Unbound keys disable.
 --  Architecture / how it works:
 --    • DB.global.allyCycle; onSelect/onDeselect → SetAllyCycleOptionsPreview.
---    • Skip Self → skipPlayer + ApplyAllyCycleBindings (secure attribute).
---    • Also Cycle Through (multi dropdown) → CM.SetAllyCycleExtraUnits (Your Pet / Party Pets).
+--    • Cycle Through (multi dropdown): Yourself = not skipPlayer + ApplyAllyCycleBindings
+--      (secure attribute); Your Pet / Other Players' Pets → CM.SetAllyCycleExtraUnits.
+--    • Ally HUD toggle → showHud (off greys out Position / Scale / Distance). Distance → padding.
 --    • Keep Ally After Harm → SetAllyCycleRestoreAfterHarm + RefreshClickCastMacros.
 --  Does not: Own secure roster or build click-cast macrotext.
 --  Related: Core/AllyCycle/{Cycle,Target,HealthBar,Motion,HUD,AllyCycle}.lua, Constants/DatabaseDefaults.lua,
@@ -20,59 +21,6 @@ local _G = _G
 local GetBindingKey = _G.GetBindingKey
 
 local UI = CM.UI
-
-local HUD_SIDE_VALUES = {
-  TOP = L["Top"],
-  BOTTOM = L["Bottom"],
-}
-local HUD_SIDE_ORDER = { "TOP", "BOTTOM" }
-
-local EXTRA_UNIT_VALUES = {
-  playerPet = L["Your Pet"],
-  partyPets = L["Party Pets"],
-}
-local EXTRA_UNIT_ORDER = { "playerPet", "partyPets" }
-
-local function ExtraUnitsSelected()
-  local playerPet, partyPets = CM.GetAllyCycleExtraUnits()
-  return { playerPet = playerPet, partyPets = partyPets }
-end
-
-local function ExtraUnitOn(id)
-  return ExtraUnitsSelected()[id] == true
-end
-
-local function ToggleExtraUnit(id)
-  local set = ExtraUnitsSelected()
-  set[id] = not set[id]
-  local keys = {}
-  for _, key in ipairs(EXTRA_UNIT_ORDER) do
-    if set[key] then
-      keys[#keys + 1] = key
-    end
-  end
-  CM.SetAllyCycleExtraUnits(table.concat(keys, ","))
-end
-
-local function ExtraUnitsSummary()
-  local set = ExtraUnitsSelected()
-  local names = {}
-  for _, key in ipairs(EXTRA_UNIT_ORDER) do
-    if set[key] then
-      names[#names + 1] = EXTRA_UNIT_VALUES[key]
-    end
-  end
-  return #names > 0 and table.concat(names, ", ") or L["Off"]
-end
-
-local function ApplyHud()
-  if CM.ApplyAllyCycleHUDLayout then
-    CM.ApplyAllyCycleHUDLayout()
-  end
-  if CM.RefreshAllyCycleHUD then
-    CM.RefreshAllyCycleHUD()
-  end
-end
 
 local function AllyCycleDb()
   if not CM.DB.global.allyCycle then
@@ -88,6 +36,76 @@ local function AllyCycleDb()
     }
   end
   return CM.DB.global.allyCycle
+end
+
+local HUD_SIDE_VALUES = {
+  TOP = L["Top"],
+  BOTTOM = L["Bottom"],
+}
+local HUD_SIDE_ORDER = { "TOP", "BOTTOM" }
+
+-- Cycle Through checklist: "self" is the inverse of skipPlayer; the pets are extraUnits.
+local CYCLE_VALUES = {
+  self = L["Yourself"],
+  playerPet = L["Your Pet"],
+  partyPets = L["Other Players' Pets"],
+}
+local CYCLE_ORDER = { "self", "playerPet", "partyPets" }
+
+local function CycleSelected()
+  local playerPet, partyPets = CM.GetAllyCycleExtraUnits()
+  return {
+    self = not (CM.IsAllyCycleSkipPlayer and CM.IsAllyCycleSkipPlayer()),
+    playerPet = playerPet,
+    partyPets = partyPets,
+  }
+end
+
+local function CycleOn(id)
+  return CycleSelected()[id] == true
+end
+
+local function ToggleCycle(id)
+  local set = CycleSelected()
+  set[id] = not set[id]
+  if id == "self" then
+    AllyCycleDb().skipPlayer = not set.self
+    if CM.ApplyAllyCycleBindings then
+      CM.ApplyAllyCycleBindings()
+    end
+    return
+  end
+  local keys = {}
+  for _, key in ipairs(CYCLE_ORDER) do
+    if key ~= "self" and set[key] then
+      keys[#keys + 1] = key
+    end
+  end
+  CM.SetAllyCycleExtraUnits(table.concat(keys, ","))
+end
+
+local function CycleSummary()
+  local set = CycleSelected()
+  local names = {}
+  for _, key in ipairs(CYCLE_ORDER) do
+    if set[key] then
+      names[#names + 1] = CYCLE_VALUES[key]
+    end
+  end
+  return #names > 0 and table.concat(names, ", ") or L["Off"]
+end
+
+local function HudHidden()
+  return AllyCycleDb().showHud == false
+end
+
+local function ApplyHud()
+  if CM.ApplyAllyCycleHUDLayout then
+    CM.ApplyAllyCycleHUDLayout()
+  end
+  if CM.RefreshAllyCycleHUD then
+    CM.RefreshAllyCycleHUD()
+  end
 end
 
 UI.Options.AddTab({
@@ -146,33 +164,43 @@ UI.Options.AddTab({
         end)
       end,
     })
-    ctx:Toggle({
-      label = L["Skip Self"],
-      desc = L["Skip yourself when cycling through group members."],
-      get = function()
-        return CM.IsAllyCycleSkipPlayer and CM.IsAllyCycleSkipPlayer()
-      end,
-      set = function(value)
-        AllyCycleDb().skipPlayer = value and true or false
-        if CM.ApplyAllyCycleBindings then
-          CM.ApplyAllyCycleBindings()
-        end
-      end,
-    })
     ctx:Dropdown({
-      label = L["Also Cycle Through"],
-      desc = L["Adds pets after the group members: your own pet, and the pets of everyone else in your party or raid."],
+      label = L["Cycle Through"],
+      keywords = "skip player self pets party pets",
+      desc = L["Who else Ally Cycle can stop on besides your group."],
+      helpTooltip = {
+        title = L["Cycle Through"],
+        stacked = true,
+        lines = {
+          {
+            label = CYCLE_VALUES.self,
+            value = L["Includes you in the cycle."],
+          },
+          {
+            label = CYCLE_VALUES.playerPet,
+            value = L["Includes your own pet, after the group."],
+          },
+          {
+            label = CYCLE_VALUES.partyPets,
+            value = L["Includes the pets of everyone else in your party or raid, after the group."],
+          },
+        },
+      },
       multi = true,
-      values = EXTRA_UNIT_VALUES,
-      order = EXTRA_UNIT_ORDER,
-      isOn = ExtraUnitOn,
-      toggle = ToggleExtraUnit,
-      summary = ExtraUnitsSummary,
-      get = ExtraUnitsSummary,
+      values = CYCLE_VALUES,
+      order = CYCLE_ORDER,
+      isOn = CycleOn,
+      toggle = ToggleCycle,
+      summary = CycleSummary,
+      get = CycleSummary,
     })
     ctx:Toggle({
       label = L["Keep Ally After Harm"],
-      desc = L["After a harmful spell targets the reticle enemy, restore the previous ally. On by default for Healer specs until changed."],
+      desc = L["Re-targets your ally after a harmful spell."],
+      helpTooltip = {
+        title = L["Keep Ally After Harm"],
+        text = L["Applies when the spell hits the enemy under your crosshair. On by default for healer specs."],
+      },
       get = function()
         return CM.IsAllyCycleRestoreAfterHarm and CM.IsAllyCycleRestoreAfterHarm()
       end,
@@ -196,12 +224,9 @@ UI.Options.AddTab({
     })
 
     ctx:Gap()
-    ctx:Header({ text = L["ALLY HUD"] })
-    ctx:Description(L["A HUD displaying the group member Ally Cycle has selected."])
-
     ctx:Toggle({
-      label = L["Ally HUD"],
-      desc = L["Show a unit frame for the currently selected group member."],
+      label = L["Show Ally HUD"],
+      desc = L["Shows a unit frame for the selected group member."],
       get = function()
         return AllyCycleDb().showHud ~= false
       end,
@@ -222,6 +247,7 @@ UI.Options.AddTab({
         AllyCycleDb().hudSide = value
         ApplyHud()
       end,
+      disabled = HudHidden,
     })
     ctx:Slider({
       label = L["Scale"],
@@ -237,6 +263,7 @@ UI.Options.AddTab({
         AllyCycleDb().scale = value
         ApplyHud()
       end,
+      disabled = HudHidden,
     })
     ctx:Slider({
       label = L["Distance"],
@@ -256,6 +283,7 @@ UI.Options.AddTab({
         AllyCycleDb().padding = value
         ApplyHud()
       end,
+      disabled = HudHidden,
     })
   end,
 })

@@ -79,10 +79,21 @@ L["swap shoulder keybinding"] = "asignación de cambiar hombro"
 
 -- TabGeneral.lua: Mouse Look tab
 L["MOUSE LOOK"] = "VISTA CON RATÓN"
-L["CAMERA FEATURES"] = "FUNCIONES DE CÁMARA"
-L["ADDITIONAL FEATURES"] = "FUNCIONES ADICIONALES"
-L["Crosshair - More accurate"] = "Punto de mira: más preciso"
-L["Soft Target - More forgiving"] = "Objetivo suave: más permisivo"
+L["CONTROLS"] = "CONTROLES"
+L["ACTION CAMERA"] = "CÁMARA DE ACCIÓN"
+L["VIGNETTE"] = "VIÑETA"
+L["MOUSE LOOK CONDITIONS"] = "CONDICIONES DE VISTA CON RATÓN"
+L["Keep Mouse Look on or off for as long as a custom Lua condition is true."] =
+  "Mantiene Vista con ratón activado o desactivado mientras una condición Lua personalizada sea verdadera."
+L["Force Lock Condition"] = "Condición de bloqueo forzado"
+L["Force Unlock Condition"] = "Condición de desbloqueo forzado"
+L["SPELL RULES"] = "REGLAS DE HECHIZOS"
+L["MACRO COMPOSER"] = "COMPOSITOR DE MACROS"
+L["Choose spells to leave out of Reticle Targeting, cast at the crosshair, or aim with the Party Wheel."] =
+  "Elige hechizos para excluir de la selección por retícula, lanzar en la mira o apuntar con la rueda de grupo."
+L["Camera Features"] = "Funciones de cámara"
+L["Crosshair Target"] = "Objetivo de la mira"
+L["Soft Target"] = "Objetivo flexible"
 L["Mouse Look is on"] = "La vista con ratón está activa"
 L["In combat"] = "En combate"
 L["Talking to an NPC"] = "Hablando con un PNJ"
@@ -95,80 +106,49 @@ L["Disabled while Motion Sickness Protection is on"] =
 L["Lock the cursor to the position of the Crosshair and steer by moving the mouse without holding right-click."] =
   "Fija el cursor en la posición de la mira y dirige moviendo el ratón sin mantener el clic derecho."
 L["Mouse Look Keybind"] = "Tecla de vista con ratón"
-L["Tap to toggle Mouse Look. Hold to unlock the cursor temporarily."] =
-  "Pulsa para alternar la vista con ratón. Mantén pulsado para liberar el cursor temporalmente."
+L["Tap to toggle Mouse Look, hold to free the cursor."] =
+  "Pulsa para alternar, mantén para el cursor."
 L["Interact Keybind"] = "Tecla de interacción"
-L["Tap to interact with the unit chosen below. Hold on a player to open their context menu."] =
-  "Pulsa para interactuar con la unidad elegida abajo. Mantén pulsado sobre un jugador para abrir su menú contextual."
+L["Tap to interact."] = "Pulsa para interactuar."
 L["Players"] = "Jugadores"
 L["Aim at a player for a second and the Assist HUD shows a prompt. Hold the key then to open their context menu."] =
   "Apunta a un jugador durante un segundo y el HUD de asistencia mostrará un aviso. Mantén entonces la tecla para abrir su menú contextual."
 L["NPCs and objects"] = "PNJ y objetos"
-L["Interacts as normal with the unit chosen in Interact Unit."] =
-  "Interactúa como de costumbre con la unidad elegida en «Unidad de interacción»."
-L["Interact Unit"] = "Unidad de interacción"
-L["Which unit will be interacted with when the key is pressed."] =
-  "Con qué unidad se interactuará al pulsar la tecla."
+L["Interacts as normal with what you chose in Interact With."] =
+  "Interactúa con normalidad con lo que elegiste en Interactuar con."
+L["Interact With"] = "Interactuar con"
+L["What the Interact Key acts on."] = "Sobre qué actúa la tecla de interacción."
+L["Only what is right under your crosshair. More accurate, but you have to aim at it."] =
+  "Solo lo que está justo bajo la mira. Más preciso, pero tienes que apuntar."
+L["Your target, or what the game picks in front of you if you have none. More forgiving, no precise aim needed."] =
+  "Tu objetivo o, si no tienes, lo que el juego elija delante de ti. Más permisivo, sin necesidad de apuntar con precisión."
 L["Flip Camera Keybind"] = "Tecla de girar cámara"
-L["Tap to flip the camera 180° around your character. Hold to flip it only while the key is held."] =
-  "Pulsa para girar la cámara 180° alrededor de tu personaje. Mantén pulsado para girarla solo mientras se mantenga la tecla."
-L["Recover a stuck cursor after switching windows on macOS. Re-grabs and releases Mouse Look to clear a capture the game left stuck while running in the background."] =
-  "Recupera un cursor atascado tras cambiar de ventana en macOS. Vuelve a capturar y libera la vista con ratón para eliminar una captura que el juego dejó bloqueada en segundo plano."
-L["Curated camera adjustments for a more action-focused experience."] =
-  "Ajustes de cámara seleccionados para una experiencia más centrada en la acción."
+L["Tap to flip the camera, or hold to peek behind you."] =
+  "Pulsa para girar la cámara o mantén para mirar atrás."
+L["Fixes a stuck cursor on macOS."] = "Arregla un cursor atascado en macOS."
 L["Motion Sickness Protection"] = "Protección contra el mareo"
-L["Prevents Action Combat Mode from overriding Blizzard's Motion Sickness settings."] =
-  "Evita que Action Combat Mode anule los ajustes de mareo de Blizzard."
+L["Leaves Blizzard's Motion Sickness settings untouched."] =
+  "No cambia los ajustes de mareo por movimiento de Blizzard."
 L["Turn Speed"] = "Velocidad de giro"
-L["Controls how quickly the camera turns while using Mouse Look."] =
-  "Controla la rapidez con que gira la cámara al usar la vista con ratón."
-L["Stops the camera from zooming in closer than this distance. 0 turns it off."] =
-  "Impide que la cámara se acerque más que esta distancia. 0 la desactiva."
-L["Dynamic Pitch"] = "Inclinación dinámica"
-L["Dynamically tilt the camera up and down as you move it."] =
-  "Inclina la cámara dinámicamente hacia arriba y abajo al moverla."
+L["How fast the camera turns in Mouse Look."] = "Velocidad de giro en la vista con ratón."
+L["Closest the camera can zoom in. 0 turns it off."] =
+  "Zoom más cercano permitido. 0 lo desactiva."
 L["Pitch Strength"] = "Intensidad de inclinación"
-L["How far Dynamic Pitch tilts the camera. Lower values keep your character higher on screen. Flying tilts further and scales with this."] =
-  "Cuánto inclina la cámara la inclinación dinámica. Los valores bajos mantienen a tu personaje más arriba en pantalla. Al volar se inclina más y escala con este valor."
 L["Shoulder Offset"] = "Desplazamiento de hombro"
-L["Camera's horizontal position relative to the character."] =
-  "Posición horizontal de la cámara respecto al personaje."
-L["Disable Offset With Mouselook"] = "Desactivar desplazamiento con vista con ratón"
-L["Shoulder Offset eases to 0 when disabling Mouse Look."] =
-  "El desplazamiento de hombro vuelve suavemente a 0 al desactivar la vista con ratón."
-L["When off, Shoulder Offset stays constant at all times."] =
-  "Si está desactivado, el desplazamiento de hombro se mantiene constante en todo momento."
+L["Moves the camera left or right of your character."] = "Mueve la cámara a un lado del personaje."
 L["Swap Shoulder Keybind"] = "Tecla de cambio de hombro"
-L["Press to mirror Shoulder Offset to the other side of your character."] =
-  "Pulsa para reflejar el desplazamiento de hombro al otro lado de tu personaje."
-L["Extra functionalities tied to Mouse Look behaviour."] =
-  "Funciones adicionales ligadas al comportamiento de la vista con ratón."
-L["Cursor Pulse"] = "Pulso del cursor"
-L["Flash the cursor when Mouse Look is turned off."] =
-  "Hace parpadear el cursor al desactivar la vista con ratón."
-L["Hide Tooltips"] = "Ocultar descripciones emergentes"
-L["Hide tooltips while Mouse Look is on, unless the key below is held."] =
-  "Oculta las descripciones emergentes mientras la vista con ratón esté activa, salvo que se mantenga la tecla de abajo."
-L["Show Tooltips With"] = "Mostrar descripciones con"
-L["Hold this key to show tooltips while Mouse Look is on."] =
-  "Mantén esta tecla para mostrar las descripciones emergentes mientras la vista con ratón esté activa."
-L["Auto Sheath"] = "Envainar automáticamente"
-L["Close Windows With Mouse Look"] = "Cerrar ventanas con Mouse Look"
-L["Automatically close all open windows when toggling Mouse Look on."] =
-  "Cierra automáticamente todas las ventanas abiertas al activar Mouse Look"
+L["Mirrors Shoulder Offset to the other side."] = "Pasa el desplazamiento de hombro al otro lado."
 L["Remember Last State"] = "Recordar último estado"
 L["On"] = "Activado"
 L["Initial Mouse Look State"] = "Estado inicial de Mouse Look"
-L["The initial state Mouse Look starts in after a loading screen."] =
-  "El estado inicial de Mouse Look tras una pantalla de carga."
-L["Sheath weapons automatically with Mouse Look."] =
-  "Envaina las armas automáticamente junto con la vista con ratón."
+L["Mouse Look's state after a loading screen."] = "Estado de la vista tras una pantalla de carga."
 L["Vignette Shows When"] = "La viñeta se muestra cuando"
-L["Darkens the edges of the screen while the checked situations are true."] =
-  "Oscurece los bordes de la pantalla mientras se cumplan las situaciones marcadas."
+L["Darkens the screen edges in these situations."] =
+  "Oscurece los bordes de la pantalla en estas situaciones."
 L["Vignette Match"] = "Coincidencia de viñeta"
-L["Any: one checked situation is enough. All: every checked situation must be true at once."] =
-  "Cualquiera: basta con una situación marcada. Todas: deben cumplirse a la vez todas las situaciones marcadas."
+L["One situation is enough."] = "Basta una situación."
+L["Every checked situation at once."] = "Todas las situaciones marcadas a la vez."
+L["How the checked situations combine."] = "Cómo se combinan las situaciones marcadas."
 
 -- TabReticleTargeting.lua: Reticle Targeting tab
 L["Any Hard Target"] = "Cualquier objetivo fijo"
@@ -188,25 +168,27 @@ L["Drag to a button on your action bars to use."] =
 L["Right-click to edit"] = "Clic derecho para editar"
 L["+%d more in /macro"] = "+%d más en /macro"
 L["Reticle Targeting Macros"] = "Macros de selección por retícula"
-L["Action buttons that are macros cannot automatically inherit Reticle Targeting logic. To make them adhere to these rules, create them using the Macro Composer tool, then drag them onto your bars."] =
-  "Los botones de acción que son macros no heredan automáticamente la lógica de Selección por retícula. Para que la sigan, créalos con la herramienta Compositor de macros y luego arrástralos a tus barras."
+L["Your own macros don't get Reticle Targeting. Create them here, then drag them to your bars."] =
+  "Tus propias macros no reciben Selección por retícula. Créalas aquí y luego arrástralas a tus barras."
 L["Reticle Targeting"] = "Selección por retícula"
-L["Reticle Targeting Behavior"] = "Comportamiento de la selección por retícula"
+L["Reticle Targeting Behavior"] = "Comportamiento de la retícula"
 L["RETICLE TARGETING"] = "SELECCIÓN POR RETÍCULA"
+L["TARGETING EDITORS"] = "EDITORES DE SELECCIÓN"
 L["Enables aim-based unit targeting and precise placement of ground-targeted spells and AoE abilities."] =
   "Permite seleccionar unidades apuntando y colocar con precisión hechizos de suelo y habilidades de área."
-L["Aim the crosshair at units to pick targets instead of tab-targeting."] =
-  "Apunta la mira a las unidades para elegir objetivos en lugar de usar el tabulador."
+L["Aim at units to target them, instead of Tab."] = "Apunta para elegir objetivos, sin tabulador."
 L["Standard"] = "Estándar"
 L["Strict Crosshair"] = "Retícula estricta"
-L["Tab-targeting as the game normally does it. Switching to or from Off reloads the UI."] =
-  "Selección con el tabulador, como en el juego. Al cambiar a Desactivado o desde él se recarga la interfaz."
+L["Tab-targeting as the game normally does it."] = "Selección con el tabulador, como en el juego."
+L["Switching to or from Off reloads the UI."] =
+  "Al cambiar a Desactivado o desde él se recarga la interfaz."
 L["Click Casting Only"] = "Solo lanzamiento por clic"
 L["Apply reticle targeting logic only to Click Casting binds."] =
-  "Aplica la lógica de selección por retícula solo a las asignaciones de lanzamiento por clic."
-L["Start Auto Attack With Abilities"] = "Iniciar ataque automático con las facultades"
-L["Your harmful abilities also start auto attack on your hostile target."] =
-  "Tus facultades dañinas también inician el ataque automático contra tu objetivo hostil."
+  "Usa la retícula solo en el lanzamiento por clic."
+L["Turn this on if another addon manages your action bars, or if Reticle Targeting causes compatibility issues: your keybinds are then left alone. With Bartender4, Dominos or ElvUI it turns on by itself."] =
+  "Actívalo si otro addon gestiona tus barras de acción o si la selección por retícula causa problemas de compatibilidad: así tus atajos no se modifican. Con Bartender4, Dominos o ElvUI se activa solo."
+L["Start Auto Attack With Abilities"] = "Autoataque con facultades"
+L["Harmful abilities also start auto attack."] = "Las facultades dañinas inician el autoataque."
 L["Using a harmful ability from a Reticle Targeting key also starts auto attack, even if the ability itself can't be used yet."] =
   "Al usar una facultad dañina desde una tecla de selección por retícula también empieza el ataque automático, aunque la facultad aún no se pueda usar."
 L["Auto attacks can break crowd control such as Sap or Polymorph, and can break stealth."] =
@@ -220,9 +202,8 @@ L["Macros you write yourself don't get this targeting. Create them with the Macr
 L["Your custom targeting preline is in use"] =
   "Se está usando tu línea previa de selección personalizada"
 L["Excluded Spells"] = "Hechizos excluidos"
-L["Spells to skip the reticle targeting logic."] =
-  "Hechizos que omiten la lógica de selección por retícula."
-L["Cast at Crosshair"] = "Lanzar en la mira"
+L["Spells that ignore Reticle Targeting."] = "Hechizos que ignoran la Selección por retícula."
+L["Cast At Crosshair"] = "Lanzar en la mira"
 L["Ground spells to cast at the crosshair location."] =
   "Hechizos de suelo que se lanzan en la posición de la mira."
 L["TARGET LOCK"] = "FIJAR OBJETIVO"
@@ -234,11 +215,10 @@ L["Target Lock Keybind"] = "Tecla de fijar objetivo"
 L["Lock the reticle to a target, preventing it from swapping."] =
   "Fija la mira en un objetivo e impide que cambie."
 L["Cycle Lock - Next"] = "Alternar fijación: siguiente"
-L["Move Target Lock to the next valid nearby target."] =
-  "Mueve la fijación al siguiente objetivo válido cercano."
+L["Moves Target Lock to the next nearby target."] = "Pasa el bloqueo al siguiente objetivo cercano."
 L["Cycle Lock - Previous"] = "Alternar fijación: anterior"
-L["Move Target Lock to the previous valid nearby target."] =
-  "Mueve la fijación al objetivo válido cercano anterior."
+L["Moves Target Lock to the previous nearby target."] =
+  "Pasa el bloqueo al anterior objetivo cercano."
 L["Target Lock Behavior"] = "Comportamiento de fijar objetivo"
 L["What the Target Lock key does when you press it."] =
   "Qué hace la tecla de fijar objetivo al pulsarla."
@@ -247,12 +227,6 @@ L["Locks your target, or the unit under the crosshair. Tap again to unlock."] =
 L["Locks the unit under the crosshair, replacing any current lock. Tap with nothing under the crosshair to unlock. Aiming at the unit you already locked keeps the lock."] =
   "Fija la unidad bajo la mira y sustituye cualquier fijación actual. Pulsa sin nada bajo la mira para soltarla. Apuntar a la unidad ya fijada mantiene la fijación."
 L["Auto Target Lock"] = "Fijar objetivo automáticamente"
-L["Target Lock engages automatically when attacking units. In Support Mode it only locks the ally you heal."] =
-  "Fijar objetivo se activa automáticamente al atacar unidades. En el Modo de apoyo solo fija al aliado al que sanas."
-L["Target Lock Marker"] = "Marcador de fijación"
-L["Show a crosshair marker on the nameplate of the locked target."] =
-  "Muestra una marca de mira en la placa de nombre del objetivo fijado."
-L["Focus Locked Target"] = "Enfocar objetivo fijado"
 L["Pulls the camera toward your locked target, keeping it in focus. Works on hostile targets only."] =
   "Atrae la cámara hacia tu objetivo fijado para mantenerlo enfocado. Solo funciona con objetivos hostiles."
 L["TARGETING INDICATORS"] = "INDICADORES DE OBJETIVO"
@@ -262,13 +236,11 @@ L["Target Outline"] = "Contorno del objetivo"
 L["Show an outline effect on your target."] = "Muestra un efecto de contorno en tu objetivo."
 L["Only available on Retail"] = "Solo disponible en Retail"
 L["Selection Circle"] = "Círculo de selección"
-L["Which target gets Blizzard's selection circle underneath their feet."] =
-  "Qué objetivo recibe el círculo de selección de Blizzard bajo sus pies."
+L["Which target gets Blizzard's selection circle."] = "Qué objetivo lleva el círculo de Blizzard."
 L["The circle under whatever you have targeted, enemy or friendly."] =
   "El círculo bajo cualquier objetivo que tengas, enemigo o amistoso."
 L["The circle only under your Target Lock."] = "El círculo solo bajo tu objetivo fijado."
-L["Let Blizzard control the behaviour of ObjectSelectionCircle and UnitNameFocused."] =
-  "Deja que Blizzard controle el comportamiento de ObjectSelectionCircle y UnitNameFocused."
+L["Leaves it to the game."] = "Lo deja en manos del juego."
 L["Blizzard picks the soft target from an arc in front of your character model. It does not take the crosshair position or the Shoulder Offset into account."] =
   "Blizzard elige el objetivo suave dentro de un arco frente al modelo de tu personaje. No tiene en cuenta la posición de la mira ni el desplazamiento de hombro."
 L["No selection circle."] = "Sin círculo de selección."
@@ -276,55 +248,35 @@ L["No selection circle."] = "Sin círculo de selección."
 -- TabCrosshair.lua: Crosshair tab
 L["Crosshair"] = "Mira"
 L["CROSSHAIR"] = "MIRA"
+L["SITUATIONAL CROSSHAIR"] = "MIRA SITUACIONAL"
 L["A dynamic crosshair that reacts to targets and combat states, enhancing precision and guiding Reticle Targeting."] =
   "Una mira dinámica que reacciona a los objetivos y a los estados de combate, mejora la precisión y guía la selección por retícula."
 L["Enable Crosshair"] = "Activar mira"
-L["While in Mouse Look, display a dynamic & reactive crosshair on your screen."] =
-  "Muestra en pantalla una mira dinámica y reactiva mientras estés en vista con ratón."
+L["Shows a reactive crosshair while in Mouse Look."] =
+  "Muestra una mira reactiva en la vista con ratón."
 L["Cast Feedback"] = "Respuesta al lanzar"
 L["Crosshair provides visual feedback while casting."] =
   "La mira ofrece respuesta visual mientras lanzas."
-L["Appearance"] = "Apariencia"
-L["Textures utilized by the crosshair for each state. Click one to pick its texture, or start from a preset."] =
-  "Texturas que usa la mira en cada estado. Haz clic en una para elegir su textura o parte de un preajuste."
 L["Inactive"] = "Inactiva"
-L["Active"] = "Activa"
-L["Mounted"] = "Montado"
-L["Disabled"] = "Desactivada"
-L["Reaction Colors"] = "Colores de reacción"
-L["Edit"] = "Editar"
-L["Customize the colors used by the crosshair when targeting different types of units."] =
-  "Personaliza los colores que usa la mira al apuntar a distintos tipos de unidades."
 L["Scale"] = "Escala"
 L["Scales the size of the crosshair."] = "Escala el tamaño de la mira."
 L["Vertical Position"] = "Posición vertical"
-L["Move the crosshair up or down from screen center."] =
-  "Mueve la mira hacia arriba o abajo desde el centro de la pantalla."
+L["Move the crosshair up or down from screen center."] = "Sube o baja la mira desde el centro."
 L["ASSIST HUD"] = "HUD DE ASISTENCIA"
 L["A HUD that guides spell rotation when targeting enemies and displays interaction prompts."] =
   "Un HUD que guía la rotación de hechizos al apuntar a enemigos y muestra avisos de interacción."
 L["Next-cast Suggestion"] = "Sugerencia del próximo hechizo"
-L["Show the Assisted Highlight's next-cast suggestion while aiming at a target."] =
-  "Muestra la sugerencia del próximo hechizo del resaltado asistido mientras apuntas a un objetivo."
+L["Shows the Assisted Highlight's next spell on your target."] =
+  "Muestra el próximo hechizo del resaltado asistido."
 L["Always"] = "Siempre"
 L["Only In Combat"] = "Solo en combate"
+L["Hold"] = "Mantén"
 L["Interactable Name"] = "Nombre del objetivo"
-L["Interactable Indicator"] = "Indicador de interacción"
-L["Show an indicator while aiming at an interactable unit or object."] =
-  "Muestra un indicador mientras apuntas a una unidad u objeto con el que se puede interactuar."
-L["Player Interaction Prompt"] = "Aviso de interacción con jugadores"
-L["Disable Player Interaction"] = "Desactivar interacción con jugadores"
-L["Disables interaction with players from the Interact Key."] =
-  "Mantén pulsada la tecla de interacción sobre un jugador para abrir su menú contextual. Desactívalo para que la tecla funcione de forma totalmente nativa, por ejemplo en monturas de varios pasajeros."
-L["Show an indicator while aiming at a player for one second. Holding the Interact Key opens their context menu."] =
-  "Muestra un indicador al apuntar a un jugador durante un segundo. Mantener la tecla de interacción abre su menú contextual."
 L["Position"] = "Posición"
 L["Which side of the crosshair the HUD appears on."] = "En qué lado de la mira aparece el HUD."
 L["Left"] = "Izquierda"
 L["Right"] = "Derecha"
 L["Scales the size of the HUD."] = "Escala el tamaño del HUD."
-L["Distance"] = "Distancia"
-L["Distance between the HUD and the crosshair."] = "Distancia entre el HUD y la mira."
 
 -- TabClickCasting.lua: Click Casting tab
 L["Action Combat Mode"] = "Action Combat Mode"
@@ -338,6 +290,7 @@ L["Clear Target"] = "Borrar objetivo"
 L["Target Crosshair"] = "Fijar objetivo en la mira"
 L["Clear Focus"] = "Borrar foco"
 L["Start Attack"] = "Iniciar ataque"
+L["Lock and Attack"] = "Fijar objetivo y atacar"
 L["Pet Attack"] = "Ataque de mascota"
 L["Toggle Focus Enemy"] = "Alternar foco (enemigo)"
 L["Run MACRO"] = "Ejecutar MACRO"
@@ -361,7 +314,7 @@ L["Assign override actions to left and right clicks that are active during Mouse
   "Asigna acciones sustitutivas a los clics izquierdo y derecho que están activas durante la vista con ratón."
 L["Account-Wide Binds"] = "Asignaciones de toda la cuenta"
 L["Share Click Casting binds across all characters."] =
-  "Comparte las asignaciones de lanzamiento por clic con todos los personajes."
+  "Comparte el lanzamiento por clic entre personajes."
 L["Click Binds"] = "Asignaciones de clic"
 L["Base, Shift, Ctrl and Alt each have their own Left and Right Click actions."] =
   "Base, Mayús, Ctrl y Alt tienen cada uno sus propias acciones de clic izquierdo y derecho."
@@ -415,14 +368,23 @@ L["You need at least one wheel."] = "Necesitas al menos una rueda."
 L["Remove this wheel and all of its slices?"] = "¿Quitar esta rueda y todos sus sectores?"
 L["Add Wheel"] = "Añadir rueda"
 L["Pick a preset wheel or a blank one."] = "Elige una rueda predefinida o una en blanco."
-L["Each slice holds up to %d actions: click its + to add one, then scroll over the slice to see them.\nClick a slice to replace an action, or drop a spell, item, toy, mount or macro on it.\nDrag a slice to reorder it. Right-click to remove."] =
-  "Cada sector admite hasta %d acciones: haz clic en su + para añadir una y usa la rueda del ratón sobre el sector para verlas.\nHaz clic en un sector para reemplazar una acción, o suelta sobre él un hechizo, objeto, juguete, montura o macro.\nArrastra un sector para reordenarlo. Clic derecho para quitar."
+L["Add an action"] = "Añadir una acción"
+L["Click a slice's + (up to %d per slice)."] =
+  "Haz clic en el + de un sector (hasta %d por sector)."
+L["See actions"] = "Ver las acciones"
+L["Scroll over the slice."] = "Usa la rueda del ratón sobre el sector."
+L["Replace"] = "Reemplazar"
+L["Click the slice, or drop a spell, item, toy, mount or macro on it."] =
+  "Haz clic en el sector, o suelta sobre él un hechizo, objeto, juguete, montura o macro."
+L["Reorder"] = "Reordenar"
+L["Drag a slice around the wheel."] = "Arrastra un sector alrededor de la rueda."
+L["Remove"] = "Quitar"
+L["Right-click."] = "Clic derecho."
 L["RADIAL MENU"] = "MENÚ RADIAL"
 L["Create quick access wheels for spells, items, macros, emotes, and interface shortcuts."] =
   "Crea ruedas de acceso rápido para hechizos, objetos, macros, emociones y atajos de la interfaz."
 L["Radial Menu Keybind"] = "Atajo del menú radial"
-L["Hold to open the radial menu, aim at a slice, then release to activate it. Scroll to cycle the actions of an aimed slice, or to switch between wheels."] =
-  "Mantén pulsado para abrir el menú radial, apunta a un sector y suelta para activarlo. Usa la rueda del ratón para recorrer las acciones del sector apuntado o para cambiar de rueda."
+L["Hold to open, aim, then release."] = "Mantén para abrir, apunta y suelta."
 L["Radial Menu Style"] = "Estilo del menú radial"
 L["Choose the appearance of the Radial Menu wheels."] =
   "Elige el aspecto de las ruedas del menú radial."
@@ -430,8 +392,35 @@ L["Radial Menu Scale"] = "Escala del menú radial"
 L["Scales the size of the Radial Menu and Party Wheel."] =
   "Escala el tamaño del menú radial y de la rueda de grupo."
 L["Party Wheel Spells"] = "Hechizos de la rueda de grupo"
-L["Helpful spells that open a party targeting wheel while their key is held. Flick toward a party member and release to cast on them, or return to the center to cast on yourself. Tap to cast on your friendly target, or yourself if none is selected."] =
-  "Hechizos beneficiosos que abren una rueda de objetivos de grupo mientras se mantiene su tecla. Desliza hacia un miembro del grupo y suelta para lanzarle el hechizo, o vuelve al centro para lanzártelo a ti. Una pulsación breve lo lanza a tu objetivo amistoso, o a ti si no hay ninguno."
+L["Helpful spells that open a party targeting wheel while their key is held."] =
+  "Hechizos beneficiosos que abren una rueda de objetivos de grupo mientras se mantiene su tecla."
+L["If you unlock manually, it stays unlocked until the condition turns false and then true again."] =
+  "Si desbloqueas a mano, sigue desbloqueado hasta que la condición sea falsa y vuelva a ser verdadera."
+L["If you lock manually, it stays locked until the condition turns false and then true again."] =
+  "Si bloqueas a mano, sigue bloqueado hasta que la condición sea falsa y vuelva a ser verdadera."
+L["Applies when the spell hits the enemy under your crosshair. On by default for healer specs."] =
+  "Se aplica cuando el hechizo golpea al enemigo bajo tu retícula. Activado por defecto en especializaciones de sanador."
+L["Dynamic Pitch tilts the camera as you move it. Lower values tilt less and keep your character higher on screen."] =
+  "La inclinación dinámica inclina la cámara al moverla. Los valores bajos la inclinan menos y dejan a tu personaje más arriba en pantalla."
+L["Switching windows can leave the game holding your cursor. This key grabs and releases Mouse Look to free it."] =
+  "Al cambiar de ventana, el juego puede quedarse con el cursor. Esta tecla activa y suelta la vista con ratón para liberarlo."
+L["Scroll while aiming at a slice to cycle its actions. Scroll anywhere else to switch wheels."] =
+  "Usa la rueda del ratón sobre una porción para alternar sus acciones. Fuera de ella, cambia de rueda."
+L["No target is picked before these spells cast, so they go where the game would normally send them, usually your current target."] =
+  "No se elige objetivo antes de lanzar estos hechizos, así que van adonde el juego los enviaría normalmente, por lo general a tu objetivo actual."
+L["One press drops the spell at your crosshair, with no targeting circle to click. Only add ground-targeted spells."] =
+  "Con una pulsación, el hechizo cae en tu retícula, sin círculo de selección que confirmar. Añade solo hechizos de área en el suelo."
+L["Put your support spells on this page. Leaving Support Mode returns you to Page 1."] =
+  "Pon tus hechizos de apoyo en esta página. Al salir del modo de apoyo vuelves a la página 1."
+L["Your normal nameplate settings come back when you leave Support Mode."] =
+  "Al salir del modo de apoyo vuelven tus ajustes normales de placas de nombre."
+L["Flick and release"] = "Desliza y suelta"
+L["Casts on that party member."] = "Lanza el hechizo a ese miembro del grupo."
+L["Return to center"] = "Volver al centro"
+L["Casts on yourself."] = "Lanza el hechizo sobre ti."
+L["Tap"] = "Pulsación breve"
+L["Casts on your friendly target, or yourself if none is selected."] =
+  "Lanza a tu objetivo amistoso, o a ti si no hay ninguno."
 L["Edit the slices of each wheel, rename wheels and add or remove wheels."] =
   "Edita los sectores de cada rueda, renómbralas y añade o quita ruedas."
 
@@ -446,30 +435,14 @@ L["Ally Cycle - Next"] = "Ciclo de aliados: siguiente"
 L["Target the next group member."] = "Selecciona al siguiente miembro del grupo."
 L["Ally Cycle - Previous"] = "Ciclo de aliados: anterior"
 L["Target the previous group member."] = "Selecciona al miembro anterior del grupo."
-L["Skip Self"] = "Omitirte a ti mismo"
-L["Also Cycle Through"] = "Recorrer también"
-L["Adds pets after the group members: your own pet, and the pets of everyone else in your party or raid."] =
-  "Añade mascotas después de los miembros del grupo: la tuya y las de todos los demás en tu grupo o banda."
 L["Your Pet"] = "Tu mascota"
-L["Party Pets"] = "Mascotas del grupo"
-L["Skip yourself when cycling through group members."] =
-  "Te omite al recorrer los miembros del grupo."
 L["Keep Ally After Harm"] = "Mantener aliado tras daño"
-L["After a harmful spell targets the reticle enemy, restore the previous ally. On by default for Healer specs until changed."] =
-  "Tras un hechizo dañino sobre el enemigo de la mira, se restaura al aliado anterior. Activado por defecto en especializaciones de sanador hasta que se cambie."
+L["Re-targets your ally after a harmful spell."] =
+  "Vuelve a seleccionar a tu aliado tras un hechizo dañino."
 L["Disabled while Auto Target Lock is on"] =
   "Desactivado mientras Fijar objetivo automático esté activo"
-L["ALLY HUD"] = "HUD DE ALIADOS"
-L["A HUD displaying the group member Ally Cycle has selected."] =
-  "Un HUD que muestra al miembro del grupo seleccionado por el ciclo de aliados."
-L["Ally HUD"] = "HUD de aliados"
-L["Show a unit frame for the currently selected group member."] =
-  "Muestra un marco de unidad del miembro del grupo seleccionado."
-L["Where the Ally HUD sits relative to the crosshair."] =
-  "Dónde se sitúa el HUD de aliados respecto a la mira."
+L["Show Ally HUD"] = "Mostrar HUD de aliados"
 L["Scales the size of the Ally HUD."] = "Escala el tamaño del HUD de aliados."
-L["Distance between the Ally HUD and the crosshair."] =
-  "Distancia entre el HUD de aliados y la mira."
 
 -- Support Mode: keybind label, notices and options tab (SupportMode.lua, TabSupportMode.lua)
 L["Support Mode"] = "Modo de apoyo"
@@ -481,96 +454,67 @@ L["A support-focused mode that, when active, switches your main action bar to th
   "Un modo centrado en el apoyo que, al activarse, cambia tu barra de acción principal a la página seleccionada en Página de la barra de apoyo. Con Lanzamiento por clic, los hechizos beneficiosos de esa página pueden apuntar a la unidad amistosa bajo tu mira."
 L["Support Mode Keybind"] = "Tecla del modo de apoyo"
 L["Self-Cast Keybind"] = "Tecla de autolanzamiento"
-L["Hold to cast your click-cast helpful spells on yourself. Your target and Target Lock don't change."] =
-  "Mantenla pulsada para lanzarte a ti los hechizos beneficiosos de tus botones de clic. Tu objetivo y Fijar objetivo no cambian."
+L["Hold to cast helpful click-casts on yourself."] =
+  "Mantén para lanzarte los hechizos de ayuda de tus clics."
+L["Your target and Target Lock don't change."] = "Tu objetivo y el objetivo fijado no cambian."
 L["Prioritize Crosshair Target"] = "Priorizar el objetivo de la mira"
-L["Auto Lock Allies"] = "Fijar aliados automáticamente"
-L["Let Auto Target Lock lock the allies you heal. Manual Target Lock works either way."] =
-  "Permite que la fijación automática fije a los aliados que curas. La fijación manual funciona en ambos casos."
-L["Cycle NPCs and Pets"] = "Alternar entre PNJ y mascotas"
-L["Cycle Lock also includes nearby NPCs and pets. While off, friendly pet nameplates are hidden."] =
-  "Alternar fijación también incluye PNJ y mascotas cercanos. Mientras esté desactivado, las placas de nombre de mascotas amistosas se ocultan."
-L["Cycle in Group Order"] = "Alternar en orden de grupo"
-L["Cycle Lock follows your party or raid order instead of the nearest ally. The first press locks the first member (Next) or the last (Previous)."] =
-  "Alternar fijación sigue el orden de tu grupo o banda en lugar del aliado más cercano. La primera pulsación fija al primer miembro (Siguiente) o al último (Anterior)."
-L["Prioritizes the ally under your crosshair over other friendly targets (e.g. Ally Cycle). Disable to prioritize your selected target instead."] =
-  "El aliado bajo tu mira recibe el hechizo aunque tengas seleccionado otro objetivo amistoso, como una selección del Ciclo de aliados. Desactívalo para lanzar primero sobre tu objetivo seleccionado."
+L["Favors the ally under your crosshair."] = "Da prioridad al aliado bajo tu retícula."
+L["The ally under your crosshair comes before your friendly target, such as an Ally Cycle pick."] =
+  "El aliado bajo tu retícula va antes que tu objetivo amistoso, como uno elegido con el ciclo de aliados."
+L["Your selected target comes first."] = "Va primero tu objetivo seleccionado."
 L["Tap to toggle Support Mode on or off."] = "Pulsa para activar o desactivar el Modo de apoyo."
 L["Support Bar Page"] = "Página de la barra de apoyo"
-L["The main action bar page shown while Support Mode is on. Place support abilities here. Exiting Support Mode returns to Page 1."] =
-  "La página de la barra de acción principal que se muestra mientras el Modo de apoyo está activo. Coloca aquí tus habilidades de apoyo. Al salir del Modo de apoyo vuelve a la página 1."
+L["The action bar shown in Support Mode."] =
+  "La barra de acción que se muestra en el modo de apoyo."
 L["Don't Swap"] = "No cambiar"
 L["Page %d"] = "Página %d"
 L["Requires Reticle Targeting"] = "Requiere Selección por retícula"
 L["Support"] = "Apoyo"
-L["Tint Vignette"] = "Teñir la viñeta"
-L["While Support Mode is active, the Vignette adopts the Support crosshair color. It only appears when the Vignette is enabled."] =
-  "Mientras el Modo de apoyo está activo, la viñeta adopta el color de la mira de apoyo. Solo aparece cuando la viñeta está activada."
-L["Nameplate Behavior"] = "Comportamiento de las placas de nombre"
-L["Choose which nameplates appear while in Support Mode. Normal settings are restored when exiting Support Mode."] =
-  "Elige qué placas de nombre aparecen en el Modo de apoyo. Al salir se restauran los ajustes normales."
+L["Nameplates"] = "Placas de nombre"
+L["Which nameplates show in Support Mode."] =
+  "Qué placas de nombre se muestran en el modo de apoyo."
 L["Don't Change"] = "No cambiar"
 L["Friendly Only"] = "Solo amistosas"
 L["Friendly and Enemy"] = "Amistosas y enemigas"
 L["Hide All"] = "Ocultar todas"
 
--- TabAutoCursorUnlock.lua: Auto Unlock tab
+-- TabGeneral.lua: Auto Unlock section
 L["Auto Unlock"] = "Desbloqueo automático"
-L["Enable Auto Unlock"] = "Activar desbloqueo automático"
 L["AUTO UNLOCK"] = "DESBLOQUEO AUTOMÁTICO"
-L["Automatically pauses Mouse Look when windows open and resumes it when they close."] =
-  "Pausa automáticamente la vista con ratón cuando se abren ventanas y la reanuda al cerrarlas."
-L["Release the cursor when UI panels open."] =
-  "Libera el cursor cuando se abren paneles de la interfaz."
+L["INTERACTION"] = "INTERACCIÓN"
+L["Choose how the Interact key behaves on the unit under your crosshair."] =
+  "Elige cómo actúa la tecla de interacción sobre la unidad bajo tu punto de mira."
+L["Frees your cursor on its own when you need it, such as for open windows, pings, chat or certain mounts."] =
+  "Libera el cursor solo cuando lo necesitas, como con ventanas abiertas, avisos, el chat o ciertas monturas."
 L["Unlock Mounts"] = "Monturas que desbloquean"
-L["Mounts that force a cursor unlock while mounted."] =
-  "Monturas que liberan el cursor mientras estás montado."
-L["Extra Frames"] = "Marcos adicionales"
-L["Extra frame names that trigger an auto unlock. Type to search Blizzard and addon frames, or use the inspect button to click a window on screen."] =
-  "Nombres de marcos adicionales que activan el desbloqueo automático. Escribe para buscar marcos de Blizzard y de addons, o usa el botón de inspección para hacer clic en una ventana de la pantalla."
+L["While riding one of these mounts, the cursor stays unlocked."] =
+  "Mientras montes una de estas monturas, el cursor permanece liberado."
+L["Extra Windows"] = "Ventanas adicionales"
+L["Other windows that free your cursor while open."] =
+  "Otras ventanas que liberan el cursor mientras están abiertas."
 
 -- TabAdvanced.lua: Advanced tab
 L["Advanced"] = "Avanzado"
 L["SOUNDS"] = "SONIDOS"
 L["Control the sound cues used by some of the other features."] =
   "Controla las señales sonoras que usan otras funciones."
-L["Mouse Look Sounds"] = "Sonidos de vista con ratón"
-L["Play a cue when Mouse Look turns on and off."] =
-  "Reproduce una señal al activar y desactivar la vista con ratón."
-L["Target Lock Sounds"] = "Sonidos de fijar objetivo"
-L["Play cues when a Target Lock is set, cleared or cycled."] =
-  "Reproduce señales al fijar, quitar o cambiar un objetivo fijado."
-L["Radial Menu Sounds"] = "Sonidos del menú radial"
-L["Play cues when interacting with Radial Menu wheels."] =
-  "Reproduce señales al interactuar con las ruedas del menú radial."
-L["Ally Cycle Sounds"] = "Sonidos del ciclo de aliados"
-L["Play a cue when Ally Cycle moves to another ally."] =
-  "Reproduce una señal cuando el ciclo de aliados pasa a otro aliado."
-L["FORCE LOCK"] = "FORZAR BLOQUEO"
-L["An advanced option that keeps Mouse Look enabled for as long as a custom Lua condition is true."] =
-  "Una opción avanzada que mantiene activa la vista con ratón mientras una condición Lua personalizada sea verdadera."
-L["Custom Condition"] = "Condición personalizada"
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain locked."] =
-  "Código Lua personalizado que, mientras se evalúe como verdadero, mantiene bloqueada la vista con ratón."
+L["Lua code that keeps Mouse Look on while true."] =
+  "Código Lua que mantiene la vista con ratón activa mientras sea verdadero."
 L["Lock Once"] = "Bloquear una vez"
-L["Force Mouse Look to lock only when the condition first becomes true. A manual unlock remains in effect until the condition becomes false and then true again."] =
-  "Bloquea la vista con ratón solo cuando la condición pasa a ser verdadera por primera vez. Un desbloqueo manual se mantiene hasta que la condición sea falsa y luego verdadera de nuevo."
-L["FORCE UNLOCK"] = "FORZAR DESBLOQUEO"
-L["The opposite of Force Lock: keeps Mouse Look off for as long as a custom Lua condition is true."] =
-  "Lo contrario de Forzar bloqueo: mantiene desactivada la vista con ratón mientras una condición Lua personalizada sea verdadera."
-L["Custom Lua code that, while evaluating to true, forces Mouse Look to remain unlocked."] =
-  "Código Lua personalizado que, mientras se evalúe como verdadero, mantiene desbloqueada la vista con ratón."
+L["Acts only when the condition first turns true."] =
+  "Actúa solo cuando la condición pasa a ser verdadera."
+L["Lua code that keeps Mouse Look off while true."] =
+  "Código Lua que mantiene la vista con ratón desactivada mientras sea verdadero."
 L["Unlock Once"] = "Desbloquear una vez"
-L["Force Mouse Look to unlock only when the condition first becomes true. A manual lock remains in effect until the condition becomes false and then true again."] =
-  "Desbloquea la vista con ratón solo cuando la condición pasa a ser verdadera por primera vez. Un bloqueo manual se mantiene hasta que la condición sea falsa y luego verdadera de nuevo."
 L["Swaps the crosshair's appearance for as long as a custom Lua condition is true."] =
   "Cambia el aspecto de la mira mientras una condición Lua personalizada sea verdadera."
+L["Edit"] = "Editar"
 L["Situational Appearance"] = "Aspecto situacional"
-L["Textures utilized by the crosshair while the Situational Condition returns true."] =
-  "Texturas que usa la mira mientras la condición situacional sea verdadera."
+L["Crosshair textures used while that condition is true."] =
+  "Texturas de la retícula mientras esa condición sea verdadera."
 L["Situational Condition"] = "Condición situacional"
-L["Custom Lua code that, while evaluating to true, forces the crosshair to use its Situational Appearance."] =
-  "Código Lua personalizado que, mientras se evalúe como verdadero, obliga a la mira a usar su aspecto situacional."
+L["Lua code that switches to the Situational Appearance while true."] =
+  "Código Lua que cambia a la apariencia situacional mientras sea verdadero."
 L["Modify Action Combat Mode's default Reticle Targeting CVars and Targeting Macro Prelines."] =
   "Modifica las CVars predeterminadas de la selección por retícula y las prelíneas de macro de selección de Action Combat Mode."
 L["Warning: editing these values could break Reticle Targeting and Target Lock."] =
@@ -603,24 +547,18 @@ L["Turning Reticle Targeting on or off reloads the UI."] =
 L["Needs Reticle Targeting."] = "Requiere la selección por retícula."
 L["How the keys behave:\n• {Tap} the Mouse Look key to turn it on or off\n• {Hold} it to free your cursor for as long as you hold\n• {Tap} the Interact key to interact with what you aim at\n• {Hold} it on a player to open their menu"] =
   "Así se comportan las teclas:\n• {Pulsa} la tecla de Mouse Look para activarlo o desactivarlo\n• {Mantenla} para liberar el cursor mientras la sujetas\n• {Pulsa} la tecla de interacción para interactuar con lo que apuntas\n• {Mantenla} sobre un jugador para abrir su menú"
-L["It only shows while Mouse Look is on, and its color follows what you aim at ({Reaction Colors}). {Cast Feedback} makes it react as you cast.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
-  "Solo se muestra con Mouse Look activo, y su color sigue a lo que apuntas ({Colores de reacción}). {Respuesta al lanzar} hace que reaccione al lanzar hechizos.\n\nCon Fijar objetivo activo se convierte en un punto fijo, y el Modo de apoyo usa su propia textura."
-L["Aim at a player for a second and the {Player Interaction Prompt} appears; hold Interact to open their menu.\n\nWhile the {Interactable Indicator} is on, Blizzard's own interact icons are hidden, so you don't see them twice."] =
-  "Apunta a un jugador durante un segundo y aparece el {Aviso de interacción con jugadores}; mantén Interactuar para abrir su menú.\n\nMientras el {Indicador de interacción} está activo, se ocultan los iconos de interacción de Blizzard para que no los veas dos veces."
 L["Composed macros update automatically whenever you change your targeting options.\n\nKeep in mind that macros are limited to 255 characters."] =
   "Las macros compuestas se actualizan solas cuando cambias las opciones de selección.\n\nRecuerda que las macros están limitadas a 255 caracteres."
-L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own (the ally you heal, in Support Mode)"] =
-  "Fijar objetivo usa el objetivo de foco del juego, así que otros addons o macros que fijen un foco interferirán.\n• La mira se convierte en un punto fijo y un marcador sigue a la placa de nombre fijada\n• Los lanzamientos de la selección por retícula siguen yendo a la unidad fijada\n• {Fijar objetivo automáticamente} fija por sí solo al enemigo que atacas (en Modo de apoyo, al aliado que curas)"
+L["Target Lock uses the game's Focus Target, so other addons or macros that set a focus will interfere with it.\n• The reticle becomes a steady dot and a marker follows the locked nameplate; the cog beside {Target Lock Marker} moves it\n• Reticle Targeting casts keep going to the locked unit\n• {Auto Target Lock} locks the enemy you attack on its own; {Enemies + allies (Support Mode)} also locks the ally you heal there"] =
+  "Fijar objetivo usa el objetivo de foco del juego, así que otros addons o macros que fijen un foco interferirán.\n• La mira se convierte en un punto fijo y un marcador sigue a la placa de nombre fijada; el engranaje junto a {Marcador de fijación} lo mueve\n• Los lanzamientos de la selección por retícula siguen yendo a la unidad fijada\n• {Fijar objetivo automáticamente} fija por sí solo al enemigo que atacas; {Enemigos + aliados (Modo de apoyo)} fija además al aliado que curas en ese modo"
 L["The wheel shows 8 members per page with portrait, health and role; {scroll} to change page. Dead, offline and out-of-range members are dimmed, and offline ones can't be picked.\n\nSpells that aren't in this list cast as usual. {Esc} or {right-click} closes the wheel without casting."] =
   "La rueda muestra 8 miembros por página con retrato, salud y rol; usa la {rueda del ratón} para cambiar de página. Los miembros muertos, desconectados o fuera de alcance aparecen atenuados, y los desconectados no se pueden elegir.\n\nLos hechizos que no están en esta lista se lanzan como siempre. {Esc} o {clic derecho} cierra la rueda sin lanzar nada."
-L["The cycle skips offline members and those in another zone.\n• {Skip Self} leaves you out of the cycle\n• {Also Cycle Through} adds pets\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
-  "El ciclo omite a los miembros desconectados y a los de otra zona.\n• {Omitirte a ti mismo} te deja fuera del ciclo\n• {Recorrer también} añade mascotas\n• {Mantener aliado tras daño} conserva al aliado tras lanzar un hechizo dañino\n• {HUD de aliados} muestra además la salud y el rol\n\nEn Modo de apoyo, el aliado elegido tiene prioridad sobre el que está bajo tu mira, salvo que {Priorizar el objetivo de la mira} esté activado."
-L["Two lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Frames}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
-  "Dos listas te permiten añadir las tuyas:\n• {Monturas que desbloquean}: monturas que actúan como vendedor, para que el cursor quede libre mientras las usas\n• {Marcos adicionales}: cualquier otra ventana; escribe su nombre para buscarla o usa el botón de inspección para encontrarla\n\nPara reglas totalmente propias, la pestaña Avanzado admite una condición en Lua."
-L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplate Behavior} picks which nameplates show. It all works in combat."] =
-  "Mientras el modo está activo, un hechizo de ayuda en un botón de lanzamiento por clic va al primero de estos que exista:\n• Tu aliado con {Fijar objetivo}\n• Tu objetivo amistoso (como una elección de {Ciclo de aliados})\n• El aliado bajo tu mira\n• El aliado frente a ti\n\n{Priorizar el objetivo de la mira} pone al aliado de la mira por delante de tu objetivo amistoso. Si no hay aliado, el ajuste de autolanzamiento del juego decide si recae en ti.\n\nLos hechizos dañinos siguen apuntando a enemigos, y {Comportamiento de las placas de nombre} elige qué placas se muestran. Todo funciona en combate."
-L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need the {Reticle Targeting Macros} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock} locks the enemy you attack so the reticle stops swapping"] =
-  "La selección por retícula solo elige {enemigos}. Los hechizos de ayuda conservan tu objetivo amistoso, así que usa {Ciclo de aliados}, {Modo de apoyo} o la {Rueda de grupo} para llegar a los aliados.\n\nTambién conviene saber:\n• Los hechizos en botones de macro necesitan las {Macros de selección por retícula} de abajo\n• Los hechizos de {Hechizos excluidos} omiten la lógica de selección\n• {Fijar objetivo automáticamente} fija al enemigo que atacas para que la retícula deje de cambiar"
+L["{Unlock When} picks what frees your cursor: open windows, a held Ping key or typing in chat.\n\nTwo lists let you add your own:\n• {Unlock Mounts}: mounts that act as vendors, so your cursor is free while you use them\n• {Extra Windows}: any other window; type its name to search, or use the inspect button to find it\n\nFor fully custom rules, the Advanced tab accepts a Lua condition."] =
+  "{Desbloquear cuando} decide qué libera el cursor: ventanas abiertas, una tecla de ping pulsada o escribir en el chat.\n\nDos listas te permiten añadir las tuyas:\n• {Monturas que desbloquean}: monturas que actúan como vendedor, para que el cursor quede libre mientras las usas\n• {Ventanas adicionales}: cualquier otra ventana; escribe su nombre para buscarla o usa el botón de inspección para encontrarla\n\nPara reglas totalmente propias, la pestaña Avanzado admite una condición en Lua."
+L["While the mode is on, a helpful spell on a click-cast button goes to the first of these that exists:\n• Your {Target Lock} ally\n• Your friendly target (such as an {Ally Cycle} pick)\n• The ally under your crosshair\n• The ally in front of you\n\n{Prioritize Crosshair Target} puts the crosshair ally ahead of your friendly target. With no ally, the game's {Self Cast} setting decides whether it lands on you.\n\nHarmful spells keep targeting enemies, and {Nameplates} picks which nameplates show. It all works in combat."] =
+  "Mientras el modo está activo, un hechizo de ayuda en un botón de lanzamiento por clic va al primero de estos que exista:\n• Tu aliado con {Fijar objetivo}\n• Tu objetivo amistoso (como una elección de {Ciclo de aliados})\n• El aliado bajo tu mira\n• El aliado frente a ti\n\n{Priorizar el objetivo de la mira} pone al aliado de la mira por delante de tu objetivo amistoso. Si no hay aliado, el ajuste de autolanzamiento del juego decide si recae en ti.\n\nLos hechizos dañinos siguen apuntando a enemigos, y {Placas de nombre} elige qué placas se muestran. Todo funciona en combate."
+L["Reticle Targeting only picks {enemies}. Helpful spells keep your friendly target, so use {Ally Cycle}, {Support Mode} or the {Party Wheel} to reach allies.\n\nAlso worth knowing:\n• Spells on macro buttons need a macro from the {Macro Composer} below\n• Spells in {Excluded Spells} skip the targeting logic\n• {Auto Target Lock}, on the Target Lock tab, locks the enemy you attack so the reticle stops swapping"] =
+  "La selección por retícula solo elige {enemigos}. Los hechizos de ayuda conservan tu objetivo amistoso, así que usa {Ciclo de aliados}, {Modo de apoyo} o la {Rueda de grupo} para llegar a los aliados.\n\nTambién conviene saber:\n• Los hechizos en botones de macro necesitan una macro del {Compositor de macros} de abajo\n• Los hechizos de {Hechizos excluidos} omiten la lógica de selección\n• {Fijar objetivo automáticamente}, en la pestaña Fijar objetivo, fija al enemigo que atacas para que la retícula deje de cambiar"
 L["Normally a ground-targeted spell cast through Reticle Targeting will temporarily disable Mouse Look so you can place it manually. Spells listed here are automatically cast on the ground at your crosshair location instead.\n\nSpells like {Blizzard}, {Heroic Leap} or {Death and Decay} are typical examples. If a ground spell still stops Mouse Look so you can place it, add it here."] =
   "Normalmente, un hechizo de suelo lanzado con la selección por retícula desactiva temporalmente la vista con ratón para que lo coloques manualmente. Los hechizos de esta lista se lanzan automáticamente en el suelo, en la posición de tu mira.\n\nEjemplos típicos son {Ventisca}, {Salto heroico} o {Muerte y descomposición}. Si un hechizo de suelo sigue pausando Mouse Look para que lo coloques, añádelo aquí."
 L["Binds only work while Mouse Look is on. With Reticle Targeting on, a bound spell targets the enemy under your crosshair first, and helpful spells keep your friendly target.\n\n{Account-Wide Binds} shares one set of binds between all your characters."] =
@@ -637,8 +575,8 @@ L["Target enemies just by aiming at them, and drop ground-targeted spells and Ao
   "Selecciona enemigos solo apuntándoles y lanza hechizos de área y habilidades de zona justo donde apunta tu mira, sin selección con tabulador."
 L["Ground-targeted spells that should be cast at the crosshair location.\n\nType a {spell name or ID} to add it."] =
   "Hechizos de área que deben lanzarse en la posición de la mira.\n\nEscribe un {nombre o ID de hechizo} para añadirlo."
-L["{!Action buttons that are macros cannot inherit Reticle Targeting on their own.}\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
-  "{!Los botones de acción que son macros no pueden heredar la selección por retícula por sí solos.}\n\nPulsa {+} para abrir el {Compositor de macros}, escribe allí tu macro y se le añadirá la lógica de selección automáticamente.\n\nLuego arrástrala desde esta lista a tus barras de acción; {clic derecho} en un icono para editarla."
+L["Action buttons that are macros cannot inherit Reticle Targeting on their own.\n\nPress {+} to open the {Macro Composer}, write your macro there and it gets the targeting logic added for you.\n\nThen drag it from this list onto your action bars; {right-click} an icon to edit it."] =
+  "Los botones de acción que son macros no pueden heredar la selección por retícula por sí solos.\n\nPulsa {+} para abrir el {Compositor de macros}, escribe allí tu macro y se le añadirá la lógica de selección automáticamente.\n\nLuego arrástrala desde esta lista a tus barras de acción; {clic derecho} en un icono para editarla."
 L["Lock onto a target with one tap so the reticle stops swapping. While locked, the cycle keys jump to nearby enemies, or to nearby allies in Support Mode.\n\n{Target Lock Behavior} decides whether tapping again unlocks ({Toggle}) or moves the lock to whatever is under the crosshair ({Switch Target}).\n\nSet your keys."] =
   "Fija un objetivo con una pulsación para que la mira deje de cambiar. Mientras está fijado, las teclas de ciclo saltan a enemigos cercanos, o a aliados cercanos en el modo de apoyo.\n\n{Comportamiento de fijar objetivo} decide si pulsar de nuevo lo suelta ({Alternar}) o mueve el fijado a lo que haya bajo la mira ({Cambiar objetivo}).\n\nAsigna tus teclas."
 L["Turn your mouse clicks into actions while in Mouse Look, such as casting your action bar spells with {Left and Right Click}.\n\nPick what each click does, with or without a {modifier key}."] =
@@ -732,8 +670,9 @@ L["Inactive — Auto Target Lock is OFF"] =
   "Inactiva — Fijar objetivo automáticamente está DESACTIVADO"
 L["Inactive — Auto Target Lock is ON"] =
   "Inactiva — Fijar objetivo automáticamente está ACTIVADO"
-L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line.\n• Use %s to reload and pick up edits."] =
-  "Personaliza las prelíneas de selección que se insertan antes de cada habilidad cuando la selección por retícula está activada.\n\n• Solo está activa la prelínea que coincide con tus ajustes actuales de %s.\n• Máximo de %s caracteres por prelínea — las macros de SecureActionButton están limitadas a %s; el resto se reserva para la línea final %s.\n• Usa %s para recargar y aplicar los cambios."
+L["Customize the targeting prelines injected before each ability when Reticle Targeting is enabled.\n\n• Only the preline matching your current %s setting is active.\n• Max %s characters per preline — SecureActionButton macros are capped at %s; the rest is reserved for the trailing %s line."] =
+  "Personaliza las prelíneas de selección que se insertan antes de cada habilidad cuando la selección por retícula está activada.\n\n• Solo está activa la prelínea que coincide con tus ajustes actuales de %s.\n• Máximo de %s caracteres por prelínea — las macros de SecureActionButton están limitadas a %s; el resto se reserva para la línea final %s."
+L["Use %s to reload and pick up edits."] = "Usa %s para recargar y aplicar los cambios."
 L["Apply Changes"] = "Aplicar cambios"
 L["Hostile"] = "Hostil"
 L["NPC"] = "PNJ"
@@ -771,7 +710,8 @@ L["While Support Mode is on, in place of Inactive and Active"] =
   "Mientras el Modo de apoyo está activado, en lugar de Inactiva y Activa"
 L["Brings back the texture you had before hiding it."] =
   "Recupera la textura que tenías antes de ocultarla."
-L["Crosshair Textures"] = "Texturas de la mira"
+L["Crosshair Appearance"] = "Aspecto de la mira"
+L["Reaction Colors"] = "Colores de reacción"
 L["Select a state, then pick a texture below, or apply a preset for a curated appearance."] =
   "Selecciona un estado y elige una textura abajo, o aplica un preajuste para un aspecto cuidado."
 L["INACTIVE"] = "INACTIVA"
@@ -888,15 +828,138 @@ L["Macro “%s” no longer fits with the current preline; edit it from Reticle 
 L["Click to print URL to chat"] = "Haz clic para mostrar la URL en el chat"
 
 -- Auto Unlock: optional cursor aiming for native Ping.
-L["Unlock for Ping"] = "Desbloquear para señales"
-L["Release the cursor to aim while a Ping key is held."] =
-  "Libera el cursor para apuntar mientras mantienes pulsada una tecla de señal."
 
 -- Target Lock: optional Blizzard focus frame hiding.
-L["Hide Focus Frame"] = "Ocultar marco de foco"
-L["Hide Blizzard's focus frame. Your focus and Target Lock are kept."] =
-  "Oculta el marco de foco de Blizzard. Se conservan tu foco y la fijación de objetivo."
 
 -- Auto Unlock: chat input.
-L["Unlock for Chat"] = "Desbloquear para el chat"
-L["Release the cursor while typing in chat."] = "Libera el cursor mientras escribes en el chat."
+
+-- Options consolidation: merged checklists and dropdowns.
+L["Play Sounds For"] = "Reproducir sonidos de"
+L["Yourself"] = "Tú mismo"
+L["Other Players' Pets"] = "Mascotas de otros jugadores"
+L["Cycle Through"] = "Alternar entre"
+L["UI panels open"] = "Paneles de interfaz abiertos"
+L["Ping key held"] = "Tecla de señal mantenida"
+L["Typing in chat"] = "Al escribir en el chat"
+L["Unlock When"] = "Desbloquear cuando"
+L["Interaction Prompts"] = "Indicaciones de interacción"
+L["Always shown"] = "Siempre visibles"
+L["Hidden, hold %s to show"] = "Ocultos, mantén %s para mostrarlos"
+L["Close windows when toggled on"] = "Cerrar ventanas al activarla"
+L["Sheath weapons"] = "Enfundar armas"
+L["Pulse cursor when toggled off"] = "Pulsar el cursor al desactivarla"
+L["When Mouse Look Toggles"] = "Al alternar la vista con ratón"
+L["Tooltips In Mouse Look"] = "Descripciones en Vista con ratón"
+L["Tooltip visibility while in Mouse Look."] = "Visibilidad de tooltips en la vista con ratón."
+L["Enemies"] = "Enemigos"
+L["Enemies + allies (Support Mode)"] = "Enemigos + aliados (Modo de apoyo)"
+L["Nearest players"] = "Jugadores más cercanos"
+L["Nearest, including NPCs and pets"] = "Más cercanos, incluidos PNJ y mascotas"
+L["Group order"] = "Orden del grupo"
+L["Group order, including pets"] = "Orden del grupo, incluidas mascotas"
+L["Cycle Lock Order"] = "Orden de alternar fijación"
+L["It only shows while Mouse Look is on, and its color follows what you aim at. {Cast Feedback} makes it react as you cast.\n\nThe cog beside {Enable Crosshair} changes its textures and {Reaction Colors}.\n\nWhile Target Lock is active it becomes a steady dot, and Support Mode uses its own texture."] =
+  "Solo se muestra con Mouse Look activo, y su color sigue a lo que apuntas. {Respuesta al lanzar} hace que reaccione al lanzar hechizos.\n\nEl engranaje junto a {Activar mira} cambia sus texturas y {Colores de reacción}.\n\nCon Fijar objetivo activo se convierte en un punto fijo, y el Modo de apoyo usa su propia textura."
+L["Aim at a player for a second and the {Interaction Prompts} show it; hold Interact to open their menu.\n\nWhile {NPCs} and {Objects} are both checked there, Blizzard's own interact icons are hidden, so you don't see them twice."] =
+  "Apunta a un jugador durante un segundo y las {Indicaciones de interacción} lo muestran; mantén Interactuar para abrir su menú.\n\nMientras {PNJ} y {Objetos} estén marcados ahí, los iconos de interacción de Blizzard se ocultan, para no verlos dos veces."
+L["The cycle skips offline members and those in another zone.\n• {Cycle Through} adds yourself and pets to the cycle\n• {Keep Ally After Harm} keeps the ally after you cast a harmful spell\n• {Ally HUD} also shows health and role\n\nIn Support Mode, the ally you picked has priority over the one under your crosshair unless {Prioritize Crosshair Target} is on."] =
+  "El ciclo omite a los miembros desconectados y a los de otra zona.\n• {Alternar entre} añade al ciclo a ti y a las mascotas\n• {Mantener aliado tras daño} conserva al aliado tras lanzar un hechizo dañino\n• {HUD de aliados} también muestra la salud y el rol\n\nEn el Modo de apoyo, el aliado que elegiste tiene prioridad sobre el que está bajo tu mira salvo que {Priorizar el objetivo de la mira} esté activado."
+
+-- Distance sliders.
+L["Distance"] = "Distancia"
+L["Distance between the HUD and the crosshair."] = "Distancia entre el HUD y la mira."
+L["Distance between the Ally HUD and the crosshair."] =
+  "Distancia entre el HUD de aliados y la mira."
+
+-- Help tooltips for the merged options.
+L["Pick which features play sound cues."] = "Elige qué funciones reproducen sonidos."
+L["Turning Mouse Look on and off."] = "Activar y desactivar la Vista con ratón."
+L["Setting, clearing and cycling a Target Lock."] = "Fijar, quitar y alternar un Fijar objetivo."
+L["Aiming and picking on Radial Menu wheels."] = "Apuntar y elegir en las ruedas del menú radial."
+L["Ally Cycle moving to another ally."] = "El ciclo de aliados pasa a otro aliado."
+L["Who else Ally Cycle can stop on besides your group."] =
+  "A quién más puede elegir además de tu grupo."
+L["Includes you in the cycle."] = "Te incluye en el ciclo."
+L["Includes your own pet, after the group."] = "Incluye a tu propia mascota, después del grupo."
+L["Includes the pets of everyone else in your party or raid, after the group."] =
+  "Incluye las mascotas del resto de tu grupo o banda, después del grupo."
+L["Shows a unit frame for the selected group member."] =
+  "Muestra un marco del miembro seleccionado."
+L["Where the Ally HUD sits relative to the crosshair."] =
+  "Dónde se sitúa el HUD de aliados respecto a la mira."
+L["Shows a prompt when you aim at something interactable."] =
+  "Muestra un aviso al apuntar a algo interactivo."
+L["NPCs"] = "PNJ"
+L["Objects"] = "Objetos"
+L["Shows the prompt for vendors, quest givers, corpses and other creatures."] =
+  "Muestra el aviso para vendedores, dadores de misiones, cadáveres y otras criaturas."
+L["Shows the prompt for herbs, ore, chests, mailboxes and other objects."] =
+  "Muestra el aviso para hierbas, minerales, cofres, buzones y otros objetos."
+L["Release the cursor automatically in these situations."] =
+  "Libera el cursor automáticamente en estas situaciones."
+L["Releases the cursor while a game window is open, and resumes Mouse Look when it closes."] =
+  "Libera el cursor mientras hay una ventana del juego abierta y reanuda la Vista con ratón al cerrarse."
+L["Releases the cursor while a Ping key is held, so you can aim a ping freely."] =
+  "Libera el cursor mientras se mantiene una tecla de señal, para que puedas apuntar una señal libremente."
+L["Releases the cursor while you type in chat."] = "Libera el cursor mientras escribes en el chat."
+L["How much the camera tilts. 0 keeps it level."] =
+  "Cuánto se inclina la cámara. 0 la mantiene nivelada."
+L["Extra actions when Mouse Look turns on or off."] = "Acciones al activar o desactivar la vista."
+L["Closes every open window when Mouse Look turns on."] =
+  "Cierra todas las ventanas abiertas al activarse la Vista con ratón."
+L["Sheaths your weapons together with Mouse Look."] =
+  "Enfunda tus armas junto con la Vista con ratón."
+L["Flashes the cursor when Mouse Look turns off."] =
+  "Hace parpadear el cursor al desactivarse la Vista con ratón."
+L["Locks targets you attack or heal."] = "Fija los objetivos que atacas o sanas."
+L["Target Lock only engages when you press its key."] =
+  "Fijar objetivo solo se activa al pulsar su tecla."
+L["Switching between Off and the other options reloads the UI."] =
+  "Cambiar entre Desactivado y las demás opciones recarga la interfaz."
+L["Locks the enemy you attack."] = "Fija al enemigo que atacas."
+L["Also locks the ally you heal in Support Mode. Harmful casts never auto-lock there."] =
+  "También fija al aliado al que curas en el Modo de apoyo. Los hechizos dañinos nunca fijan ahí automáticamente."
+L["How the Cycle Lock keys pick the next ally in Support Mode."] =
+  "Cómo eligen al siguiente aliado las teclas de cambio."
+L["The closest players."] = "Los jugadores más cercanos."
+L["While NPCs and pets are left out, friendly pet nameplates are hidden."] =
+  "Mientras se excluyan PNJ y mascotas, las placas de nombre de las mascotas amistosas están ocultas."
+L["The closest friendly units, including NPCs and pets."] =
+  "Las unidades amistosas más cercanas, incluidos PNJ y mascotas."
+L["Your party or raid order. The first press locks the first member (Next) or the last (Previous)."] =
+  "El orden de tu grupo o banda. La primera pulsación fija al primer miembro (Siguiente) o al último (Anterior)."
+L["Group order, with pets after the group."] =
+  "Orden del grupo, con las mascotas después del grupo."
+
+-- Options consolidation: While Locked, Apply Shoulder Offset, Player menu.
+L["Hold For Player Menu"] = "Mantener para menú de jugador"
+L["Hold the Interact Key on a player for their menu."] =
+  "Mantén interactuar sobre un jugador: su menú."
+L["Shows the prompt after aiming at a player for one second."] =
+  "Muestra la indicación tras apuntar a un jugador durante un segundo."
+L["Apply Shoulder Offset"] = "Aplicar desplazamiento de hombro"
+L["Whether the offset stays on when Mouse Look is off."] =
+  "Si se mantiene al desactivar la vista con ratón."
+L["Shoulder Offset stays constant at all times."] =
+  "El desplazamiento de hombro se mantiene constante en todo momento."
+L["Only In Mouse Look"] = "Solo en Vista con ratón"
+L["Shoulder Offset eases to 0 when Mouse Look turns off."] =
+  "El desplazamiento de hombro vuelve suavemente a 0 al desactivarse la Vista con ratón."
+L["Pull camera to target"] = "Atraer cámara al objetivo"
+L["Hide Blizzard focus frame"] = "Ocultar marco de foco de Blizzard"
+L["While Locked"] = "Con objetivo fijado"
+L["Optional extras that go with Target Lock."] =
+  "Extras opcionales que acompañan a Fijar objetivo."
+L["Marks the locked target's nameplate."] = "Marca la placa del objetivo fijado."
+L["Needs Reticle Targeting. Off while Motion Sickness Protection is on."] =
+  "Requiere la selección por retícula. Desactivado mientras la protección contra el mareo esté activada"
+L["Hides Blizzard's focus frame. Your focus and Target Lock are kept."] =
+  "Oculta el marco de foco de Blizzard. Se conservan tu foco y la fijación de objetivo."
+
+-- UI/Editors/TargetLockMarkerEditor.lua, Target Lock Marker option
+L["Target Lock Marker"] = "Marcador de fijación"
+L["Marker Position"] = "Posición del marcador"
+L["Drag the marker to where you want it to show on your locked target's nameplate."] =
+  "Arrastra la marca hasta donde quieras que aparezca en la placa de nombre de tu objetivo fijado."
+L["Locked Target"] = "Objetivo fijado"
+L["X: %d   Y: %d"] = "X: %d   Y: %d"

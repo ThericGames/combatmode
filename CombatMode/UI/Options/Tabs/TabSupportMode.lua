@@ -2,17 +2,20 @@
 --  UI/Options/Tabs/TabSupportMode.lua — OPTIONS TAB — Support Mode
 ---------------------------------------------------------------------------------------
 --  What it does: Support Mode keybind (a toggle), Self-Cast keybind (a hold), the support bar
---  page and nameplates dropdowns, then Prioritize Crosshair Target, Auto Lock Allies,
---  Cycle NPCs and Pets, Cycle in Group Order and Vignette tint. An unbound Support Mode key disables it.
---  (The Support crosshair color and texture are on the Crosshair tab: Reaction Colors and
---  Appearance.)
+--  page and nameplates dropdowns, then Prioritize Crosshair Target and the Cycle Lock Order
+--  dropdown. An unbound Support Mode key disables it. (Auto Lock Allies lives in the Auto Target
+--  Lock dropdown on the Target Lock tab; the vignette tint is always on.)
+--  (The Support crosshair color and texture are on the Crosshair tab: Crosshair Appearance editor and Reaction Colors:
+--  textures.)
 --  Architecture / how it works:
+--    • onSelect/onDeselect → CM.SetSupportModeOptionsPreview: the crosshair and vignette in the
+--      Support Mode look while the tab is open.
 --    • DB.char.supportMode* (per character). Every setter re-stores the secure key
 --      (CM.ApplySupportModeBinding) and rebuilds the click-cast macros
 --      (CM.RefreshClickCastMacros); both queue themselves in combat.
 --    • Rows are disabled with a notice while Reticle Targeting is off (the mode needs its
 --      click-cast proxies).
---    • Auto Lock Allies is also disabled while Auto Target Lock (Reticle Targeting) is off.
+--    • Cycle Lock Order writes supportModeCycleNPCs + supportModeCycleGroupOrder together.
 --  Does not: Own the secure state, build macro text or write CVars.
 --  Related: Core/ClickCasting/{SupportMode,BindingOverrides,TargetingMacroBuilder}.lua,
 --  Core/Runtime/CVarManager.lua, Constants/DatabaseDefaults.lua, UI/Options/OptionsPanel.lua
@@ -51,6 +54,30 @@ for page = 2, tonumber(_G.NUM_ACTIONBAR_PAGES) or 6 do
   PAGE_ORDER[#PAGE_ORDER + 1] = id
 end
 
+-- Cycle Lock Order: one dropdown over char.supportModeCycleNPCs + supportModeCycleGroupOrder.
+local CYCLE_ORDER_VALUES = {
+  nearest = L["Nearest players"],
+  nearestAll = L["Nearest, including NPCs and pets"],
+  group = L["Group order"],
+  groupAll = L["Group order, including pets"],
+}
+local CYCLE_ORDER_ORDER = { "nearest", "nearestAll", "group", "groupAll" }
+local CYCLE_ORDER_MODES = {
+  nearest = { npcs = false, group = false },
+  nearestAll = { npcs = true, group = false },
+  group = { npcs = false, group = true },
+  groupAll = { npcs = true, group = true },
+}
+
+local function CycleOrderMode()
+  local npcs = CM.DbBool(CM.DB.char.supportModeCycleNPCs, false)
+  local group = CM.DbBool(CM.DB.char.supportModeCycleGroupOrder, false)
+  if group then
+    return npcs and "groupAll" or "group"
+  end
+  return npcs and "nearestAll" or "nearest"
+end
+
 local function ReticleTargetingOff()
   return not CM.DB.char.reticleTargeting
 end
@@ -75,6 +102,12 @@ end
 UI.Options.AddTab({
   id = "supportmode",
   label = L["Support Mode"],
+  onSelect = function()
+    CM.SetSupportModeOptionsPreview(true)
+  end,
+  onDeselect = function()
+    CM.SetSupportModeOptionsPreview(false)
+  end,
   build = function(ctx)
     ctx:Header(L["SUPPORT MODE"])
     ctx:Description({
@@ -98,7 +131,11 @@ UI.Options.AddTab({
     })
     ctx:Keybind({
       label = L["Self-Cast Keybind"],
-      desc = L["Hold to cast your click-cast helpful spells on yourself. Your target and Target Lock don't change."],
+      desc = L["Hold to cast helpful click-casts on yourself."],
+      helpTooltip = {
+        title = L["Self-Cast Keybind"],
+        text = L["Your target and Target Lock don't change."],
+      },
       get = function()
         return (GetBindingKey(SELF_BIND_NAME))
       end,
@@ -113,7 +150,11 @@ UI.Options.AddTab({
     })
     ctx:Dropdown({
       label = L["Support Bar Page"],
-      desc = L["The main action bar page shown while Support Mode is on. Place support abilities here. Exiting Support Mode returns to Page 1."],
+      desc = L["The action bar shown in Support Mode."],
+      helpTooltip = {
+        title = L["Support Bar Page"],
+        text = L["Put your support spells on this page. Leaving Support Mode returns you to Page 1."],
+      },
       charSpecific = true,
       values = PAGE_VALUES,
       order = PAGE_ORDER,
@@ -129,8 +170,12 @@ UI.Options.AddTab({
       watermarkWhenDisabled = ReticleTargetingNotice,
     })
     ctx:Dropdown({
-      label = L["Nameplate Behavior"],
-      desc = L["Choose which nameplates appear while in Support Mode. Normal settings are restored when exiting Support Mode."],
+      label = L["Nameplates"],
+      desc = L["Which nameplates show in Support Mode."],
+      helpTooltip = {
+        title = L["Nameplates"],
+        text = L["Your normal nameplate settings come back when you leave Support Mode."],
+      },
       charSpecific = true,
       values = NAMEPLATE_VALUES,
       order = NAMEPLATE_ORDER,
@@ -153,7 +198,18 @@ UI.Options.AddTab({
     })
     ctx:Toggle({
       label = L["Prioritize Crosshair Target"],
-      desc = L["Prioritizes the ally under your crosshair over other friendly targets (e.g. Ally Cycle). Disable to prioritize your selected target instead."],
+      desc = L["Favors the ally under your crosshair."],
+      helpTooltip = {
+        title = L["Prioritize Crosshair Target"],
+        stacked = true,
+        lines = {
+          {
+            label = L["On"],
+            value = L["The ally under your crosshair comes before your friendly target, such as an Ally Cycle pick."],
+          },
+          { label = L["Off"], value = L["Your selected target comes first."] },
+        },
+      },
       charSpecific = true,
       get = function()
         return CM.DbBool(CM.DB.char.supportModeCrosshairFirst, false)
@@ -165,31 +221,42 @@ UI.Options.AddTab({
       disabled = ReticleTargetingOff,
       watermarkWhenDisabled = ReticleTargetingNotice,
     })
-    ctx:Toggle({
-      label = L["Auto Lock Allies"],
-      desc = L["Let Auto Target Lock lock the allies you heal. Manual Target Lock works either way."],
+    ctx:Dropdown({
+      label = L["Cycle Lock Order"],
+      keywords = "group order roster nearest pets npcs",
+      desc = L["How the Cycle Lock keys pick the next ally in Support Mode."],
+      helpTooltip = {
+        title = L["Cycle Lock Order"],
+        stacked = true,
+        lines = {
+          {
+            label = CYCLE_ORDER_VALUES.nearest,
+            value = L["The closest players."],
+            warning = L["While NPCs and pets are left out, friendly pet nameplates are hidden."],
+          },
+          {
+            label = CYCLE_ORDER_VALUES.nearestAll,
+            value = L["The closest friendly units, including NPCs and pets."],
+          },
+          {
+            label = CYCLE_ORDER_VALUES.group,
+            value = L["Your party or raid order. The first press locks the first member (Next) or the last (Previous)."],
+            warning = L["While NPCs and pets are left out, friendly pet nameplates are hidden."],
+          },
+          {
+            label = CYCLE_ORDER_VALUES.groupAll,
+            value = L["Group order, with pets after the group."],
+          },
+        },
+      },
       charSpecific = true,
-      get = function()
-        return CM.DbBool(CM.DB.char.supportModeAutoTargetLock, true)
-      end,
+      values = CYCLE_ORDER_VALUES,
+      order = CYCLE_ORDER_ORDER,
+      get = CycleOrderMode,
       set = function(value)
-        CM.DB.char.supportModeAutoTargetLock = value and true or false
-        Apply()
-      end,
-      disabled = function()
-        return ReticleTargetingOff() or not CM.DbBool(CM.DB.char.autoTargetLockOnAttack, false)
-      end,
-      watermarkWhenDisabled = ReticleTargetingNotice,
-    })
-    ctx:Toggle({
-      label = L["Cycle NPCs and Pets"],
-      desc = L["Cycle Lock also includes nearby NPCs and pets. While off, friendly pet nameplates are hidden."],
-      charSpecific = true,
-      get = function()
-        return CM.DbBool(CM.DB.char.supportModeCycleNPCs, false)
-      end,
-      set = function(value)
-        CM.DB.char.supportModeCycleNPCs = value and true or false
+        local mode = CYCLE_ORDER_MODES[value] or CYCLE_ORDER_MODES.nearest
+        CM.DB.char.supportModeCycleNPCs = mode.npcs
+        CM.DB.char.supportModeCycleGroupOrder = mode.group
         -- Apply also sets the pet and minion nameplates (CM.RefreshSupportModePetNameplates).
         Apply()
         -- The cycle buttons' Support Mode text is stored by this, not by the macro refresh.
@@ -199,39 +266,6 @@ UI.Options.AddTab({
         -- Group order: whether Cycle Lock presses stop on pets (Ally Cycle's lockPets attribute).
         if CM.ApplyAllyCycleBindings then
           CM.ApplyAllyCycleBindings()
-        end
-      end,
-      disabled = ReticleTargetingOff,
-      watermarkWhenDisabled = ReticleTargetingNotice,
-    })
-    ctx:Toggle({
-      label = L["Cycle in Group Order"],
-      desc = L["Cycle Lock follows your party or raid order instead of the nearest ally. The first press locks the first member (Next) or the last (Previous)."],
-      charSpecific = true,
-      get = function()
-        return CM.DbBool(CM.DB.char.supportModeCycleGroupOrder, false)
-      end,
-      set = function(value)
-        CM.DB.char.supportModeCycleGroupOrder = value and true or false
-        -- Stores the cycle buttons' Support Mode text (queued while in combat).
-        if CM.ApplyCycleFocusBindings then
-          CM.ApplyCycleFocusBindings()
-        end
-      end,
-      disabled = ReticleTargetingOff,
-      watermarkWhenDisabled = ReticleTargetingNotice,
-    })
-    ctx:Toggle({
-      label = L["Tint Vignette"],
-      desc = L["While Support Mode is active, the Vignette adopts the Support crosshair color. It only appears when the Vignette is enabled."],
-      charSpecific = true,
-      get = function()
-        return CM.DbBool(CM.DB.char.supportModeTintVignette, true)
-      end,
-      set = function(value)
-        CM.DB.char.supportModeTintVignette = value and true or false
-        if CM.RefreshVignetteTint then
-          CM.RefreshVignetteTint()
         end
       end,
       disabled = ReticleTargetingOff,

@@ -27,8 +27,10 @@
 --      HOLD_SECONDS, else empty. No clock is needed in the secure environment.
 --    • The key is the one Interact is bound to in the General tab (global.interactUnit picks
 --      the primary command); rebinding it re-arms on the next tick.
---    • global.disablePlayerInteract (General tab, default off) turns the whole override off:
---      UpdatePlayerMenu then only disarms, so the key stays native (multi-passenger mounts).
+--    • global.disablePlayerInteract (General tab, the inverse of Hold For Player Menu; default off) turns
+--      the override off: UpdatePlayerMenu then only disarms, so the key stays native
+--      (multi-passenger mounts).
+--    • CM.OnPlayerMenuHold(down) (Assist.lua) is called from PreClick so the HUD can show the hold.
 --  Does not: Place the menu at the nameplate (Blizzard anchors it at the cursor), open it in
 --  combat, or change the Interact binding itself.
 --  Related: Core/Crosshair/AssistedHighlight/{Assist,Interact}.lua (player prompt),
@@ -120,6 +122,9 @@ holdButton:EnableMouse(false)
 holdButton:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0)
 holdButton:Show()
 
+-- The Assist HUD reads this to size its hold swipe.
+CM.PlayerMenuHoldSeconds = HOLD_SECONDS
+
 local pressedAt = nil
 local armedMacro = ""
 holdButton:SetScript("PreClick", function(_, _, down)
@@ -129,10 +134,16 @@ holdButton:SetScript("PreClick", function(_, _, down)
   if down then
     pressedAt = GetTime()
     holdButton:SetAttribute("macrotext", "")
+    if CM.OnPlayerMenuHold then
+      CM.OnPlayerMenuHold(true)
+    end
     return
   end
   local held = pressedAt and (GetTime() - pressedAt) >= HOLD_SECONDS
   pressedAt = nil
+  if CM.OnPlayerMenuHold then
+    CM.OnPlayerMenuHold(false)
+  end
   holdButton:SetAttribute("macrotext", held and armedMacro or "")
 end)
 
@@ -224,7 +235,7 @@ local function SetCond(cond)
 end
 
 --- Whether the Interact key may open the player menu (off when the General tab's
---- "Disable Player Interaction" toggle is on; default allowed).
+--- Hold For Player Menu toggle is off (disablePlayerInteract); default allowed).
 function CM.IsPlayerMenuEnabled()
   local v = CM.DB and CM.DB.global and CM.DB.global.disablePlayerInteract
   return not CM.DbBool(v, CM.Constants.DatabaseDefaults.global.disablePlayerInteract)

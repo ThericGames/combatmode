@@ -7,7 +7,8 @@
 --    • Tabs: hostile, friendly_npc, friendly_player, object, base, support (idle reticle in
 --      Support Mode). CM.OpenCrosshairColorsEditor(key) opens on that tab.
 --    • DB.global.crosshairReactionColors[state] = { r, g, b, a }; Reset to Default clears one override, Reset All Colors (last button) all of them.
---    • Opens beside CombatModeOptionsFrame when visible; combat-guarded.
+--    • Opens to the right of the Crosshair Appearance editor when it is open, else beside
+--      CombatModeOptionsFrame; combat-guarded.
 --  Does not: Edit mounted/focus colors (mounted fixed; focus → hostile at runtime).
 --  Related: Core/Crosshair/Crosshair.lua, UI/Options/ColorPickerDialog.lua,
 --  UI/Options/Tabs/TabCrosshair.lua, Constants/Assets.lua
@@ -51,8 +52,8 @@ local tabButtons = {}
 local activeKey = "hostile"
 local switchingTab
 
---- Re-tints everything that previews the reaction colors: the Appearance rows' tiles, the
---- Crosshair Textures editor (cards + presets) and the Support Mode Vignette tint.
+--- Re-tints everything that previews the reaction colors: the
+--- Crosshair Appearance editor (cards + presets) and the Support Mode Vignette tint.
 local function RefreshColorPreviews()
   if CM.RefreshVignetteTint then
     CM.RefreshVignetteTint()
@@ -230,6 +231,24 @@ local function Build()
   end)
 end
 
+--- Places the window to the right of the Crosshair Appearance editor when that is open (so
+--- the two never overlap), else beside the options window.
+function CM.AnchorCrosshairColorsEditor()
+  if not window then
+    return
+  end
+  local textures = CM.GetCrosshairTextureEditorFrame and CM.GetCrosshairTextureEditorFrame()
+  local anchor = CM.GetOptionsFrame and CM.GetOptionsFrame()
+  window:ClearAllPoints()
+  if textures and textures:IsShown() then
+    window:SetPoint("TOPLEFT", textures, "TOPRIGHT", 12, 0)
+  elseif anchor and anchor:IsShown() then
+    window:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 12, 0)
+  else
+    window:SetPoint("CENTER")
+  end
+end
+
 --- `key` (optional): the reaction tab to open on, e.g. "support".
 function CM.OpenCrosshairColorsEditor(key)
   if InCombatLockdown and InCombatLockdown() then
@@ -253,14 +272,7 @@ function CM.OpenCrosshairColorsEditor(key)
     end
   end
 
-  local anchor = CM.GetOptionsFrame and CM.GetOptionsFrame()
-  window:ClearAllPoints()
-  if anchor and anchor:IsShown() then
-    window:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 12, 0)
-  else
-    window:SetPoint("CENTER")
-  end
-
+  CM.AnchorCrosshairColorsEditor()
   window:Show()
   window:Raise()
 end

@@ -26,6 +26,7 @@
 --      compares). While Target Lock shows a nameplate marker, center reticle is a
 --      static base-colored Dot (FocusNameplateMarker / SetFocusLockReticleSuppressed);
 --      Dot stays while focus exists (even with no nameplate); unlock restores.
+--    • SetSupportModeOptionsPreview — Support Mode tab: that preview in the IsSupportModeAppearance look.
 --    • SetCrosshairOptionsPreview — tab onSelect/onDeselect; do not reuse mouselook
 --      Show/Hide gates.
 --    • OnCrosshairCastFeedbackEvent / FocusLock (lock/unlock SFX when Target Lock is
@@ -35,7 +36,7 @@
 --  Related: Core/Crosshair/Animations.lua, Core/Crosshair/AssistedHighlight/Assist.lua
 --  (and sibling Keybinds/Interact/Motion/CastProgress/Feedback), Core/Crosshair/FocusNameplateMarker.lua,
 --  Core/Runtime/CVarManager.lua, Core/Runtime/EventRouter.lua, Core/Runtime/UserLuaCondition.lua, UI/Options/Tabs/TabCrosshair.lua,
---  UI/Editors/CrosshairColorsEditor.lua, Constants/Assets.lua
+--  UI/Editors/CrosshairTextureEditor.lua, Constants/Assets.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
 local _G = _G
@@ -132,10 +133,19 @@ function CM.GetCrosshairReactionColor(state)
   return CopyColorArray(constants and constants[effectiveState]) or { 1, 1, 1, 1 }
 end
 
+--- Whether the crosshair and vignette wear the Support Mode look: the mode is on, or its options
+--- tab is previewing it. Appearance only; targeting and CVars read CM.IsSupportModeActive.
+function CM.IsSupportModeAppearance()
+  if CM.IsSupportModeOptionsPreviewActive then
+    return true
+  end
+  return CM.IsSupportModeActive ~= nil and CM.IsSupportModeActive() and true or false
+end
+
 --- Reaction-color state of the idle reticle (nothing under the crosshair, Target Lock idle Dot,
 --- mounted): "support" while Support Mode is on, so the mode shows at a glance, else "base".
 function CM.GetCrosshairIdleColorState()
-  if CM.IsSupportModeActive and CM.IsSupportModeActive() then
+  if CM.IsSupportModeAppearance() then
     return "support"
   end
   return "base"
@@ -146,7 +156,7 @@ end
 --- usual. Animations uses it for both states, so the shape tells the mode and the reaction color
 --- still tells the target. Mounted, Target Lock and the situational appearance keep their own.
 function CM.GetCrosshairSupportTexturePath()
-  if not (CM.IsSupportModeActive and CM.IsSupportModeActive()) then
+  if not CM.IsSupportModeAppearance() then
     return nil
   end
   local entry = CM.Constants.CrosshairTextureById[CM.DB.global.crosshairSupportId]
@@ -192,9 +202,19 @@ function CM.GetCrosshairScale()
 end
 
 -- SavedVariables may store Forever-style 1/0; match "Show Interaction HUD" / DatabaseDefaults.
-function CM.IsInteractionHUDEnabled()
+function CM.IsInteractionHUDNPCsEnabled()
   local v = CM.DB and CM.DB.global and CM.DB.global.interactionHUD
   return CM.DbBool(v, CM.Constants.DatabaseDefaults.global.interactionHUD)
+end
+
+function CM.IsInteractionHUDObjectsEnabled()
+  local v = CM.DB and CM.DB.global and CM.DB.global.interactionHUDObjects
+  return CM.DbBool(v, CM.Constants.DatabaseDefaults.global.interactionHUDObjects)
+end
+
+--- The soft-interact prompt is on for NPCs, objects or both (the player prompt is separate).
+function CM.IsInteractionHUDEnabled()
+  return CM.IsInteractionHUDNPCsEnabled() or CM.IsInteractionHUDObjectsEnabled()
 end
 
 function CM.IsInteractionHUDPlayersEnabled()
@@ -732,6 +752,16 @@ function CM.SetCrosshairOptionsPreview(enabled)
   else
     CM.DisplayCrosshair(false)
   end
+end
+
+--- Support Mode tab preview: the crosshair preview plus the Support Mode reticle and vignette
+--- tint, with the mode itself left off.
+function CM.SetSupportModeOptionsPreview(enabled)
+  CM.IsSupportModeOptionsPreviewActive = enabled and true or false
+  if CM.RefreshVignetteTint then
+    CM.RefreshVignetteTint()
+  end
+  CM.SetCrosshairOptionsPreview(enabled)
 end
 
 function CM.HideCrosshairFrame()

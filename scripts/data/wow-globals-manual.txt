@@ -46,3 +46,7 @@ EditModeManagerFrame # Blizzard Edit Mode manager frame declared in XML.
 
 # C API (wow-api MCP: Mainline, Vanilla, Mists), absent from Blizzard Lua source. Guarded with a nil check.
 UnitIsFeignDeath
+
+# GlobalStrings text ("Melee Range" on spell tooltips); no Blizzard Lua names it. Not yet confirmed in
+# game. Guarded: when nil, Strict Crosshair keeps holding the spell back.
+MELEE_RANGE

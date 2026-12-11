@@ -6,7 +6,9 @@
 --  visibility gates, and public Apply / Update / Init APIs. Wires Motion + Feedback.
 --  One HUD, two modes: assist (hostile hard target / under crosshair: suggested spell +
 --  keybinds) and interact (softinteract: cursor art, name, interact key; Interact.lua; also
---  another player after a 1 s aim: portrait, class-coloured name, the key that opens their menu).
+--  another player after a 1 s aim: portrait, class-coloured name, the key badge with a small
+--  "Hold" tag; the swipe fills while the key is held, then the press + pulse play via
+--  CM.OnPlayerMenuHold).
 --  Architecture / how it works:
 --    • EnsureAssistedHighlight creates chrome, Feedback.CreateTextures, ProcLoop,
 --      then Motion.Attach + Feedback.Attach (Feedback attaches CastProgress).
@@ -43,6 +45,7 @@ local C_Spell = _G.C_Spell
 local ipairs = _G.ipairs
 local issecretvalue = _G.issecretvalue
 local math = _G.math
+local string = _G.string
 local pcall = _G.pcall
 local tonumber = _G.tonumber
 local GetTime = _G.GetTime
@@ -381,6 +384,16 @@ local function EnsureAssistedHighlight()
   AssistedHighlightFrame.cornerKeybindText:SetText("")
   AssistedHighlightFrame.cornerKeybindText:Hide()
 
+  -- Small cream "Hold" tag on the key badge's top right (player prompt only).
+  local holdText = AssistedHighlightVisual:CreateFontString(nil, "OVERLAY")
+  holdText:SetDrawLayer("OVERLAY", 7)
+  local holdFont = _G.GameFontNormal and _G.GameFontNormal:GetFont()
+  holdText:SetFont(holdFont or "Fonts\\FRIZQT__.TTF", 8, "OUTLINE")
+  holdText:SetTextColor(0.945, 0.902, 0.827) -- cream (UI.Colors.text)
+  holdText:SetPoint("BOTTOMLEFT", AssistedHighlightFrame.cornerKeybindText, "TOPRIGHT", -1, -5)
+  holdText:Hide()
+  AssistedHighlightFrame.holdText = holdText
+
   AssistedHighlightAnimDriver:SetScript("OnUpdate", function(_, elapsed)
     CM.Profile("Assist:AnimDriver", function()
       TickHudAlpha(elapsed)
@@ -699,7 +712,8 @@ local IsSecret = CM.Safe.IsSecret
 
 --- clickText: click-cast icons beside the icon. nameText: the interactable's name, same spot.
 --- cornerText: keyboard badge on the icon (spell key, or the interact key).
-local function SetHudLabels(clickText, cornerText, nameText)
+--- holdTag: show the small "Hold" tag on the badge's top right (the player prompt).
+local function SetHudLabels(clickText, cornerText, nameText, holdTag)
   local frame = AssistedHighlightFrame
   if HasText(clickText) then
     frame.keybindText:SetText(clickText)
@@ -737,9 +751,16 @@ local function SetHudLabels(clickText, cornerText, nameText)
     end
     frame.cornerKeybindText:SetText(cornerText)
     frame.cornerKeybindText:Show()
+    if holdTag then
+      frame.holdText:SetText(L["Hold"])
+      frame.holdText:Show()
+    else
+      frame.holdText:Hide()
+    end
   else
     frame.cornerKeybindText:SetText("")
     frame.cornerKeybindText:Hide()
+    frame.holdText:Hide()
   end
 end
 
@@ -836,6 +857,18 @@ end
 -- Class colour last applied to the glow / FlipBook in player mode.
 local playerTintR, playerTintG, playerTintB
 
+--- The Interact key went down / up on the armed player prompt (PlayerMenu.lua PreClick).
+function CM.OnPlayerMenuHold(down)
+  if not Feedback then
+    return
+  end
+  if down and hudMode == "player" then
+    Feedback.BeginHold(CM.PlayerMenuHoldSeconds)
+  else
+    Feedback.EndHold()
+  end
+end
+
 --- Interaction mode for another player: their portrait in the (circle-masked) spell icon slot,
 --- their class-coloured name and the interact key, which opens their menu (PlayerMenu.lua).
 local function ShowPlayerContent(unit)
@@ -875,7 +908,8 @@ local function ShowPlayerContent(unit)
   if Motion and Motion.PlayProcEffectForSpell then
     Motion.PlayProcEffectForSpell(PLAYER_PROC_KEY)
   end
-  SetHudLabels(nil, Interact.GetInteractKeyText(), name)
+  local key = Interact.GetInteractKeyText()
+  SetHudLabels(nil, key, name, true)
   if HasText(name) then
     frame.nameText:SetTextColor(r, g, b)
   end
@@ -902,7 +936,7 @@ local function UpdatePreview()
       )
       return
     end
-    if CM.IsInteractionHUDEnabled() then
+    if CM.IsInteractionHUDEnabled() or CM.IsInteractionHUDPlayersEnabled() then
       CM.ApplyCrosshairAssistedHighlightOptions()
       ShowInteractContent(true)
       return
@@ -923,7 +957,11 @@ function CM.UpdateCrosshairAssistedHighlight()
   end
 
   -- A tooltip summoned with the Show Tooltips With key sits beside the crosshair: yield to it.
-  if CM.IsTooltipHeldOverCrosshair and CM.IsTooltipHeldOverCrosshair() then
+  -- The Support Mode tab previews only the reticle and vignette, so no HUD there either.
+  if
+    CM.IsSupportModeOptionsPreviewActive
+    or (CM.IsTooltipHeldOverCrosshair and CM.IsTooltipHeldOverCrosshair())
+  then
     if Motion and Motion.RequestHide then
       Motion.RequestHide()
     end
@@ -970,8 +1008,7 @@ function CM.UpdateCrosshairAssistedHighlight()
   -- Another player under the crosshair: prompt only once the aim has rested on them (the key
   -- does nothing in combat, so no prompt there either).
   if
-    CM.IsInteractionHUDEnabled()
-    and CM.IsInteractionHUDPlayersEnabled()
+    CM.IsInteractionHUDPlayersEnabled()
     and CM.IsPlayerMenuEnabled()
     and PassesCrosshairGate()
     and not InCombatLockdown()
@@ -988,7 +1025,7 @@ function CM.UpdateCrosshairAssistedHighlight()
     end
   end
 
-  if CM.IsInteractionHUDEnabled() and PassesCrosshairGate() and Interact.HasTarget() then
+  if PassesCrosshairGate() and Interact.HasWantedTarget() then
     CM.ApplyCrosshairAssistedHighlightOptions()
     ShowInteractContent()
     return

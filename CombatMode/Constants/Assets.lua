@@ -11,7 +11,7 @@
 --      Shift,Alt}), ui\ (window shadow TGA) and atlas\ (shipped Blizzard atlases, Constants/Atlas.lua).
 --    • CrosshairTextureObj entries are curated active/inactive presets. CrosshairTextures
 --      (+ ById / IdByPath) is the per-texture catalog (preset BLPs + the pack TGAs)
---      the Crosshair Textures editor browses; MakeCrosshairAppearance / NormalizeCrosshairAppearance
+--      the Crosshair Appearance editor browses; MakeCrosshairAppearance / NormalizeCrosshairAppearance
 --      build and migrate the saved { Name, Base, Active, BaseId, ActiveId } table.
 --      CrosshairSituationalHidden is the Advanced-only Invisible choice (no texture).
 --    • CrosshairReactionColors (defaults only — runtime tints use
@@ -21,7 +21,7 @@
 --  own Blizzard atlas FlipBook/VFX names (those stay local to the owning module).
 --  Related: Core/Crosshair/Crosshair.lua, Core/Crosshair/AssistedHighlight/Assist.lua,
 --  Core/Crosshair/AssistedHighlight/{Keybinds,CastProgress,Feedback}.lua,
---  Core/Crosshair/Animations.lua, UI/Editors/CrosshairColorsEditor.lua,
+--  Core/Crosshair/Animations.lua, UI/Editors/CrosshairTextureEditor.lua,
 --  UI/Options/Tabs/TabCrosshair.lua
 ---------------------------------------------------------------------------------------
 local _, CM = ...
@@ -108,14 +108,11 @@ CM.Constants.CharBadge = uiPath .. "char-badge.tga"
 -- The same gold button with a "?", beside options that have a short explanation tooltip
 -- (scripts/art/make-help-badge.py builds it).
 CM.Constants.HelpBadge = uiPath .. "help-badge.tga"
--- The same gold button with a crosshair, for the Extra Frames "pick a frame on screen" button
+-- The same gold button with a crosshair, for the Extra Windows "pick a frame on screen" button
 -- (scripts/art/make-pick-badge.py builds it).
 CM.Constants.PickBadge = uiPath .. "pick-badge.tga"
 -- The gold pill behind the "NEW" tag (no text; scripts/art/make-new-badge.py builds it).
 CM.Constants.NewBadge = uiPath .. "new-badge.tga"
--- The Ally HUD's pet crest (a paw print on the same gold button, in the role icon's place for pets;
--- scripts/art/make-pet-crest.py builds it).
-CM.Constants.PetCrest = uiPath .. "pet-crest.tga"
 -- Setup wizard preview slides: `<key>_<n>.blp` (16:9 crops of in-game screenshots stored as 512x256 DXT1, drawn back at 16:9) and the
 -- shared frame drawn over them (680x438, transparent 552x310 window centred), both built by
 -- scripts/art/make-wizard-previews.py.
@@ -141,7 +138,7 @@ CM.Constants.ModifierKeyAlt = assistHudPath .. "key-alt.blp"
   Two layers:
     • Presets (CrosshairTextureObj): the shipped active/inactive BLP pairs.
     • Catalog (CrosshairTextures): every individual texture the player can pick for Inactive /
-      Active separately in the Crosshair Textures editor: the preset BLPs plus the
+      Active separately in the Crosshair Appearance editor: the preset BLPs plus the
       pack (Assets/crosshair/pack/crosshair-NNN.tga, 128x128 white glyphs).
   A chosen appearance is { Name, Base, Active, BaseId, ActiveId }; build it with
   CM.Constants.MakeCrosshairAppearance so paths always come from the catalog ids.
@@ -171,7 +168,7 @@ CM.Constants.CrosshairIdleDefaultId = "Dot"
 CM.Constants.CrosshairSupportDefaultId = "Default-support"
 CM.Constants.CrosshairSupportTexture = crosshairPath .. "crosshairDefault-support.blp"
 -- Support texture of every preset but Default (crosshairSupport.blp; catalog id below). The
--- Crosshair Textures editor applies a preset's Support texture with it.
+-- Crosshair Appearance editor applies a preset's Support texture with it.
 CM.Constants.CrosshairSupportGenericId = "Support"
 CM.Constants.CrosshairSupportGenericTexture = crosshairPath .. "crosshairSupport.blp"
 

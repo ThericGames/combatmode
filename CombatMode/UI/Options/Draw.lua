@@ -905,7 +905,9 @@ end
 --- Standard surface for every button-like control (buttons, dropdowns, keybinds, dialog
 --- and editor buttons): a subtle vertical gradient fill (lighter on top) inside a 1px
 --- outline, so it reads as a pressable button. Default variant is the dark neutral control;
---- "primary" is the accent button and "danger" the red destructive button (Uninstall). `radius` overrides the corner radius
+--- "primary" is the solid accent button, "accent" the neutral surface with a copper outline and
+--- copper label (version chip, wizard Next, an editor's main action) and "danger" the red
+--- destructive button (Uninstall). `radius` overrides the corner radius
 --- (e.g. half the height for a fully rounded pill).
 --- Adds frame:cmControlHover(on) to swap the idle/hover gradient, and
 --- frame.cmControlText = { idle = {r,g,b}, hover = {r,g,b} } for the label colours.
@@ -913,6 +915,7 @@ local function ApplyControlVariant(frame, variant)
   local colors = UI.Colors
   local primary = variant == "primary"
   local danger = variant == "danger"
+  local outlined = variant == "accent"
   local a = colors.accent
   local w = colors.warning
   local idleTop, idleBottom, hoverTop, hoverBottom
@@ -934,6 +937,8 @@ local function ApplyControlVariant(frame, variant)
   frame:cmSetFillGradient(idleTop, idleBottom)
   if primary then
     frame:cmSetBorderGradient(Darken(a, 0.82), Darken(a, 0.58))
+  elseif outlined then
+    frame:cmSetBorderGradient(Darken(a, 0.85), Darken(a, 0.5))
   elseif danger then
     frame:cmSetBorderGradient(Darken(w, 0.78), Darken(w, 0.5))
   elseif variant == "disabled" then
@@ -950,6 +955,8 @@ local function ApplyControlVariant(frame, variant)
   end
   if primary then
     frame.cmControlText = { idle = { 0.10, 0.07, 0.04 }, hover = { 0.10, 0.07, 0.04 } }
+  elseif outlined then
+    frame.cmControlText = { idle = { a[1], a[2], a[3] }, hover = { a[1], a[2], a[3] } }
   elseif danger then
     frame.cmControlText = { idle = { 1, 1, 1 }, hover = { 1, 1, 1 } }
   elseif variant == "disabled" then
@@ -977,7 +984,7 @@ function UI.StyleControl(frame, variant, radius)
   ApplyControlVariant(frame, variant)
 end
 
---- Switches an already styled control to another variant ("primary", "danger", "disabled" or
+--- Switches an already styled control to another variant ("primary", "accent", "danger", "disabled" or
 --- nil for the neutral look). Ends any attention effect; re-add it with UI.SetControlAttention.
 function UI.SetControlVariant(frame, variant)
   ApplyControlVariant(frame, variant)
