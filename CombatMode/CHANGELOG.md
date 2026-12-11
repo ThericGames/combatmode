@@ -15,7 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your cursor is now freed for DialogueUI's quest window and OPie rings.
 - **Vignette Shows When** has a **Support Mode** choice: uncheck it to hide the vignette while that mode is on.
 - **Click Casting** has a **Lock and Attack** action: one press moves **Target Lock** to the enemy under your crosshair and starts Auto Attack. It follows **Reticle Targeting Behavior**: **Standard** can pick a nearby enemy, **Strict Crosshair** won't. In **Support Mode** it only attacks, so your ally stays locked.
-- The **Party Wheel** now shows a threat glow on each member, with new role icons.
+- The **Party Wheel** now shows a threat glow on each member. It and the **Ally Cycle HUD** have new role icons.
+- The **Party Wheel** now shows incoming heals and shields on each health ring, and a landed heal sends pluses up the portrait.
+- The **Ally Cycle HUD** health bar now shows incoming heals and shields, and a landed heal sends pluses up the bar.
 - Scroll on a **Party Wheel** member to switch between them and their pet, or in the centre to switch between you and yours.
 - **Interaction Prompts** now lets you pick **NPCs** and **Objects** separately.
 
@@ -34,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pets and other allies whose names the game hides from addons now show their name instead of "...".
 - **Strict Crosshair** no longer blocks spells cast around you, such as War Stomp or Thunder Clap.
 - The help tooltip for **Start Auto Attack With Abilities** now shows up.
 - Switching **Account-Wide Binds** no longer leaves a click doing its old action when that click is turned off in the other set.

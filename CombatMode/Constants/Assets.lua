@@ -113,9 +113,6 @@ CM.Constants.HelpBadge = uiPath .. "help-badge.tga"
 CM.Constants.PickBadge = uiPath .. "pick-badge.tga"
 -- The gold pill behind the "NEW" tag (no text; scripts/art/make-new-badge.py builds it).
 CM.Constants.NewBadge = uiPath .. "new-badge.tga"
--- The Ally HUD's pet crest (a paw print on the same gold button, in the role icon's place for pets;
--- scripts/art/make-pet-crest.py builds it).
-CM.Constants.PetCrest = uiPath .. "pet-crest.tga"
 -- Setup wizard preview slides: `<key>_<n>.blp` (16:9 crops of in-game screenshots stored as 512x256 DXT1, drawn back at 16:9) and the
 -- shared frame drawn over them (680x438, transparent 552x310 window centred), both built by
 -- scripts/art/make-wizard-previews.py.

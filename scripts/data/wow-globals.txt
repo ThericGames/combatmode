@@ -254,6 +254,8 @@ UnitCastingInfo
 UnitChannelInfo
 UnitClass
 UnitExists
+UnitGetIncomingHeals
+UnitGetTotalAbsorbs
 UnitGroupRolesAssigned
 UnitGUID
 UnitHealth

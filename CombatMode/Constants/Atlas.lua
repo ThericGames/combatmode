@@ -74,6 +74,11 @@ local ATLASES = {
     w = 16,
     h = 16,
   },
+  ["ui-character-info-icon-add-c60"] = {
+    file = "ui-character-info-icon-add-c60",
+    w = 18,
+    h = 18,
+  },
   ["wildbattlepet"] = { file = "wildbattlepet", w = 16, h = 16 },
   ["PetJournal-BattleSlot-Shadow"] = { file = "PetJournal-BattleSlot-Shadow", w = 138, h = 72 },
   ["QuestLog-icon-setting"] = { file = "QuestLog-icon-setting", w = 15, h = 16 },

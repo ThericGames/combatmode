@@ -6,8 +6,8 @@
 --  Architecture / how it works:
 --    • CM.AllyCycleTarget: IsFriendlyHardTarget, GetDisplayName, GetClassRGB,
 --      GetClassFileRGB, GetRoleAtlas, GetRoleAtlasFor, GetRaidTargetIndex, ApplyRaidMarker, GetIndex, FormatIndex,
---      GetRangeAlpha, IsDead, IsOffline, IsPlayer. GetDisplayName is the first name only ("..."
---      when secret); the Party Wheel plates use it too.
+--      GetRangeAlpha, IsDead, IsOffline, IsPlayer. GetDisplayName is the first name only (a
+--      secret name whole, for SetText only; "..." with no name); the Party Wheel plates use it too.
 --    • CM.IsAllyCycleFriendlyHardTarget is implemented here (party/raid roster +
 --      Skip Self + assist). Friendly NPCs (Interact) are not HUD units.
 --    • Secret-safe: PublicBool / issecretvalue; raid index is presence not math;
@@ -47,12 +47,15 @@ local type = _G.type
 local Target = {}
 CM.AllyCycleTarget = Target
 
+-- The group finder's micro icons, for the HUD and the Party Wheel plates.
 local ROLE_ATLASES = {
-  TANK = "UI-Frame-TankIcon",
-  HEALER = "UI-Frame-HealerIcon",
-  DAMAGER = "UI-Frame-DpsIcon",
-  NONE = "UI-Frame-DpsIcon",
+  TANK = "groupfinder-icon-role-micro-tank-c60",
+  HEALER = "groupfinder-icon-role-micro-heal-c60",
+  DAMAGER = "groupfinder-icon-role-micro-dps-c60",
+  NONE = "groupfinder-icon-role-micro-dps-c60",
 }
+
+Target.PET_ATLAS = "wildbattlepet" -- a pet's badge, where members have their role
 
 local RAID_TARGET_TEXTURE = [[Interface\TargetingFrame\UI-RaidTargetingIcons]]
 local RAID_TARGET_TEXTURE_ROWS = 4
@@ -153,7 +156,12 @@ function Target.GetDisplayName(unit, preview)
   if not preview and Target.IsPlayer(unit) then
     return "You"
   end
-  if IsSecret(name) or type(name) ~= "string" or name == "" then
+  -- A secret name (pets and NPCs under restrictions) can still be shown, but not read or cut:
+  -- it goes through whole, and callers may only hand it to SetText.
+  if IsSecret(name) then
+    return name
+  end
+  if type(name) ~= "string" or name == "" then
     return preview and "Ally" or "..."
   end
   -- First name only (follower / companion NPCs have full names: "Brann Bronzebeard" -> "Brann").
@@ -189,7 +197,7 @@ function Target.GetRoleAtlasFor(role)
 end
 
 function Target.GetRoleAtlas(unit)
-  -- Pets have no group role: no atlas (the HUD draws its pet crest instead).
+  -- Pets have no group role: no atlas (the HUD draws PET_ATLAS instead).
   if unit == "target" and Target.IsExtraUnit(unit) then
     return nil
   end

@@ -24,14 +24,15 @@
 --      unit plate: a health ring (radial_health_{bg,fill,ring,half,spark}.tga) as the portrait's
 --      border (SetSlotRing), the role icon on its bottom, the raid marker on its top and the
 --      class-coloured first name under it (AllyCycleTarget.GetDisplayName; "Dead" / "Offline").
---      A threat glow sits behind the ring (UnitThreatSituation, public status only).
+--      A threat glow sits behind the ring (UnitThreatSituation, public status only). Incoming
+--      heals, shields and the landed-heal animation are PlateFX.lua's.
 --    • The ring's fill is two halves behind rotating half-plane masks. Health is secret: angles
 --      come from UnitHealthPercent curves and ease through hidden status bars (SetRotation takes
 --      secrets); public health (older clients) eases in Lua. Repainted on that unit's HEALTH_EVENTS
 --      (view-local, while open) and every HEALTH_INTERVAL (range, dead, offline).
 --    • Pets, Ally HUD parity and the Party Wheel centre: see .claude/rules/domain-radial-menu.md (View.lua notes).
 --  Does not: Decide what a slice does, store wheels, or bind keys (Secure.lua / Data.lua).
---  Related: Core/RadialMenu/{Data,Secure,PartyWheel,RadialMenu}.lua,
+--  Related: Core/RadialMenu/{Data,Secure,PartyWheel,PlateFX,RadialMenu}.lua,
 --  Core/AllyCycle/{HealthBar,Target}.lua,
 --  Core/Crosshair/AssistedHighlight/Motion.lua,
 --  Core/Runtime/EventRouter.lua,
@@ -244,12 +245,6 @@ local DEAD_TEXT = _G.DEAD or "Dead" -- replaces a dead member's name
 -- UnitThreatSituation 1 / 2 / 3: gaining, high, tanking.
 local THREAT_COLORS = { { 1, 0.85, 0.15 }, { 1, 0.5, 0.1 }, { 1, 0.12, 0.08 } }
 PLATE.MARKER_SIZE = 18 -- raid marker on the ring's top
--- The plates' role badges (the group finder's micro icons), by the Ally HUD's atlas for that role.
-PLATE.ROLE_ATLASES = {
-  ["UI-Frame-TankIcon"] = "groupfinder-icon-role-micro-tank-c60",
-  ["UI-Frame-HealerIcon"] = "groupfinder-icon-role-micro-heal-c60",
-  ["UI-Frame-DpsIcon"] = "groupfinder-icon-role-micro-dps-c60",
-}
 PLATE.GLOW_SIZE = RING_SIZE * 2 -- the slot's selected-glow art at the ring's own glow size
 local healthElapsed = 0
 local lowGlowPhase = 0
@@ -814,6 +809,7 @@ function PaintHealthRing(slot, unit)
   plate.fillL:SetShown(shown)
   plate.fillR:SetShown(shown)
   plate.spark:SetShown(shown and not plate.offline)
+  CM.RadialPlateFX.PaintArcs(plate, not (dead or plate.offline) and unit or nil)
   PaintThreat(plate, unit, dead or plate.offline)
   -- Ally HUD parity: the low-HP glow (its curve's alpha may be secret: vertex colour only; the
   -- pulse is its holder frame's alpha, stepped in OnUpdate) and the raid marker.
@@ -852,6 +848,9 @@ end
 --- Eases each shown ring toward its goal health (every frame while the Party Wheel is open).
 local function StepHealthRing(slot, elapsed)
   local plate = slot.plate
+  if plate and plate:IsShown() then
+    CM.RadialPlateFX.StepArcs(plate)
+  end
   if plate and plate.easedUnit and plate:IsShown() then
     local left, right, spark = EasedRingAngles(plate)
     plate.maskL:SetRotation(left)
@@ -874,7 +873,7 @@ end
 --- A HEALTH_EVENTS event while the Party Wheel is open: repaints that member's ring at
 --- once (the HEALTH_INTERVAL loop alone would leave it up to 0.2 s behind). The loop still
 --- refreshes range / dead state.
-local function OnHealthEvent(_, event, unit)
+local function OnHealthEvent(_, event, unit, action)
   if event == "UNIT_PET" then
     -- A pet came or went: the dots, and a slice that was on it.
     CM.RadialViewRefresh()
@@ -883,15 +882,27 @@ local function OnHealthEvent(_, event, unit)
   if type(unit) ~= "string" or (issecretvalue and issecretvalue(unit)) then
     return
   end
-  for i = 1, lastCount do
-    local slot = slots[i]
+  -- UNIT_COMBAT's action only plays the heal animation; its amount is never read.
+  local combat = event == "UNIT_COMBAT"
+  if combat and (CM.Safe.IsSecret(action) or action ~= "HEAL") then
+    return
+  end
+  local function Handle(slot)
     local plate = slot.plate
-    if plate and plate:IsShown() and plate.unit == unit then
+    if not combat then
       PaintHealthRing(slot, unit)
+    elseif not (slot.dead or plate.offline) then
+      CM.RadialPlateFX.PlayHealFX(plate)
+    end
+  end
+  for i = 1, lastCount do
+    local plate = slots[i].plate
+    if plate and plate:IsShown() and plate.unit == unit then
+      Handle(slots[i])
     end
   end
   if centerPlate and unit == centerSlot.plate.unit then
-    PaintHealthRing(centerSlot, unit)
+    Handle(centerSlot)
   end
 end
 
@@ -900,6 +911,9 @@ local HEALTH_EVENTS = {
   "UNIT_MAXHEALTH",
   "UNIT_THREAT_SITUATION_UPDATE",
   "UNIT_PET",
+  "UNIT_HEAL_PREDICTION",
+  "UNIT_ABSORB_AMOUNT_CHANGED",
+  "UNIT_COMBAT",
 }
 
 -- Health events are only wanted while the Party Wheel is open.
@@ -934,8 +948,8 @@ local function BuildRingFrame(plate, sublevel, file)
 end
 
 -- One half of the fill art (u0..u1 of the canvas) with its own rotating half-plane mask.
-local function BuildRingHalf(plate, u0, u1, point)
-  local fill = plate:CreateTexture(nil, "ARTWORK", nil, 1)
+local function BuildRingHalf(plate, u0, u1, point, sublevel)
+  local fill = plate:CreateTexture(nil, "ARTWORK", nil, sublevel or 1)
   SetRingArt(fill, "health_fill.tga")
   fill:SetTexCoord(u0, u1, 0, 1)
   fill:SetPoint("TOP" .. point, plate, "TOP" .. point)
@@ -985,10 +999,12 @@ local function BuildPlate(slot)
   plate.lowGlow:SetSize(PLATE.GLOW_SIZE, PLATE.GLOW_SIZE)
   plate.lowGlow:SetPoint("CENTER")
   plate.lowGlow:Hide()
-  plate.body = BuildRingFrame(plate, 0, "health_bg.tga")
+  -- Layers: body, heal arc, health fill, its spark, shield arc, gold ring, shield spark.
+  plate.body = BuildRingFrame(plate, -1, "health_bg.tga")
   plate.fillL, plate.maskL = BuildRingHalf(plate, 0, 0.5, "LEFT")
   plate.fillR, plate.maskR = BuildRingHalf(plate, 0.5, 1, "RIGHT")
-  plate.ring = BuildRingFrame(plate, 2, "health_ring.tga")
+  CM.RadialPlateFX.BuildArcs(plate, BuildRingHalf, ART_PATH, RING_TOP_OVERSHOOT)
+  plate.ring = BuildRingFrame(plate, 4, "health_ring.tga")
   plate.easeBars, plate.clampBars = {}, {}
   for side, range in pairs(RING_RANGES.line) do
     plate.easeBars[side] = NewRingBar(plate, range)
@@ -998,11 +1014,12 @@ local function BuildPlate(slot)
   end
   -- The spark TGA is the status bar's widgetstatusbar-spark standing across the band's bottom
   -- (where the fill starts), turned with the sweep.
-  plate.spark = plate:CreateTexture(nil, "ARTWORK", nil, 3)
+  plate.spark = plate:CreateTexture(nil, "ARTWORK", nil, 2)
   plate.spark:SetTexture(ART_PATH .. "health_spark.tga", "CLAMP", "CLAMP")
   plate.spark:SetBlendMode("ADD")
   plate.spark:SetAllPoints()
   plate.spark:Hide()
+  CM.RadialPlateFX.BuildHealFX(plate, RING_ICON)
   local top = CreateFrame("Frame", nil, plate)
   top:SetAllPoints()
   top:SetFrameLevel(plate:GetFrameLevel() + 2)
@@ -1070,12 +1087,12 @@ local function PaintUnitPlate(slot, unit)
   -- Pets carry the paw where members carry their role.
   local atlas
   if IsPetToken(unit) then
-    atlas = "wildbattlepet"
+    atlas = Target.PET_ATLAS
   else
     atlas = Target.GetRoleAtlas(unit)
   end
   if atlas then
-    CM.SetAtlas(plate.role, PLATE.ROLE_ATLASES[atlas] or atlas)
+    CM.SetAtlas(plate.role, atlas)
     plate.role:Show()
   else
     plate.role:Hide()
@@ -1084,6 +1101,7 @@ local function PaintUnitPlate(slot, unit)
   if plate.unit ~= unit or not plate:IsShown() then
     plate.shownPct = nil
     plate.easedUnit = nil
+    CM.RadialPlateFX.Reset(plate)
   end
   plate.unit = unit
   plate:Show()
@@ -1635,6 +1653,7 @@ function CM.RadialViewShown(kind)
     if slot and slot.plate then
       slot.plate.shownPct = nil
       slot.plate.easedUnit = nil
+      CM.RadialPlateFX.Reset(slot.plate)
     end
   end
   centerFxSpell = nil -- replay the centre FlipBook on every open
