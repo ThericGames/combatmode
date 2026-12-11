@@ -280,23 +280,27 @@ local function ApplyName(dead)
     return
   end
   local offline = not namePreview and Target.IsOffline(nameUnit)
+  local text -- may be a secret name outside the preview: only hand it to SetText
   if offline then
-    nameFS:SetText(OFFLINE_TEXT)
+    text = OFFLINE_TEXT
   elseif dead then
-    nameFS:SetText(DEAD_TEXT)
+    text = DEAD_TEXT
   elseif namePreview then
-    nameFS:SetText(PREVIEW_NAME_FORMAT:format(PreviewStage().index or 1))
+    text = PREVIEW_NAME_FORMAT:format(PreviewStage().index or 1)
   else
-    nameFS:SetText(Target.GetDisplayName(nameUnit, namePreview))
+    text = Target.GetDisplayName(nameUnit, namePreview)
   end
+  -- A FontString that held a secret name stays secret (so does its width) until ClearText.
+  if nameFS.ClearText then
+    nameFS:ClearText()
+  end
+  nameFS:SetText(text)
   ApplyNameColor(nameUnit, dead or offline)
   -- The preview swaps names / "Dead" between refreshes: re-measure so the name is never clipped.
-  if namePreview then
-    local text = nameFS:GetText()
-    if text ~= previewShownName then
-      previewShownName = text
-      CM.ApplyAllyCycleHUDLayout()
-    end
+  -- Compare what was set, never GetText(): preview texts are always public.
+  if namePreview and text ~= previewShownName then
+    previewShownName = text
+    CM.ApplyAllyCycleHUDLayout()
   end
 end
 
