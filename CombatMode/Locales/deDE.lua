@@ -960,3 +960,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "Zieh die Markierung an die Stelle, an der sie auf der Namensplakette deines fixierten Ziels erscheinen soll."
 L["Locked Target"] = "Fixiertes Ziel"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "Umschalten (nur Fadenkreuz)"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "Sperrt nur die Einheit unter dem Fadenkreuz. Erneutes Antippen hebt die Sperre auf. Ohne Sperre und ohne Einheit unter dem Fadenkreuz wird dein Ziel aufgehoben."

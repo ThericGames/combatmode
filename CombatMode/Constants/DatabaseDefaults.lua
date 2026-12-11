@@ -230,7 +230,8 @@ return false
     -- Harmful abilities on Reticle Targeting keys also run /startattack on a hostile target.
     startAttackWithAbilities = false,
     -- Target Lock key: "toggle" = lock / tap again to unlock; "switch" = lock the unit under the
-    -- crosshair (replacing any lock), tap with nothing under the crosshair to unlock.
+    -- crosshair (replacing any lock), tap with nothing under the crosshair to unlock;
+    -- "crosshair" = a toggle that only locks the unit under the crosshair, else clears the target.
     targetLockBehavior = "toggle",
     macroInjectionClickCastOnly = false,
     excludeFromTargetingSpells = "",

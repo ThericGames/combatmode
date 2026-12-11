@@ -8,7 +8,8 @@
 --    • Macros (texts only; run from secure proxy buttons, never created in the player's
 --      macro list): CM_ClearTarget/Focus, CM_ToggleFocus{Any,Enemy} + CM_SwitchFocus{Any,Enemy} (Target Lock key)
 --      (Toggle: target-first-then-mouseover on lock, clear focus + target on unlock; Switch: the unit
---      under the crosshair becomes the lock, an empty crosshair unlocks),
+--      under the crosshair becomes the lock, an empty crosshair unlocks; CM_CrosshairFocus{Enemy,Support}:
+--      a toggle that only locks the aimed-at unit and otherwise clears the target),
 --      CM_CycleFocusEnemy{Next,Prev}, CM_CycleFocusAcquire[Strict] (a cycle key with nothing
 --      locked), their Support Mode twins that only take friendly units
 --      (CM_ToggleFocusSupport / CM_SwitchFocusSupport / CM_CycleFocus{Friend,Roster}[All]{Next,Prev}),
@@ -52,6 +53,12 @@ CM.Constants.Macros = {
   -- current one); an empty crosshair unlocks. A friendly / dead unit under
   -- the crosshair is ignored (the lock stays: cleartarget + the focus re-target below restore the same target).
   CM_SwitchFocusEnemy = "/cleartarget [@focus,exists]\n/focus [@mouseover,harm,nodead]; [@mouseover,noexists] none\n/tar [@focus,exists]",
+  -- Target Lock "Toggle (Crosshair Only)" behavior: press to unlock, like Toggle, but only the
+  -- living enemy under the crosshair is ever locked, never the hard target. A press that leaves
+  -- nothing locked (an unlock, or nothing to lock) clears the target, so the key also drops a
+  -- target you are not aiming at. The clear comes after the /focus line and only without a lock:
+  -- clearing first would stop auto-attack on the enemy being locked.
+  CM_CrosshairFocusEnemy = "/focus [@focus,exists] none; [@mouseover,harm,nodead]\n/cleartarget [@focus,noexists]\n/tar [@focus,exists]",
   -- Mouse-wheel Target Lock cycle (nearest / previous enemy, then focus).
   CM_CycleFocusEnemyNext = "/targetenemy [@focus,exists]\n/focus [@target,exists]",
   CM_CycleFocusEnemyPrev = "/targetenemy [@focus,exists] 1\n/focus [@target,exists]",
@@ -72,6 +79,10 @@ CM.Constants.Macros = {
   --    never unlock or move on.
   CM_ToggleFocusSupport = "/cleartarget [@focus,exists]\n/focus [@focus,exists] none; [@target,help]; [@mouseover,help][@softfriend,help]\n/tar [@focus,exists]",
   CM_SwitchFocusSupport = "/cleartarget [@focus,exists]\n/focus [@mouseover,help]; [@mouseover,noexists] none\n/tar [@focus,exists]",
+  --  • Toggle (Crosshair Only): the ally under the crosshair, else the friendly soft target; a
+  --    friendly hard target (an Ally Cycle pick) is not locked, and a press that leaves nobody
+  --    locked clears it.
+  CM_CrosshairFocusSupport = "/focus [@focus,exists] none; [@mouseover,help][@softfriend,help]\n/cleartarget [@focus,noexists]\n/tar [@focus,exists]",
   -- Cycle keys in Support Mode: target the next / previous ally, then lock it. `help` keeps the
   -- lock where it is when the hard target is not an ally. Four pairs, picked by two options
   -- (EnsureFocusCycleMacroText in BindingOverrides.lua).

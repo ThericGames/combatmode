@@ -23,6 +23,7 @@ local SPECS = {
   "spec_radial_slices",
   "spec_radial_routes",
   "spec_strict_crosshair",
+  "spec_lock_crosshair",
   "spec_start_attack",
   "spec_cycle_acquire",
   "spec_lock_attack",

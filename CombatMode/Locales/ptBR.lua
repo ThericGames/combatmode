@@ -951,3 +951,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "Arraste o marcador até onde quer que ele apareça na placa de identificação do seu alvo travado."
 L["Locked Target"] = "Alvo travado"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "Alternar (somente mira)"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "Trava somente a unidade sob a mira. Toque novamente para destravar. Sem trava e sem nada sob a mira, limpa o seu alvo."

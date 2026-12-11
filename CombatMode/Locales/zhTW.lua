@@ -935,3 +935,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "將標記拖到你希望它在鎖定目標名條上顯示的位置。"
 L["Locked Target"] = "鎖定的目標"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "切換（僅準星）"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "只鎖定準星下的單位。再次點按可解除鎖定。沒有鎖定且準星下沒有單位時，會清除你的目標。"
