@@ -11,7 +11,8 @@
 --    • Budget — a plain macro is capped at 255 chars. CM.ComposedMacroBodyBudget(body) = 255 -
 --      #preline - newline - strict additions (editor counter and maxLetters).
 --    • CM.SaveComposedMacro — create/edit the macro (character macro unless Account-Wide
---      Binds) and remember its body in CM.DB.global.composedMacros[name].
+--      Binds) and remember its body in composedMacros[name]: CM.DB.global for a general macro,
+--      CM.DB.char for a character one.
 --    • CM.RebuildComposedMacros — re-edits registered macros whose text no longer matches the
 --      active preline (Auto Target Lock / Strict Crosshair / preline override changes).
 --      Runs from RefreshClickCastMacros and at login; skipped in combat.
@@ -257,50 +258,67 @@ local function NormalizeBody(body)
   return strtrim((body or ""):gsub("\r\n?", "\n"))
 end
 
---- Registry of composed macros: name -> the body the player typed after the preline.
-local function Registry()
-  local global = CM.DB.global
-  global.composedMacros = global.composedMacros or {}
-  return global.composedMacros
+--- Registry of composed macros: name -> the body the player typed after the preline. General
+--- macros are remembered account-wide, character macros per character, so two characters can use
+--- the same name.
+local function Registry(perCharacter)
+  local db = perCharacter and CM.DB.char or CM.DB.global
+  db.composedMacros = db.composedMacros or {}
+  return db.composedMacros
 end
 
---- Body saved for a composed macro (nil when the macro was not made by the composer).
-function CM.GetComposedMacroBody(name)
-  return CM.DB and Registry()[name]
+local function AccountMax()
+  return _G.MAX_ACCOUNT_MACROS or DEFAULT_MAX_ACCOUNT_MACROS
 end
 
 --- Slot index of the macro called `name` (general 1..n, character from MAX_ACCOUNT_MACROS + 1),
 --- or nil. Scans by index so it never depends on name lookups in GetMacroInfo / EditMacro.
-local function MacroIndex(name)
+--- `perCharacter` true or false searches only that list; nil searches general, then character.
+local function MacroIndex(name, perCharacter)
   if not name or name == "" then
     return nil
   end
   local globalCount, charCount = GetNumMacros()
-  local accountMax = _G.MAX_ACCOUNT_MACROS or DEFAULT_MAX_ACCOUNT_MACROS
-  for i = 1, globalCount do
-    if GetMacroInfo(i) == name then
-      return i
+  local accountMax = AccountMax()
+  if perCharacter ~= true then
+    for i = 1, globalCount do
+      if GetMacroInfo(i) == name then
+        return i
+      end
     end
   end
-  for i = accountMax + 1, accountMax + charCount do
-    if GetMacroInfo(i) == name then
-      return i
+  if perCharacter ~= false then
+    for i = accountMax + 1, accountMax + charCount do
+      if GetMacroInfo(i) == name then
+        return i
+      end
     end
   end
   return nil
 end
 
+--- Body saved for a composed macro (nil when the macro was not made by the composer).
+function CM.GetComposedMacroBody(name)
+  local index = CM.DB and MacroIndex(name)
+  if not index then
+    return nil
+  end
+  return Registry(index > AccountMax())[name]
+end
+
 --- Edits `editing` in place (renaming it when `name` differs), else creates a new macro.
 local function WriteMacro(name, body, text, editing, onDone)
   local index = MacroIndex(editing or name)
+  local perCharacter
   if index then
+    perCharacter = index > AccountMax()
     EditMacro(index, name, nil, text)
     if editing and editing ~= name then
-      Registry()[editing] = nil
+      Registry(perCharacter)[editing] = nil
     end
   else
     local globalCount, charCount = GetNumMacros()
-    local perCharacter = not CM.DB.char.useGlobalBindings
+    perCharacter = not CM.DB.char.useGlobalBindings
     local limit, count
     if perCharacter then
       limit, count = _G.MAX_CHARACTER_MACROS or DEFAULT_MAX_CHARACTER_MACROS, charCount
@@ -316,7 +334,7 @@ local function WriteMacro(name, body, text, editing, onDone)
     end
     CreateMacro(name, QUESTION_MARK_ICON, text, perCharacter)
   end
-  Registry()[name] = body
+  Registry(perCharacter)[name] = body
   RememberPrelines()
   if onDone then
     onDone()
@@ -332,8 +350,8 @@ function CM.DeleteComposedMacro(name, onDone)
   local index = MacroIndex(name)
   if index then
     DeleteMacro(index)
+    Registry(index > AccountMax())[name] = nil
   end
-  Registry()[name] = nil
   if onDone then
     onDone()
   end
@@ -382,7 +400,30 @@ function CM.SaveComposedMacro(name, body, onDone, editing)
   return true
 end
 
+local MatchingPreline -- defined below
+
 local overflowWarned = {} -- session-only; avoids spamming the same warning
+
+--- Before 5.6.1 every composed body was saved account-wide. A character macro takes over the
+--- entry of its name only while it still holds that body: otherwise the entry is another
+--- character's.
+local function AdoptCharacterMacros()
+  local own = Registry(true)
+  for name, body in pairs(Registry(false)) do
+    local index = own[name] == nil and MacroIndex(name, true)
+    local current = index and GetMacroBody(index)
+    if current then
+      local pre = MatchingPreline(current)
+      local tail = pre and strtrim(current:sub(#pre + 1))
+      if
+        current == CM.ComposeMacroText(body)
+        or (tail and (tail == body or tail == StrictBody(body)))
+      then
+        own[name] = body
+      end
+    end
+  end
+end
 
 --- Re-edits composed macros whose body no longer matches the active preline.
 function CM.RebuildComposedMacros()
@@ -390,29 +431,32 @@ function CM.RebuildComposedMacros()
     return
   end
   RememberPrelines()
+  AdoptCharacterMacros()
   if InCombatLockdown() then
     return
   end
-  for name, body in pairs(Registry()) do
-    local current = GetMacroInfo(name) and GetMacroBody(name)
-    -- Skip macros the player deleted, or rewrote so they no longer open with a preline
-    -- (also protects a same-named macro on another character).
-    if current and CM.IsComposedMacroBody(current) then
-      local text = CM.ComposeMacroText(body)
-      if #text > MACRO_MAX then
-        if not overflowWarned[name] then
-          overflowWarned[name] = true
-          Say(
-            format(
-              L["Macro “%s” no longer fits with the current preline; edit it from Reticle Targeting Macros."],
-              name
+  for _, perCharacter in ipairs({ false, true }) do
+    for name, body in pairs(Registry(perCharacter)) do
+      local index = MacroIndex(name, perCharacter)
+      local current = index and GetMacroBody(index)
+      -- Skip macros the player deleted, or rewrote so they no longer open with a preline.
+      if current and CM.IsComposedMacroBody(current) then
+        local text = CM.ComposeMacroText(body)
+        if #text > MACRO_MAX then
+          if not overflowWarned[name] then
+            overflowWarned[name] = true
+            Say(
+              format(
+                L["Macro “%s” no longer fits with the current preline; edit it from Reticle Targeting Macros."],
+                name
+              )
             )
-          )
-        end
-      else
-        overflowWarned[name] = nil
-        if current ~= text then
-          EditMacro(name, nil, nil, text)
+          end
+        else
+          overflowWarned[name] = nil
+          if current ~= text then
+            EditMacro(index, nil, nil, text)
+          end
         end
       end
     end
@@ -458,7 +502,7 @@ end
 
 --- The preline `body` opens with, among Action Combat Mode's targeting prelines (the active one,
 --- defaults, saved overrides and, unless `skipHistory`, previously used ones), or nil.
-local function MatchingPreline(body, skipHistory)
+function MatchingPreline(body, skipHistory)
   if type(body) ~= "string" or body == "" then
     return nil
   end
@@ -494,16 +538,24 @@ function CM.RebuildUnregisteredMacros()
   if active == "" then
     return
   end
-  local registry = Registry()
-  for _, macro in ipairs(CM.EnumerateMacros()) do
+  local globalCount, charCount = GetNumMacros()
+  local accountMax = AccountMax()
+  local function Swap(index, registry)
+    local name, _, body = GetMacroInfo(index)
     -- Not the history: an old custom preline can be an everyday line the player typed here.
-    local pre = MatchingPreline(macro.body, true)
-    if pre and pre ~= active and registry[macro.name] == nil then
-      local text = active .. macro.body:sub(#pre + 1)
+    local pre = MatchingPreline(body, true)
+    if pre and pre ~= active and registry[name] == nil then
+      local text = active .. body:sub(#pre + 1)
       if #text <= MACRO_MAX then
-        EditMacro(macro.name, nil, nil, text)
+        EditMacro(index, nil, nil, text)
       end
     end
+  end
+  for i = 1, globalCount do
+    Swap(i, Registry(false))
+  end
+  for i = accountMax + 1, accountMax + charCount do
+    Swap(i, Registry(true))
   end
 end
 
@@ -518,7 +570,8 @@ function CM.GetEditableMacroBody(name)
   if saved then
     return saved
   end
-  local body = GetMacroInfo(name) and GetMacroBody(name)
+  local index = MacroIndex(name)
+  local body = index and GetMacroBody(index)
   local pre = MatchingPreline(body)
   if not pre then
     return nil

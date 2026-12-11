@@ -226,6 +226,40 @@ function Stub.NewEnv(build)
   end
   env.hooksecurefunc = Noop
   env.CombatModeDB = {}
+  env.UnitName = function()
+    return "Tester"
+  end
+  env.GetRealmName = function()
+    return "Realm"
+  end
+
+  -- Macro lists by slot index: general from 1, character from 121. Specs fill env.macros.
+  env.macros = {}
+  env.MAX_ACCOUNT_MACROS = 120
+  env.GetNumMacros = function()
+    local general, character = 0, 0
+    for index in pairs(env.macros) do
+      if index > 120 then
+        character = character + 1
+      else
+        general = general + 1
+      end
+    end
+    return general, character
+  end
+  env.GetMacroInfo = function(index)
+    local macro = env.macros[index]
+    if macro then
+      return macro.name, 134400, macro.body
+    end
+  end
+  env.GetMacroBody = function(index)
+    return env.macros[index] and env.macros[index].body
+  end
+  env.EditMacro = function(index, name, _, body)
+    local macro = env.macros[index]
+    macro.name, macro.body = name or macro.name, body or macro.body
+  end
 
   local absent = {}
   if isRetail or isForever then

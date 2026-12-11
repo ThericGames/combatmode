@@ -386,6 +386,16 @@ function CM.InitDatabase()
     sv.char = {}
   end
   local charKey = GetCharKey()
+  -- 5.6.1: Account-Wide Binds became on by default in 5.4.6. AceDB (before 4.0.0) never saved a
+  -- value equal to the default, so a character it knows with no saved toggle had it off.
+  -- Keep this above the migration below, which creates the entry for a new character.
+  local profileKeys = type(sv.profileKeys) == "table" and sv.profileKeys or {}
+  if sv.char[charKey] ~= nil or profileKeys[charKey] ~= nil then
+    sv.char[charKey] = sv.char[charKey] or {}
+    if sv.char[charKey].useGlobalBindings == nil then
+      sv.char[charKey].useGlobalBindings = false
+    end
+  end
   -- Minimum Zoom and the crosshair's Vertical Position became per-character settings: every
   -- character that exists now inherits the old account-wide value once, before the merge fills
   -- in the defaults; characters created later start from the defaults.

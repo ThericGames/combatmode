@@ -13,6 +13,7 @@ local SPECS = {
   "spec_locale",
   "spec_user_condition",
   "spec_db",
+  "spec_composed_macros",
   "spec_ping_cursor",
   "spec_focus_frame",
   "spec_chat_unlock",

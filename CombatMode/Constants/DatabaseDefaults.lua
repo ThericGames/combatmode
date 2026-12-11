@@ -19,7 +19,8 @@
 --      Action Camera profile keys once after merge and turns a saved dynamicPitch = false into
 --      dynamicPitchStrength 0.
 --    • global.composedMacros maps macro name -> the body the Macro Composer wrote after the
---      preline (ComposedMacros.lua auto-rebuilds those macros when the preline changes).
+--      preline (ComposedMacros.lua auto-rebuilds those macros when the preline changes);
+--      char.composedMacros is the same for character macros.
 --    • DefaultBindings seeds button1/2 + shift/ctrl/alt mouse slots and Mouse Look toggle.
 --  Does not: Migrate saved data or apply CVars/bindings at runtime (CVarManager does).
 --  Related: Core/Runtime/Runtime.lua, Core/Runtime/CVarManager.lua,
@@ -235,6 +236,7 @@ return false
     excludeFromTargetingSpells = "",
     castAtCursorSpells = "",
     -- click casting
+    composedMacros = {},
     useGlobalBindings = true,
     bindings = DefaultBindings,
     -- Support Mode (enable = keybind bound; Core/ClickCasting/SupportMode.lua)

@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Strict Crosshair** no longer blocks spells cast around you, such as War Stomp or Thunder Clap.
 - The help tooltip for **Start Auto Attack With Abilities** now shows up.
 - Switching **Account-Wide Binds** no longer leaves a click doing its old action when that click is turned off in the other set.
+- Characters you hadn't played in a long time keep their own click casting instead of switching to **Account-Wide Binds**. If one already switched, turn that option off on it.
+- A **Macro Composer** macro is no longer overwritten by another character's macro of the same name.
 
 ## [5.6.0] - 2026-12-05
 
