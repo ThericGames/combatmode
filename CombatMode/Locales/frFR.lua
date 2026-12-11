@@ -967,3 +967,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "Faites glisser le marqueur là où vous voulez le voir sur la barre d'info de votre cible verrouillée."
 L["Locked Target"] = "Cible verrouillée"
 L["X: %d   Y: %d"] = "X : %d   Y : %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "Basculer (réticule uniquement)"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "Verrouille uniquement l'unité sous le réticule. Appuyez à nouveau pour déverrouiller. Sans verrouillage et sans rien sous le réticule, efface votre cible."

@@ -1039,3 +1039,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "Перетащите метку туда, где она должна отображаться на индикаторе здоровья захваченной цели."
 L["Locked Target"] = "Захваченная цель"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "Переключить (только прицел)"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "Захватывает только цель под прицелом. Повторное нажатие снимает захват. Если захвата нет и под прицелом никого нет, сбрасывает вашу цель."

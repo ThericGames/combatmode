@@ -13,10 +13,10 @@
 --    • Proxy macros (Clear Target, pings, markers) and which keys skip the proxy: see .claude/rules/domain-click-casting.md (BindingOverrides.lua notes).
 --    • ApplyGroundCastKeyOverrides — keyboard keys click the same proxy so prelines run
 --      for ACTIONBUTTON + MULTIACTIONBAR1–7 (CM.Constants.ClickCastBars).
---    • ApplyToggleFocusTargetBinding — Action Combat Mode Target Lock keybind; its macro is chosen from
---      char.targetLockBehavior (Toggle / Switch Target) (always clears
---      override owner first so stolen keys cannot leave a stale click override). No-ops
---      install when char.reticleTargeting is off (CM.IsTargetLockEnabled).
+--    • ApplyToggleFocusTargetBinding — Target Lock keybind; macro from char.targetLockBehavior
+--      (Toggle / Switch Target / Crosshair Only); clears its overrides first so a stolen key
+--      leaves nothing stale. Reticle Targeting off (CM.IsTargetLockEnabled false): it only
+--      clears, since Target Lock needs the reticle.
 --    • Mid-combat RefreshClickCastMacros / ApplyGroundCastKeyOverrides /
 --      ApplyToggleFocusTargetBinding set a pending flag; EventRouter flushes on
 --      PLAYER_REGEN_ENABLED via FlushPendingClickCastRefresh (silent; BindingQueue
@@ -294,29 +294,27 @@ function CM.UpdateFocusCycleWheelBindings()
   CM.ApplyCycleFocusBindings()
 end
 
---- Support Mode text of the Target Lock key / Toggle Focus actions: friendly units only, same
---- Target Lock Behavior (Toggle / Switch Target).
-local function SupportFocusMacroText()
-  local macros_const = CM.Constants.Macros
-  if CM.DB.char.targetLockBehavior == "switch" then
-    return macros_const.CM_SwitchFocusSupport
-  end
-  return macros_const.CM_ToggleFocusSupport
+-- char.targetLockBehavior -> the Target Lock key's macros (CM.Constants.Macros keys): `enemy`
+-- outside Support Mode, `support` (friendly units only) in it. Anything else means Toggle.
+local FOCUS_BEHAVIOR_MACRO_KEYS = {
+  toggle = { enemy = "CM_ToggleFocusEnemy", support = "CM_ToggleFocusSupport" },
+  switch = { enemy = "CM_SwitchFocusEnemy", support = "CM_SwitchFocusSupport" },
+  crosshair = { enemy = "CM_CrosshairFocusEnemy", support = "CM_CrosshairFocusSupport" },
+}
+
+--- Text of the Target Lock key / Toggle Focus actions for the saved Target Lock Behavior
+--- (Toggle / Switch Target / Toggle (Crosshair Only)); `support` = the Support Mode text.
+local function FocusMacroText(support)
+  local keys = FOCUS_BEHAVIOR_MACRO_KEYS[CM.DB.char.targetLockBehavior]
+    or FOCUS_BEHAVIOR_MACRO_KEYS.toggle
+  return CM.Constants.Macros[support and keys.support or keys.enemy]
 end
 
 local function UpdateToggleFocusTargetMacroText()
   if not ToggleFocusTargetButton then
     return
   end
-  local char_config = CM.DB.char
-  local macros_const = CM.Constants.Macros
-  local macroText
-  if char_config.targetLockBehavior == "switch" then
-    macroText = macros_const.CM_SwitchFocusEnemy
-  else
-    macroText = macros_const.CM_ToggleFocusEnemy
-  end
-  CM.SetModeMacroText(ToggleFocusTargetButton, macroText, SupportFocusMacroText())
+  CM.SetModeMacroText(ToggleFocusTargetButton, FocusMacroText(false), FocusMacroText(true))
 end
 
 -- BuildClickCastMacroText moved to TargetingMacroBuilder.lua
@@ -583,17 +581,13 @@ local ACTION_MACRO_TEXTS = {
   PETATTACK = CM.Constants.Macros.CM_PetAttack,
   LOCKANDATTACK = CM.Constants.Macros.CM_LockAndAttack,
 }
--- Toggle Focus click-cast actions follow Target Lock Behavior (Toggle / Switch Target).
-local FOCUS_ACTION_MACRO_KEYS = {
-  TOGGLEFOCUSENEMY = { toggle = "CM_ToggleFocusEnemy", switch = "CM_SwitchFocusEnemy" },
-}
+-- Toggle Focus click-cast actions follow Target Lock Behavior, like the Target Lock key.
+local FOCUS_ACTIONS = { TOGGLEFOCUSENEMY = true }
 -- Second return: the Support Mode text, or nil for the same one in both modes. Toggle Focus
 -- actions lock friendly units there; Lock and Attack only attacks, so the ally lock stays.
 local function ActionMacroText(value)
-  local focus = FOCUS_ACTION_MACRO_KEYS[value]
-  if focus then
-    local behavior = CM.DB.char.targetLockBehavior == "switch" and "switch" or "toggle"
-    return CM.Constants.Macros[focus[behavior]], SupportFocusMacroText()
+  if FOCUS_ACTIONS[value] then
+    return FocusMacroText(false), FocusMacroText(true)
   end
   -- The attack actions target like a preline does, so Strict Crosshair covers them too.
   local text = ACTION_MACRO_TEXTS[value]

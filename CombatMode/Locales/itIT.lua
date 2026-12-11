@@ -959,3 +959,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "Trascina l'indicatore dove vuoi che appaia sulla barra del nome del bersaglio bloccato."
 L["Locked Target"] = "Bersaglio bloccato"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "Attiva/disattiva (solo mirino)"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "Blocca solo l'unità sotto il mirino. Premi di nuovo per sbloccare. Senza blocco e senza nulla sotto il mirino, deseleziona il bersaglio."

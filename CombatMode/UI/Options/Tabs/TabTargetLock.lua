@@ -6,7 +6,7 @@
 --  (its cog opens the position editor) and the While Locked checklist (camera pull /
 --  hide focus frame).
 --  Architecture / how it works:
---    • DB.char: targetLockBehavior (toggle / switch), autoTargetLockOnAttack +
+--    • DB.char: targetLockBehavior (toggle / switch / crosshair), autoTargetLockOnAttack +
 --      supportModeAutoTargetLock (one dropdown: Off / Enemies / Enemies + allies; Off <-> on
 --      confirms a reload).
 --    • DB.global: hideFocusFrame (FocusFrameVisibility), showTargetLockMarker,
@@ -34,8 +34,9 @@ local UI = CM.UI
 local TARGET_LOCK_BEHAVIOR_VALUES = {
   toggle = L["Toggle"],
   switch = L["Switch Target"],
+  crosshair = L["Toggle (Crosshair Only)"],
 }
-local TARGET_LOCK_BEHAVIOR_ORDER = { "toggle", "switch" }
+local TARGET_LOCK_BEHAVIOR_ORDER = { "toggle", "crosshair", "switch" }
 
 local RELOAD_CONFIRM = L["A UI Reload is required when making this change. Proceed?"]
 
@@ -173,11 +174,16 @@ UI.Options.AddTab({
             value = L["Locks your target, or the unit under the crosshair. Tap again to unlock."],
           },
           {
+            label = L["Toggle (Crosshair Only)"],
+            value = L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."],
+          },
+          {
             label = L["Switch Target"],
             value = L["Locks the unit under the crosshair, replacing any current lock. Tap with nothing under the crosshair to unlock. Aiming at the unit you already locked keeps the lock."],
           },
         },
       },
+      newFeatureFlag = true,
       values = TARGET_LOCK_BEHAVIOR_VALUES,
       order = TARGET_LOCK_BEHAVIOR_ORDER,
       get = function()

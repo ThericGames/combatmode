@@ -838,3 +838,8 @@ L["Marker Position"] = true
 L["Drag the marker to where you want it to show on your locked target's nameplate."] = true
 L["Locked Target"] = true
 L["X: %d   Y: %d"] = true
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = true
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  true

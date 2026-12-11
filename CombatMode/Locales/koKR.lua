@@ -985,3 +985,8 @@ L["Drag the marker to where you want it to show on your locked target's nameplat
   "고정한 대상의 이름표에서 표시하고 싶은 위치로 징표를 끌어다 놓으세요."
 L["Locked Target"] = "고정된 대상"
 L["X: %d   Y: %d"] = "X: %d   Y: %d"
+
+-- TabTargetLock.lua: Target Lock Behavior, Toggle (Crosshair Only)
+L["Toggle (Crosshair Only)"] = "전환 (조준점만)"
+L["Locks only the unit under the crosshair. Tap again to unlock. With no lock and nothing under the crosshair, it clears your target."] =
+  "조준점 아래의 유닛만 고정합니다. 다시 누르면 해제됩니다. 고정이 없고 조준점 아래에 아무것도 없으면 대상을 해제합니다."
