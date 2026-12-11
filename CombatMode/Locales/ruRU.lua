@@ -507,6 +507,13 @@ L["The ally under your crosshair comes before your friendly target, such as an A
 L["Your selected target comes first."] = "Сначала выбранная цель."
 L["Tap to toggle Support Mode on or off."] =
   "Нажатие переключает режим поддержки."
+L["Hold Support Mode Key"] = "Удерживать клавишу режима поддержки"
+L["Support Mode stays on only while you hold its key."] =
+  "Режим поддержки включён, только пока вы удерживаете его клавишу."
+L["Support Mode turns on when you press the key and off when you release it."] =
+  "Режим поддержки включается при нажатии клавиши и выключается, когда вы её отпускаете."
+L["Each press turns Support Mode on or off."] =
+  "Каждое нажатие включает или выключает режим поддержки."
 L["Support Bar Page"] = "Страница панели поддержки"
 L["The action bar shown in Support Mode."] =
   "Панель команд, показываемая в режиме поддержки."

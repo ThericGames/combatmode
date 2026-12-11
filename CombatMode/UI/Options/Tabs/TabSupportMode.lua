@@ -1,10 +1,10 @@
 ---------------------------------------------------------------------------------------
 --  UI/Options/Tabs/TabSupportMode.lua — OPTIONS TAB — Support Mode
 ---------------------------------------------------------------------------------------
---  What it does: Support Mode keybind (a toggle), Self-Cast keybind (a hold), the support bar
---  page and nameplates dropdowns, then Prioritize Crosshair Target and the Cycle Lock Order
---  dropdown. An unbound Support Mode key disables it. (Auto Lock Allies lives in the Auto Target
---  Lock dropdown on the Target Lock tab; the vignette tint is always on.)
+--  What it does: Support Mode keybind (a toggle, or a hold with Hold Support Mode Key), Self-Cast
+--  keybind (a hold), the support bar page and nameplates dropdowns, then Prioritize Crosshair
+--  Target and the Cycle Lock Order dropdown. An unbound Support Mode key disables it. (Auto Lock
+--  Allies is in the Auto Target Lock dropdown on the Target Lock tab; the vignette is always on.)
 --  (The Support crosshair color and texture are on the Crosshair tab: Crosshair Appearance editor and Reaction Colors:
 --  textures.)
 --  Architecture / how it works:
@@ -125,6 +125,35 @@ UI.Options.AddTab({
           CM.AssignNamedKeybind(BIND_NAME, key)
           Apply()
         end)
+      end,
+      disabled = ReticleTargetingOff,
+      watermarkWhenDisabled = ReticleTargetingNotice,
+    })
+    ctx:Toggle({
+      label = L["Hold Support Mode Key"],
+      desc = L["Support Mode stays on only while you hold its key."],
+      helpTooltip = {
+        title = L["Hold Support Mode Key"],
+        stacked = true,
+        lines = {
+          {
+            label = L["On"],
+            value = L["Support Mode turns on when you press the key and off when you release it."],
+          },
+          { label = L["Off"], value = L["Each press turns Support Mode on or off."] },
+        },
+      },
+      charSpecific = true,
+      newFeatureFlag = true,
+      get = function()
+        return CM.DbBool(CM.DB.char.supportModeHold, false)
+      end,
+      set = function(value)
+        CM.DB.char.supportModeHold = value and true or false
+        -- The key's snippet reads this from an attribute (stored after combat when in combat).
+        if CM.ApplySupportModeBinding then
+          CM.ApplySupportModeBinding()
+        end
       end,
       disabled = ReticleTargetingOff,
       watermarkWhenDisabled = ReticleTargetingNotice,

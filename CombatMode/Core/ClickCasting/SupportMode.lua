@@ -16,7 +16,8 @@
 --      right one into macrotext, so the swap works in combat.
 --    • CombatModeSupportModeKey (SecureActionButtonTemplate, type macro) runs
 --      /changeactionbar <page> for the page swap, the only secure way to page in combat.
---      The key is a toggle: each press flips the mode, the release does nothing.
+--      The key is a toggle: each press flips the mode, the release does nothing. With
+--      char.supportModeHold (attribute smhold = 1) it is a hold: on while the key is down.
 --    • Self-cast hold key (CombatModeSupportModeSelfKey, its own keybind): while it is down
 --      (attribute smself = 1) and the mode is on, proxies that hold a third text (sm-self:
 --      /cast [@player] <spell>, helpful spells on click-cast buttons only) run that one. Its
@@ -107,18 +108,36 @@ local SWAP = [[
   owner:CallMethod("SupportModeChanged")
 ]]
 
--- The key toggles the mode on its press; the release is dropped. The button keeps useOnKeyDown
--- set, so its own macro (the page swap) runs on that press whatever ActionButtonUseKeyDown says.
--- (A hold-to-stay-on behavior existed before release and was removed as not useful.)
+-- By default the key toggles the mode on its press; the release is dropped. The button keeps
+-- useOnKeyDown set, so its own macro (the page swap) runs on that press whatever
+-- ActionButtonUseKeyDown says.
+-- Hold Support Mode Key (attribute smhold = 1; a hold behavior existed before release, was
+-- removed as not useful, and came back as an option on a player's request): the mode is on while
+-- the key is down. The release then has to run the macro too (the way back to page 1), so each
+-- click that changes the mode sets useOnKeyDown for itself: true on the press, false on the
+-- release. A click that changes nothing is dropped: a repeated release, or a press with the mode
+-- still on (the option was turned on in the mode); the release that follows it leaves the mode.
 local KEY_PRE = [[
-  if not down then
-    return false
-  end
   local owner = owner or self
-  local want = owner:GetAttribute("sm") ~= 1
+  local on = owner:GetAttribute("sm") == 1
+  local want
+  if owner:GetAttribute("smhold") == 1 then
+    want = down and true or false
+    if want == on then
+      return false
+    end
+    self:SetAttribute("useOnKeyDown", want)
+  else
+    if not down then
+      return false
+    end
+    want = not on
+  end
   ]] .. SWAP .. [[
   self:SetAttribute("macrotext", owner:GetAttribute(want and "smenter" or "smexit"))
 ]]
+-- For tests/spec_support_hold.lua, which runs the snippet against plain tables.
+CM.SupportModeKeySnippet = KEY_PRE
 
 local FORCE_OFF = "local owner = self\nlocal want = false\n" .. SWAP
 
@@ -323,6 +342,9 @@ local function ApplyImpl()
   end
   local page = CM.GetSupportModePage()
   KeyButton:SetAttribute("useOnKeyDown", true)
+  -- Hold Support Mode Key: read by the key's snippet, so a change in combat applies after it.
+  local char = CM.DB and CM.DB.char
+  Handler:SetAttribute("smhold", char and CM.DbBool(char.supportModeHold, false) and 1 or 0)
   -- The key's macro (run on the press, in or out of combat) also drops a Target Lock that the new
   -- mode can't use: a hostile one entering, a friendly one leaving. The page swap is optional.
   Handler:SetAttribute(

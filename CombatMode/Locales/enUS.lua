@@ -406,6 +406,10 @@ L["The ally under your crosshair comes before your friendly target, such as an A
   true
 L["Your selected target comes first."] = true
 L["Tap to toggle Support Mode on or off."] = true
+L["Hold Support Mode Key"] = true
+L["Support Mode stays on only while you hold its key."] = true
+L["Support Mode turns on when you press the key and off when you release it."] = true
+L["Each press turns Support Mode on or off."] = true
 L["Support Bar Page"] = true
 L["The action bar shown in Support Mode."] = true
 L["Don't Swap"] = true

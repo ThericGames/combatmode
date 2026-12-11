@@ -450,6 +450,12 @@ L["The ally under your crosshair comes before your friendly target, such as an A
   "準星下的友方優先於你的友方目標（例如用友方循環選中的目標）。"
 L["Your selected target comes first."] = "優先已選取的目標。"
 L["Tap to toggle Support Mode on or off."] = "點按以開啟或關閉輔助模式。"
+L["Hold Support Mode Key"] = "按住輔助模式按鍵"
+L["Support Mode stays on only while you hold its key."] =
+  "僅在按住按鍵時保持輔助模式。"
+L["Support Mode turns on when you press the key and off when you release it."] =
+  "按下按鍵時開啟輔助模式，放開時關閉。"
+L["Each press turns Support Mode on or off."] = "每次按下都會開啟或關閉輔助模式。"
 L["Support Bar Page"] = "輔助快捷列頁"
 L["The action bar shown in Support Mode."] = "輔助模式中顯示的快捷列。"
 L["Don't Swap"] = "不切換"
