@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed a sudden turn on the first mouse movement after enabling **Mouse Look**. The cursor returns to its previous position on unlock.
 - Pets and other allies whose names the game hides from addons now show their name instead of "...".
 - **Strict Crosshair** no longer blocks spells cast around you, such as War Stomp or Thunder Clap.
 - The help tooltip for **Start Auto Attack With Abilities** now shows up.

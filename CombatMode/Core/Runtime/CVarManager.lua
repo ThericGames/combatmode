@@ -4,8 +4,7 @@
 --  What it does: Single owner of Combat Mode CVar writes. Captures/restores
 --  priorCVarSnapshot, merges reticleTargetingCVarOverrides into effective reticle
 --  values, applies Mouse Look camera prefs (shoulder + MS on lock/unlock; sticky
---  dynamic pitch via SetDynamicPitch), Target Focus sync, mouselook turn speed (plus the
---  one-frame camera speed dip FreeLook uses for cursor centering), Interaction HUD
+--  dynamic pitch via SetDynamicPitch), Target Focus sync, mouselook turn speed, Interaction HUD
 --  SoftTarget subset, and CursorFreelookCentering / CursorCenteredYPos helpers for
 --  FreeLook + Crosshair.
 --  Architecture / how it works:
@@ -14,14 +13,14 @@
 --      RestorePriorCVars used by Uninstall; restoringCVars suppresses re-snapshot.
 --      N.B. a populated priorCVarSnapshot in the DB is never overwritten (prevents
 --      contaminating the snapshot with CM's own CVar values on subsequent logins).
---    • Reticle presets, Selection Circle, Dynamic Pitch, minimum zoom, shoulder and the speed dip: see .claude/rules/domain-runtime.md (CVarManager.lua notes).
+--    • Reticle presets, Selection Circle, Dynamic Pitch, minimum zoom, and shoulder: see .claude/rules/domain-runtime.md (CVarManager.lua notes).
 --    • Strict Crosshair Targeting forces SoftTargetEnemy 0 (beats the CVar editor override).
 --    • ApplyMouseLookCamera / ClearMouseLookCamera — lock vs unlock (shoulder; MS via gate).
 --    • SetShoulderOffset — tweens test_cameraOverShoulder with Vignette duration.
 --    • SyncTargetFocusFromFocusUnit — Autofocus Locked Target (kept with DynamicCam;
 --      forces MS off while focus+option active unless Motion Sickness Protection).
 --    • ConfigStickyCrosshair: Blizzard-reset helper for Uninstall only.
---    • SetCursorFreelookCenteringCVar + SetCursorCenteredYPos — FreeLook bounce + Y sync.
+--    • SetCursorFreelookCenteringCVar + SetCursorCenteredYPos — FreeLook centering + Y sync.
 --    • SyncSupportModeNameplates — Support Mode's enemy → friendly nameplate swap; the player's
 --      values wait in global.supportModeSavedNameplates until the mode ends (or Uninstall).
 --      ApplySupportModePetNameplates — pet / minion nameplates hidden as a standing setting
@@ -72,8 +71,6 @@ local restoringCVars = false
 -- True after CapturePriorCVarSnapshot this login; Ensure becomes a no-op so Rematch
 -- / later SetCVar cannot overwrite the pre-apply snapshot with CM values.
 local sessionSnapshotCaptured = false
--- Camera speed dip state (see CM.BeginCameraSpeedDip): one shared table, never reallocated.
-local CAMERA_SPEED_DIP_NAMES = { "cameraYawMoveSpeed", "cameraPitchMoveSpeed" }
 -- Set of the HUD-replaced soft-target icon CVars (CM.Constants.InteractionHUDIconCVarNames).
 local ICON_CVAR_SET = {}
 for _, iconName in ipairs(CM.Constants.InteractionHUDIconCVarNames) do
@@ -94,9 +91,6 @@ local function IsIconReplaced(name)
   end
   return npcs and objects
 end
-
-local cameraSpeedDipPending = false
-local cameraSpeedDipRestore = {} -- CVar name -> value to restore, valid while pending
 
 local function SnapshotIsPopulated(snap)
   return type(snap) == "table" and next(snap) ~= nil
@@ -178,8 +172,6 @@ function CM.RestorePriorCVars()
   local globalDB = CM.DB and CM.DB.global
   local snap = globalDB and globalDB.priorCVarSnapshot
   restoringCVars = true
-  -- A pending speed dip must not put its saved speeds back over the restored snapshot.
-  cameraSpeedDipPending = false
   -- Nameplates Support Mode swapped are not in the snapshot; put the player's own back.
   CM.SyncSupportModeNameplates(true)
   CM.ApplySupportModePetNameplates(true)
@@ -428,61 +420,6 @@ function CM.ApplyReticleSelectionCircleCVars()
   end
 end
 
--- Camera speed dip (FreeLookController's cursor-centering bounce, issue 189). The engine
--- applies the CursorFreelookCentering warp as a Mouse Look turn scaled by
--- cameraYaw/PitchMoveSpeed, so the controller dips both to a floor for the one frame its
--- MouselookStart runs in and restores them on the next frame. The saved values live here and
--- are kept out of the prior-CVar snapshot (the snapshot is taken before the dip writes). While
--- a dip is pending, CM.SetCVar on these two names updates the value to restore instead of
--- writing, so a speed change made in that frame (SetMouseLookSpeed, the speed slider) is not
--- undone by the deferred restore. State lives at the top of the file (no per-lock allocation).
-local function IsCameraSpeedDipName(name)
-  return name == CAMERA_SPEED_DIP_NAMES[1] or name == CAMERA_SPEED_DIP_NAMES[2]
-end
-
---- Dips cameraYaw/PitchMoveSpeed to `speed` until EndCameraSpeedDip. Returns true while a dip
---- is in effect: started now, or already pending from a same-frame re-lock (which keeps the
---- first saved values rather than reading the dip value back as the value to restore).
---- Returns false when the client rejected the value (the 0.1 floor was measured on 12.x only;
---- Classic clamps are unknown): the speeds are left as they were and the caller should skip
---- the centering bounce, since the warp would then turn the camera at full speed.
-function CM.BeginCameraSpeedDip(speed)
-  if cameraSpeedDipPending then
-    return true
-  end
-  -- Snapshot first so it can never record the dip value as the player's own setting.
-  CM.EnsurePriorCVarSnapshot()
-  for _, name in ipairs(CAMERA_SPEED_DIP_NAMES) do
-    cameraSpeedDipRestore[name] = GetCVar(name)
-  end
-  cameraSpeedDipPending = true
-  for _, name in ipairs(CAMERA_SPEED_DIP_NAMES) do
-    SetCVar(name, speed)
-    if tonumber(GetCVar(name)) ~= speed then
-      CM.DebugPrint("Camera speed dip rejected by the client for " .. name .. "; skipping bounce.")
-      CM.EndCameraSpeedDip()
-      return false
-    end
-  end
-  return true
-end
-
---- Restores the speeds saved by BeginCameraSpeedDip (or the value CM.SetCVar was given for
---- them while the dip was pending). No-op when no dip is pending.
-function CM.EndCameraSpeedDip()
-  if not cameraSpeedDipPending then
-    return
-  end
-  cameraSpeedDipPending = false
-  for _, name in ipairs(CAMERA_SPEED_DIP_NAMES) do
-    local value = cameraSpeedDipRestore[name]
-    cameraSpeedDipRestore[name] = nil
-    if value ~= nil then
-      SetCVar(name, value)
-    end
-  end
-end
-
 --- Adds a managed CVar that an older snapshot predates (the HUD icon CVars came later) before
 --- its first write, so Uninstall / the indicator toggle can put the player's value back.
 local function BackfillSnapshot(name)
@@ -499,10 +436,6 @@ function CM.SetCVar(name, value)
   CM.EnsurePriorCVarSnapshot()
   if not restoringCVars and ICON_CVAR_SET[name] then
     BackfillSnapshot(name)
-  end
-  if cameraSpeedDipPending and IsCameraSpeedDipName(name) then
-    cameraSpeedDipRestore[name] = value
-    return
   end
   SetCVar(name, value)
 end
