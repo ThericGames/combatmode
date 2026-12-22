@@ -78,11 +78,7 @@ CM.Constants.ReticleTargetingCVarValues = {
   -- and name back ("soft"). UnitNameFocused is blocked in combat, so it only follows the mode.
   ["ObjectSelectionCircle"] = 0, -- Blizzard 1
   ["UnitNameFocused"] = 0, -- Blizzard 1
-  -- cursor centering. Preset 0; FreeLookController flips CursorFreelookCentering to 1 for the
-  -- first start of its lock bounce (crosshair on). Since 10.2 the engine applies the
-  -- warp-to-centre as a Mouse Look turn (https://github.com/Stanzilla/WoWUIBugs/issues/504);
-  -- the bounce dips cameraYaw/PitchMoveSpeed to 0.1 for that frame, which makes the turn
-  -- negligible (issue 189).
+  -- Enable centering only after Mouse Look starts to avoid a turn on first movement.
   ["CursorFreelookCentering"] = 0,
   ["CursorStickyCentering"] = 1,
 }

@@ -9,13 +9,7 @@
 --  Architecture / how it works:
 --    • LockFreeLook / UnlockFreeLook drive MouselookStart/Stop + crosshair display +
 --      centering helpers via CVarManager.
---    • StartFreeLookFresh (crosshair enabled) bounces in one frame: centering 1 + a
---      cameraYaw/PitchMoveSpeed dip to 0.1 (the engine applies its warp-to-centre as a turn
---      scaled by those speeds) → MouselookStart → MouselookStop → centering 0 →
---      MouselookStart; speeds restored next frame. The dip writes and saved values are
---      CVarManager's (CM.BeginCameraSpeedDip / CM.EndCameraSpeedDip); this file only
---      schedules the restore with one shared callback. The cursor then reappears at the
---      crosshair on unlock. See the comment above StartFreeLookFresh / issue 189.
+--    • StartFreeLookFresh starts once with cursor centering disabled (issue 189).
 --    • ShouldFreeLookBeOff consults AutoCursorUnlock predicates, SpellIsTargeting (+ the
 --      pet Move To noted by a CastPetAction hook until the next click or Esc, since it is not a spell cast),
 --      optional native Ping cursor unlock, cinematics, FreeLookOverride, default LMB/RMB held. customLockCondition
@@ -618,15 +612,21 @@ function CM.SetCursorFreelookCentering(shouldCenter)
   end
 end
 
+-- Enable crosshair mouseover only after the uncentered start. A quick
+-- unlock can happen before the timer fires.
+local function ApplyFreeLookLockUI()
+  if not cmMouselookActive or not IsMouselooking() then
+    return
+  end
+  CM.SetCursorFreelookCentering(true)
+  HandleFreeLookUIState(true)
+end
+
 local function RunLockFreeLookDeferredUI()
   if C_Timer and C_Timer.After then
-    C_Timer.After(0, function()
-      CM.SetCursorFreelookCentering(true)
-      HandleFreeLookUIState(true)
-    end)
+    C_Timer.After(0, ApplyFreeLookLockUI)
   else
-    CM.SetCursorFreelookCentering(true)
-    HandleFreeLookUIState(true)
+    ApplyFreeLookLockUI()
   end
 end
 
@@ -642,40 +642,9 @@ local function RunUnlockFreeLookDeferredUI()
   end
 end
 
--- Cursor centering (issue 189). With CursorFreelookCentering 1 the engine warps the cursor
--- to the crosshair inside MouselookStart and feeds that warp through Mouse Look as a turn
--- (the 10.2+ "jolt", WoWUIBugs 504). Measured on 12.x: the turn is linear in
--- cameraYaw/PitchMoveSpeed, and 0 is rejected (the write is ignored, which is why zeroing
--- never seemed to help) while 0.1 is accepted. So: drop both speeds to the floor for the one
--- frame MouselookStart runs in, then put them back. A 975 px offset then turns the character
--- by ~0.03 degrees instead of ~85, and the cursor reappears at the crosshair on MouselookStop.
--- Writing the CVar to 1 mid-look does nothing (the warp only happens at start), and a start
--- made with it already 1 leaves the cursor drawn for the whole look. So the lock is a bounce,
--- all in one frame: centering 1 + dip → MouselookStart (warps, ~no turn) → MouselookStop
--- (sticky: cursor stays at the crosshair) → centering 0 → MouselookStart (a normal start that
--- hides the cursor and remembers the crosshair as the unlock position).
--- The speed writes and the saved values live in CVarManager (CM.BeginCameraSpeedDip /
--- CM.EndCameraSpeedDip); this file only schedules the restore. If the client rejects the dip
--- value (Classic clamps are unmeasured), Begin returns false and the lock is the plain start.
-local CENTERING_DIP_SPEED = 0.1
-local cameraSpeedRestoreScheduled = false
-
--- One shared restore callback: locks are frequent, so no closure per lock.
-local function RestoreCameraSpeedAfterDip()
-  cameraSpeedRestoreScheduled = false
-  CM.EndCameraSpeedDip()
-end
-
+-- A cursor warp can reach Mouse Look on the first physical mouse movement,
+-- after a one-frame camera speed reduction has expired (issue 189).
 local function StartFreeLookFresh()
-  if CM.IsCrosshairEnabled() and CM.BeginCameraSpeedDip(CENTERING_DIP_SPEED) then
-    if not cameraSpeedRestoreScheduled then
-      cameraSpeedRestoreScheduled = true
-      C_Timer.After(0, RestoreCameraSpeedAfterDip)
-    end
-    CM.SetCursorFreelookCenteringCVar(true)
-    MouselookStart()
-    MouselookStop()
-  end
   CM.SetCursorFreelookCenteringCVar(false)
   MouselookStart()
   cmMouselookActive = true
@@ -775,8 +744,7 @@ function CM.NotifyOpieUnlockFrameVisible()
   opieUnlockSeen = true
 end
 
--- After freelook should be on again: if an OPie ring had forced centering off (and may
--- have rematched mouselook itself), bounce so StartFreeLookFresh can apply centering.
+-- OPie may already have restarted Mouse Look. Reapply our lock and UI state.
 function CM.RematchFreeLookAfterOpieIfNeeded()
   if not opieUnlockSeen then
     return false
